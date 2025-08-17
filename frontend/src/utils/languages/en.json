@@ -33,5 +33,6 @@
     "Products": "Products",
     "Suppliers": "Suppliers",
     "Tanks": "Tanks",
+    "Pumps": "Pumps",
     "AuditLog": "Audit Log"
 }

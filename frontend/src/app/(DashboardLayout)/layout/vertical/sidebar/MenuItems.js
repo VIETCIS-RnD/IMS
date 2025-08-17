@@ -68,6 +68,14 @@ const Menuitems = [
     permission: "tank.view",
   },
   {
+    id: uniqueId(),
+    title: "Pumps",
+    icon: IconPackage,
+    chipColor: "secondary",
+    href: "/apps/pumps",
+    permission: "pump.view",
+  },
+  {
     navlabel: true,
     subheader: "Systems",
   },

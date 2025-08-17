@@ -16,6 +16,19 @@ from schemas.tank import (
 router = APIRouter(prefix="/tanks", tags=["tanks"])
 
 
+@router.get("/list", response_model=list[TankUpdateResponse])
+async def get_tanks_list(
+    db: AsyncSession = Depends(get_db)
+):
+    """Lấy danh sách tất cả tanks cho select dropdown"""
+    try:
+        service = TankService(db)
+        result = await service.get_all_tanks(page=1, page_size=1000)
+        return result.data
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.post("/", response_model=TankUpdateResponse, status_code=201)
 async def create_tank(
     tank_data: TankCreate,

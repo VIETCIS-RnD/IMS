@@ -33,5 +33,6 @@
     "Products": "Quản lý sản phẩm",
     "Suppliers": "Quản lý nhà cung cấp",
     "Tanks": "Quản lý bồn chứa",
+    "Pumps": "Quản lý cần xuất",
     "AuditLog": "Nhật ký hệ thống"
 }

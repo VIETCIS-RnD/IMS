@@ -8,3 +8,4 @@ from schemas.customer import *
 from schemas.product import *
 from schemas.supplier import *
 from schemas.tank import *
+from schemas.pump import *

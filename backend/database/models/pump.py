@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 class Pump(BaseModel):
-    """Model cho bảng Pump - Lưu trữ thông tin về các máy bơm"""
+    """Model cho bảng Pump - Lưu trữ thông tin về các cần xuất"""
     __tablename__ = "pumps"
     
     tank_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tanks.id"), index=True)
