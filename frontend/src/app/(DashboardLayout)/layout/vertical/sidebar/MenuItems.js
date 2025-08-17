@@ -8,6 +8,7 @@ import {
   IconHome,
   IconBuilding,
   IconUsers,
+  IconTruck,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -74,6 +75,14 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/pumps",
     permission: "pump.view",
+  },
+  {
+    id: uniqueId(),
+    title: "Vehicles",
+    icon: IconTruck,
+    chipColor: "secondary",
+    href: "/apps/vehicles",
+    permission: "vehicle.view",
   },
   {
     navlabel: true,

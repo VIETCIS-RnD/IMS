@@ -7,7 +7,7 @@ from database.models import User
 from services import VehicleService
 from schemas import VehicleCreate, VehicleUpdate, VehicleResponse, VehicleUpdateResponse, PaginatedVehicleResponse
 
-router = APIRouter(prefix="/api/vehicles", tags=["vehicles"])
+router = APIRouter(prefix="/vehicles", tags=["vehicles"])
 
 
 @router.get("/", response_model=PaginatedVehicleResponse)

@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.orm import selectinload
 from database.models import Vehicle, VehicleCompartment
 from schemas import VehicleCreate, VehicleUpdate, PaginatedVehicleResponse, VehicleResponse, VehicleUpdateResponse
@@ -121,13 +121,20 @@ class VehicleService:
     async def delete_vehicle(self, vehicle_id: int) -> bool:
         """Xóa vehicle"""
         async with TenantSession(bind=engine) as session:
-            # Lấy vehicle trong cùng session
             result = await session.execute(
                 select(Vehicle).filter(Vehicle.id == vehicle_id)
             )
             vehicle = result.scalar_one_or_none()
             if not vehicle:
                 return False
+
+            # Xóa compartments trước
+            await session.execute(
+                delete(VehicleCompartment).where(VehicleCompartment.vehicle_id == vehicle_id)
+            )
+            await session.flush()
+
+            # Sau đó xóa vehicle
             await session.delete(vehicle)
             await session.commit()
             return True

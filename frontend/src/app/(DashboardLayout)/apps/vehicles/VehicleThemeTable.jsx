@@ -1,0 +1,97 @@
+import React from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  CircularProgress,
+  IconButton,
+  Chip,
+} from "@mui/material";
+import { IconDotsVertical } from "@tabler/icons-react";
+
+export default function VehicleThemeTable({ rows, loading, onMenuClick }) {
+  const getVehicleTypeText = (type) => {
+    switch (type) {
+      case 1: return "Xe bồn";
+      case 2: return "Tàu thủy";
+      default: return "Không xác định";
+    }
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleDateString("vi-VN");
+  };
+
+  return (
+    <TableContainer>
+      <Table sx={{ minWidth: 650 }} size="medium">
+        <TableHead>
+          <TableRow>
+            <TableCell>ID</TableCell>
+            <TableCell>Tên tài xế</TableCell>
+            <TableCell>Biển số xe</TableCell>
+            <TableCell>Loại phương tiện</TableCell>
+            <TableCell>Hạn định barem</TableCell>
+            <TableCell>Số ngăn</TableCell>
+            <TableCell>Ngày tạo</TableCell>
+            <TableCell>Ngày cập nhật</TableCell>
+            <TableCell></TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {loading ? (
+            <TableRow>
+              <TableCell colSpan={9} align="center">
+                <CircularProgress />
+              </TableCell>
+            </TableRow>
+          ) : rows.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={9} align="center">
+                {!loading && "Không có dữ liệu"}
+              </TableCell>
+            </TableRow>
+          ) : (
+            rows.map((row) => (
+              <TableRow key={row.id} hover>
+                <TableCell>{row.id}</TableCell>
+                <TableCell>{row.driver_name || "-"}</TableCell>
+                <TableCell>{row.license_plate}</TableCell>
+                <TableCell>
+                  <Chip 
+                    label={getVehicleTypeText(row.vehicle_type)} 
+                    color={row.vehicle_type === 1 ? "primary" : "secondary"}
+                    size="small"
+                  />
+                </TableCell>
+                <TableCell>{formatDate(row.barem_deadline)}</TableCell>
+                <TableCell>
+                  {row.vehicle_compartments?.length || 0} ngăn
+                </TableCell>
+                <TableCell>
+                  {row.created_at
+                    ? new Date(row.created_at).toLocaleString()
+                    : ""}
+                </TableCell>
+                <TableCell>
+                  {row.updated_at
+                    ? new Date(row.updated_at).toLocaleString()
+                    : ""}
+                </TableCell>
+                <TableCell>
+                  <IconButton onClick={(e) => onMenuClick(e, row)}>
+                    <IconDotsVertical width={18} />
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+}
