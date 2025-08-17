@@ -26,6 +26,21 @@ class WorkShiftService:
         # Lấy ngày hiện tại
         current_date = date.today()
         
+        # Kết thúc ca cũ (nếu có) - chỉ lấy ca cuối cùng
+        result = await self.db.execute(
+            select(WorkShift)
+            .filter(WorkShift.shift_date == current_date)
+            .filter(WorkShift.is_active == True)
+            .filter(WorkShift.is_closed == False)
+            .order_by(WorkShift.shift_number.desc())
+            .limit(1)
+        )
+        active_work_shift = result.scalar_one_or_none()
+        if active_work_shift:
+            active_work_shift.shift_end_time = datetime.now()
+            active_work_shift.is_active = False
+            active_work_shift.is_closed = True
+        
         # Lấy số ca tiếp theo
         result = await self.db.execute(
             select(func.max(WorkShift.shift_number))
@@ -38,7 +53,9 @@ class WorkShiftService:
         new_work_shift = WorkShift(
             shift_date=current_date,
             shift_number=next_shift_number,
-            shift_start_time=datetime.now()
+            shift_start_time=datetime.now(),
+            is_active=True,
+            is_closed=False
         )
         self.db.add(new_work_shift)
         await self.db.commit()

@@ -126,7 +126,7 @@ export default function WorkShiftManagementPage() {
         message: "Tạo ca làm việc thành công",
         severity: "success",
       });
-      await loadData(); // loadData sẽ tự động chọn ca mới nhất
+      await loadData(true); // loadData với selectLatest = true để chọn ca mới nhất
     } catch (e) {
       setSnackbar({ open: true, message: e.message, severity: "error" });
     } finally {
@@ -159,7 +159,7 @@ export default function WorkShiftManagementPage() {
     setDeleteId(null);
   };
 
-  const loadData = async () => {
+  const loadData = async (selectLatest = false) => {
     setLoading(true);
     try {
       const data = await fetchWorkShifts(page, pageSize, searchDate);
@@ -167,8 +167,8 @@ export default function WorkShiftManagementPage() {
       setWorkShifts(workShiftsData);
       setRowCount(data.total || 0);
       
-      // Tự động chọn ca mới nhất nếu chưa có ca nào được chọn
-      if (workShiftsData.length > 0 && !selectedWorkShift) {
+      // Tự động chọn ca mới nhất nếu chưa có ca nào được chọn hoặc khi selectLatest = true
+      if (workShiftsData.length > 0 && (!selectedWorkShift || selectLatest)) {
         const latestWorkShift = workShiftsData[0]; // Ca đầu tiên là ca mới nhất (đã sort theo date desc, shift_number desc)
         setSelectedWorkShift(latestWorkShift);
         await loadWorkShiftDetail(latestWorkShift.id);
@@ -377,7 +377,7 @@ export default function WorkShiftManagementPage() {
                 >
                   {workShifts.map((workShift) => (
                     <MenuItem key={workShift.id} value={workShift.id}>
-                      Ca {workShift.shift_number}, {formatDateTime(workShift.shift_start_time)}
+                      Ca {workShift.shift_number}, {formatDate(workShift.shift_start_time)}
                     </MenuItem>
                   ))}
                 </Select>
