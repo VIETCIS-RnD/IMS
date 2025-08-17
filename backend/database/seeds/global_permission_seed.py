@@ -10,6 +10,17 @@ GLOBAL_MODULES = [
     ("tenant", "Tenant management"),
     ("audit_log", "Audit log management"),
     ("demo", "Demo data management"),
+    ("branch", "Branch management"),
+    ("customer", "Customer management"),
+    ("supplier", "Supplier management"),
+    ("product", "Product management"),
+    ("tank", "Tank management"),
+    ("pump", "Pump management"),
+    ("vehicle", "Vehicle management"),
+    ("work_shift", "Work shift management"),
+    ("inventory_import", "Inventory import management"),
+    ("inventory_export", "Inventory export management"),
+    ("magnetic_card", "Magnetic card management"),
 ]
 
 GLOBAL_PERMISSIONS = [
@@ -47,6 +58,61 @@ GLOBAL_PERMISSIONS = [
     ("demo.create", "Create demo data"),
     ("demo.update", "Update demo data"),
     ("demo.delete", "Delete demo data"),
+    # Branch
+    ("branch.view", "View branches"),
+    ("branch.create", "Create branches"),
+    ("branch.update", "Update branches"),
+    ("branch.delete", "Delete branches"),
+    # Customer
+    ("customer.view", "View customers"),
+    ("customer.create", "Create customers"),
+    ("customer.update", "Update customers"),
+    ("customer.delete", "Delete customers"),
+    # Supplier
+    ("supplier.view", "View suppliers"),
+    ("supplier.create", "Create suppliers"),
+    ("supplier.update", "Update suppliers"),
+    ("supplier.delete", "Delete suppliers"),
+    # Product
+    ("product.view", "View products"),
+    ("product.create", "Create products"),
+    ("product.update", "Update products"),
+    ("product.delete", "Delete products"),
+    # Tank
+    ("tank.view", "View tanks"),
+    ("tank.create", "Create tanks"),
+    ("tank.update", "Update tanks"),
+    ("tank.delete", "Delete tanks"),
+    # Pump
+    ("pump.view", "View pumps"),
+    ("pump.create", "Create pumps"),
+    ("pump.update", "Update pumps"),
+    ("pump.delete", "Delete pumps"),
+    # Vehicle
+    ("vehicle.view", "View vehicles"),
+    ("vehicle.create", "Create vehicles"),
+    ("vehicle.update", "Update vehicles"),
+    ("vehicle.delete", "Delete vehicles"),
+    # Work shift
+    ("work_shift.view", "View work shifts"),
+    ("work_shift.create", "Create work shifts"),
+    ("work_shift.update", "Update work shifts"),
+    ("work_shift.delete", "Delete work shifts"),
+    # Inventory import
+    ("inventory_import.view", "View inventory imports"),
+    ("inventory_import.create", "Create inventory imports"),
+    ("inventory_import.update", "Update inventory imports"),
+    ("inventory_import.delete", "Delete inventory imports"),
+    # Inventory export
+    ("inventory_export.view", "View inventory exports"),
+    ("inventory_export.create", "Create inventory exports"),
+    ("inventory_export.update", "Update inventory exports"),
+    ("inventory_export.delete", "Delete inventory exports"),
+    # Magnetic card
+    ("magnetic_card.view", "View magnetic cards"),
+    ("magnetic_card.create", "Create magnetic cards"),
+    ("magnetic_card.update", "Update magnetic cards"),
+    ("magnetic_card.delete", "Delete magnetic cards"),
 ]
 
 async def seed_global_modules_and_permissions(db: AsyncSession) -> None:
