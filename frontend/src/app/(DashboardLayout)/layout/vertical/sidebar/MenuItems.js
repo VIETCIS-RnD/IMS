@@ -7,6 +7,7 @@ import {
   IconFileCheck,
   IconHome,
   IconBuilding,
+  IconUsers,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -41,6 +42,14 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/branches",
     permission: "branch.view",
+  },
+  {
+    id: uniqueId(),
+    title: "Customers",
+    icon: IconUsers,
+    chipColor: "secondary",
+    href: "/apps/customers",
+    permission: "customer.view",
   },
   {
     navlabel: true,
