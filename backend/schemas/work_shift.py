@@ -47,6 +47,14 @@ class WorkShiftPumpDetailResponse(BaseModel):
             return info.data.pump.pump_name
         return v
 
+    def model_post_init(self, __context) -> None:
+        """Post init để set pump_code và pump_name từ relationship"""
+        if hasattr(self, 'pump') and self.pump:
+            if not self.pump_code:
+                self.pump_code = self.pump.pump_code
+            if not self.pump_name:
+                self.pump_name = self.pump.pump_name
+
 
 # Tank Detail Schemas
 class WorkShiftTankDetailCreate(BaseModel):
@@ -111,6 +119,14 @@ class WorkShiftTankDetailResponse(BaseModel):
         if v is None and hasattr(info.data, 'tank') and info.data.tank:
             return info.data.tank.tank_name
         return v
+
+    def model_post_init(self, __context) -> None:
+        """Post init để set tank_code và tank_name từ relationship"""
+        if hasattr(self, 'tank') and self.tank:
+            if not self.tank_code:
+                self.tank_code = self.tank.tank_code
+            if not self.tank_name:
+                self.tank_name = self.tank.tank_name
 
 
 # Work Shift Schemas

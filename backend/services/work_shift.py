@@ -130,8 +130,12 @@ class WorkShiftService:
                     initial_reading=0,
                     final_reading=0,
                     trial_export=0,
-                    export_quantity=0
+                    export_quantity=0,
+                    pump_code=pump.pump_code,
+                    pump_name=pump.pump_name
                 )
+                # Set relationship để có thể truy cập pump.pump_code
+                pump_detail.pump = pump
                 self.db.add(pump_detail)
         
         # Tạo tank_details cho tất cả tanks (nếu chưa có)
@@ -151,8 +155,12 @@ class WorkShiftService:
                     volume_water=0,
                     volume_pipeline=0,
                     conversion_ltt=0,
-                    conversion_l15=0
+                    conversion_l15=0,
+                    tank_code=tank.tank_code,
+                    tank_name=tank.tank_name
                 )
+                # Set relationship để có thể truy cập tank.tank_code
+                tank_detail.tank = tank
                 self.db.add(tank_detail)
         
         await self.db.commit()
@@ -166,7 +174,20 @@ class WorkShiftService:
             )
             .filter(WorkShift.id == work_shift.id)
         )
-        return result.scalar_one()
+        work_shift = result.scalar_one()
+        
+        # Cập nhật pump_code và tank_code cho data cũ (nếu chưa có) - chỉ set trong memory
+        for pump_detail in work_shift.pump_details:
+            if not pump_detail.pump_code and pump_detail.pump:
+                pump_detail.pump_code = pump_detail.pump.pump_code
+                pump_detail.pump_name = pump_detail.pump.pump_name
+        
+        for tank_detail in work_shift.tank_details:
+            if not tank_detail.tank_code and tank_detail.tank:
+                tank_detail.tank_code = tank_detail.tank.tank_code
+                tank_detail.tank_name = tank_detail.tank.tank_name
+        
+        return work_shift
 
     async def get_all_work_shifts(self, page: int = 1, page_size: int = 10, 
                                  search_date: Optional[date] = None) -> PaginatedWorkShiftResponse:
@@ -295,6 +316,37 @@ class WorkShiftService:
         await self.db.delete(work_shift)
         await self.db.commit()
         return True
+
+    async def update_legacy_data(self):
+        """Cập nhật data cũ để có pump_code và tank_code"""
+        # Cập nhật pump details
+        result = await self.db.execute(
+            select(WorkShiftPumpDetail)
+            .options(selectinload(WorkShiftPumpDetail.pump))
+            .filter(WorkShiftPumpDetail.pump_code.is_(None))
+        )
+        pump_details = result.scalars().all()
+        
+        for pump_detail in pump_details:
+            if pump_detail.pump:
+                pump_detail.pump_code = pump_detail.pump.pump_code
+                pump_detail.pump_name = pump_detail.pump.pump_name
+        
+        # Cập nhật tank details
+        result = await self.db.execute(
+            select(WorkShiftTankDetail)
+            .options(selectinload(WorkShiftTankDetail.tank))
+            .filter(WorkShiftTankDetail.tank_code.is_(None))
+        )
+        tank_details = result.scalars().all()
+        
+        for tank_detail in tank_details:
+            if tank_detail.tank:
+                tank_detail.tank_code = tank_detail.tank.tank_code
+                tank_detail.tank_name = tank_detail.tank.tank_name
+        
+        await self.db.commit()
+        return len(pump_details) + len(tank_details)
 
     # "For" methods that handle permissions and business logic
     async def create_work_shift_for(self, current_user_id: int) -> WorkShiftResponse:

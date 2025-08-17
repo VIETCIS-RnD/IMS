@@ -136,3 +136,17 @@ async def delete_work_shift(
         raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/update-legacy-data", status_code=200)
+async def update_legacy_data(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Cập nhật data cũ để có pump_code và tank_code"""
+    try:
+        service = WorkShiftService(db)
+        updated_count = await service.update_legacy_data()
+        return {"message": f"Updated {updated_count} records", "updated_count": updated_count}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

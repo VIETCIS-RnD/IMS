@@ -37,6 +37,10 @@ class WorkShiftTankDetail(BaseModel):
     conversion_ltt: Mapped[float] = mapped_column(Numeric(10, 2), default=0)  # LTT
     conversion_l15: Mapped[float] = mapped_column(Numeric(10, 2), default=0)  # L15
     
+    # Cached fields từ tank relationship
+    tank_code: Mapped[Optional[str]] = mapped_column(nullable=True)
+    tank_name: Mapped[Optional[str]] = mapped_column(nullable=True)
+    
     # Relationships
     work_shift: Mapped["WorkShift"] = relationship("WorkShift", back_populates="tank_details")
     tank: Mapped["Tank"] = relationship("Tank")

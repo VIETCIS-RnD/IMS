@@ -185,9 +185,6 @@ export default function WorkShiftManagementPage() {
   const loadWorkShiftDetail = async (workShiftId) => {
     try {
       const data = await fetchWorkShiftById(workShiftId);
-      console.log("Work shift detail:", data);
-      console.log("Pump details:", data.pump_details);
-      console.log("Tank details:", data.tank_details);
       setSelectedWorkShift(data);
     } catch (e) {
       setSnackbar({ open: true, message: e.message, severity: "error" });
@@ -435,7 +432,7 @@ export default function WorkShiftManagementPage() {
                   <TableBody>
                     {selectedWorkShift.pump_details?.map((pumpDetail) => (
                       <TableRow key={pumpDetail.id}>
-                        <TableCell>{pumpDetail.pump_code || `Pump ${pumpDetail.pump_id}`}</TableCell>
+                        <TableCell>{pumpDetail.pump_code || `P${pumpDetail.pump_id}`}</TableCell>
                         <TableCell>
                           <TextField
                             type="number"
@@ -497,27 +494,31 @@ export default function WorkShiftManagementPage() {
                   <TableHead>
                     <TableRow>
                       <TableCell>Bể</TableCell>
-                      <TableCell>Chiều cao (mm)</TableCell>
+                      <TableCell colSpan={2}>Chiều cao (mm)</TableCell>
                       <TableCell>Nhiệt độ</TableCell>
                       <TableCell>Tỷ trọng</TableCell>
                       <TableCell>VCF</TableCell>
-                      <TableCell>Thể tích (Lít)</TableCell>
-                      <TableCell>Quy đổi</TableCell>
+                      <TableCell colSpan={3}>Thể tích (Lít)</TableCell>
+                      <TableCell colSpan={2}>Quy đổi</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell></TableCell>
                       <TableCell>Chung</TableCell>
+                      <TableCell>Nước</TableCell>
                       <TableCell></TableCell>
                       <TableCell></TableCell>
                       <TableCell></TableCell>
                       <TableCell>Chung</TableCell>
+                      <TableCell>Nước</TableCell>
+                      <TableCell>Đường ống</TableCell>
                       <TableCell>LTT</TableCell>
+                      <TableCell>L15</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {selectedWorkShift.tank_details?.map((tankDetail) => (
                       <TableRow key={tankDetail.id}>
-                        <TableCell>{tankDetail.tank_code || `Tank ${tankDetail.tank_id}`}</TableCell>
+                        <TableCell>{tankDetail.tank_code || `T${tankDetail.tank_id}`}</TableCell>
                         <TableCell>
                           <TextField
                             type="number"
@@ -525,6 +526,16 @@ export default function WorkShiftManagementPage() {
                             onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "height_overall", e.target.value)}
                             size="small"
                             disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.height_water || ""}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "height_water", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                            placeholder=""
                           />
                         </TableCell>
                         <TableCell>
@@ -566,8 +577,37 @@ export default function WorkShiftManagementPage() {
                         <TableCell>
                           <TextField
                             type="number"
+                            value={tankDetail.volume_water || ""}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "volume_water", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                            placeholder=""
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.volume_pipeline || ""}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "volume_pipeline", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                            placeholder=""
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
                             value={tankDetail.conversion_ltt || 0}
                             onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "conversion_ltt", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.conversion_l15 || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "conversion_l15", e.target.value)}
                             size="small"
                             disabled={!isEditing}
                           />

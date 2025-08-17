@@ -11,6 +11,8 @@ import {
   IconTruck,
   IconCreditCard,
   IconClock,
+  IconDeviceUsb,
+  IconChargingPile,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -29,6 +31,14 @@ const Menuitems = [
   {
     navlabel: true,
     subheader: "Apps",
+  },
+  {
+    id: uniqueId(),
+    title: "WorkShifts",
+    icon: IconClock,
+    chipColor: "secondary",
+    href: "/work-shifts",
+    permission: "work_shift.view",
   },
   {
     id: uniqueId(),
@@ -65,7 +75,7 @@ const Menuitems = [
   {
     id: uniqueId(),
     title: "Tanks",
-    icon: IconPackage,
+    icon: IconDeviceUsb,
     chipColor: "secondary",
     href: "/apps/tanks",
     permission: "tank.view",
@@ -73,7 +83,7 @@ const Menuitems = [
   {
     id: uniqueId(),
     title: "Pumps",
-    icon: IconPackage,
+    icon: IconChargingPile,
     chipColor: "secondary",
     href: "/apps/pumps",
     permission: "pump.view",
@@ -93,14 +103,6 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/magnetic-cards",
     permission: "magnetic_card.view",
-  },
-  {
-    id: uniqueId(),
-    title: "WorkShifts",
-    icon: IconClock,
-    chipColor: "secondary",
-    href: "/work-shifts",
-    permission: "work_shift.view",
   },
   {
     navlabel: true,

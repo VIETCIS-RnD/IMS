@@ -23,6 +23,10 @@ class WorkShiftPumpDetail(BaseModel):
     # Lượng xuất (tính toán từ final - initial - trial)
     export_quantity: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
     
+    # Cached fields từ pump relationship
+    pump_code: Mapped[Optional[str]] = mapped_column(nullable=True)
+    pump_name: Mapped[Optional[str]] = mapped_column(nullable=True)
+    
     # Relationships
     work_shift: Mapped["WorkShift"] = relationship("WorkShift", back_populates="pump_details")
     pump: Mapped["Pump"] = relationship("Pump")
