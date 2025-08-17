@@ -9,3 +9,4 @@ from services.product import *
 from services.supplier import *
 from services.tank import *
 from services.pump import *
+from services.vehicle import *
