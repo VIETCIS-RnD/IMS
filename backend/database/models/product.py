@@ -1,0 +1,22 @@
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String
+from typing import List
+from .base import BaseModel
+from models.import_detail import ImportDetail
+from models.export_detail import ExportDetail
+from models.tank import Tank
+
+
+class Product(BaseModel):
+    """Model cho bảng Product - Lưu trữ thông tin về các sản phẩm"""
+    __tablename__ = "products"
+    
+    product_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    product_name: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str] = mapped_column(String(500), nullable=True)
+    color: Mapped[str] = mapped_column(String(20))
+    
+    # Relationships
+    tanks: Mapped[List["Tank"]] = relationship("Tank", back_populates="product")
+    import_details: Mapped[List["ImportDetail"]] = relationship("ImportDetail", back_populates="product")
+    export_details: Mapped[List["ExportDetail"]] = relationship("ExportDetail", back_populates="product")

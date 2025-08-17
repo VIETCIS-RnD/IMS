@@ -1,0 +1,27 @@
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String, DateTime, Integer, BigInteger, ForeignKey
+from typing import List
+from datetime import datetime
+from .base import BaseModel
+from models.work_shift import WorkShift
+from models.branch import Branch
+from models.vehicle import Vehicle
+from models.export_detail import ExportDetail
+
+
+class InventoryExport(BaseModel):
+    """Model cho bảng InventoryExport - Thông tin tổng quan về một lần xuất kho"""
+    __tablename__ = "inventory_exports"
+    
+    work_shift_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("work_shifts.id"))
+    branch_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("branches.id"))
+    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"))
+    export_date: Mapped[datetime] = mapped_column(DateTime)
+    export_code: Mapped[str] = mapped_column(String(30))
+    trans_type: Mapped[int] = mapped_column(Integer)
+    
+    # Relationships
+    work_shift: Mapped["WorkShift"] = relationship("WorkShift", back_populates="inventory_exports")
+    branch: Mapped["Branch"] = relationship("Branch", back_populates="inventory_exports")
+    vehicle: Mapped["Vehicle"] = relationship("Vehicle", back_populates="inventory_exports")
+    export_details: Mapped[List["ExportDetail"]] = relationship("ExportDetail", back_populates="inventory_export")

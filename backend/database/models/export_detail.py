@@ -1,0 +1,40 @@
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey
+from typing import Optional
+from datetime import datetime
+from .base import BaseModel
+from models.inventory_export import InventoryExport
+from models.product import Product
+from models.customer import Customer
+from models.pump import Pump
+from models.vehicle_compartment import VehicleCompartment
+from models.magnetic_card import MagneticCard
+
+
+class ExportDetail(BaseModel):
+    """Model cho bảng ExportDetail - Chi tiết của một lần xuất kho"""
+    __tablename__ = "export_details"
+    
+    inventory_export_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("inventory_exports.id"))
+    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"))
+    customer_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("customers.id"), nullable=True)
+    pump_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pumps.id"))
+    compartment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicle_compartments.id"))
+    magnetic_card_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("magnetic_cards.id"))
+    quantity: Mapped[float] = mapped_column(Numeric(10, 2))
+    quantity_actual: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
+    temperature: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
+    acc_before: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
+    acc_after: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
+    start_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    finish_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    order_no: Mapped[int] = mapped_column(BigInteger)
+    status: Mapped[int] = mapped_column(Integer)
+    
+    # Relationships
+    inventory_export: Mapped["InventoryExport"] = relationship("InventoryExport", back_populates="export_details")
+    product: Mapped["Product"] = relationship("Product", back_populates="export_details")
+    customer: Mapped[Optional["Customer"]] = relationship("Customer", back_populates="export_details")
+    pump: Mapped["Pump"] = relationship("Pump", back_populates="export_details")
+    compartment: Mapped["VehicleCompartment"] = relationship("VehicleCompartment", back_populates="export_details")
+    magnetic_card: Mapped["MagneticCard"] = relationship("MagneticCard", back_populates="export_details")
