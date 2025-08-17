@@ -1,9 +1,11 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
-from typing import List
+from typing import List, TYPE_CHECKING
 from .base import BaseModel
-from models.inventory_import import InventoryImport
-from models.inventory_export import InventoryExport
+
+if TYPE_CHECKING:
+    from .inventory_import import InventoryImport
+    from .inventory_export import InventoryExport
 
 
 class Branch(BaseModel):

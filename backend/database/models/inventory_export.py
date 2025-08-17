@@ -1,12 +1,14 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, DateTime, Integer, BigInteger, ForeignKey
-from typing import List
+from typing import List, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
-from models.work_shift import WorkShift
-from models.branch import Branch
-from models.vehicle import Vehicle
-from models.export_detail import ExportDetail
+
+if TYPE_CHECKING:
+    from .work_shift import WorkShift
+    from .branch import Branch
+    from .vehicle import Vehicle
+    from .export_detail import ExportDetail
 
 
 class InventoryExport(BaseModel):

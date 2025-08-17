@@ -1,9 +1,11 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, BigInteger, ForeignKey
-from typing import List
+from typing import List, TYPE_CHECKING
 from .base import BaseModel
-from models.export_detail import ExportDetail
-from models.tank import Tank
+
+if TYPE_CHECKING:
+    from .tank import Tank
+    from .export_detail import ExportDetail
 
 
 class Pump(BaseModel):

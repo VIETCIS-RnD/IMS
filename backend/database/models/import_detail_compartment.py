@@ -1,8 +1,11 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Numeric, BigInteger, ForeignKey
+from typing import TYPE_CHECKING
 from .base import BaseModel
-from models.vehicle_compartment import VehicleCompartment
-from models.vehicle import Vehicle
+
+if TYPE_CHECKING:
+    from .vehicle_compartment import VehicleCompartment
+    from .vehicle import Vehicle
 
 
 class ImportDetailCompartment(BaseModel):

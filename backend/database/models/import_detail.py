@@ -1,10 +1,12 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import DateTime, Numeric, BigInteger, ForeignKey
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
-from models.inventory_import import InventoryImport
-from models.product import Product
+
+if TYPE_CHECKING:
+    from .inventory_import import InventoryImport
+    from .product import Product
 
 
 class ImportDetail(BaseModel):

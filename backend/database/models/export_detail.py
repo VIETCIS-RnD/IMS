@@ -1,14 +1,16 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
-from models.inventory_export import InventoryExport
-from models.product import Product
-from models.customer import Customer
-from models.pump import Pump
-from models.vehicle_compartment import VehicleCompartment
-from models.magnetic_card import MagneticCard
+
+if TYPE_CHECKING:
+    from .inventory_export import InventoryExport
+    from .product import Product
+    from .customer import Customer
+    from .pump import Pump
+    from .vehicle_compartment import VehicleCompartment
+    from .magnetic_card import MagneticCard
 
 
 class ExportDetail(BaseModel):

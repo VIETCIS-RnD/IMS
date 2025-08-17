@@ -1,8 +1,10 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer
-from typing import List
+from typing import List, TYPE_CHECKING
 from .base import BaseModel
-from models.export_detail import ExportDetail
+
+if TYPE_CHECKING:
+    from .export_detail import ExportDetail
 
 
 class MagneticCard(BaseModel):

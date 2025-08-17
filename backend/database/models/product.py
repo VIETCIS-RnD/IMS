@@ -1,10 +1,12 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
-from typing import List
+from typing import List, Optional, TYPE_CHECKING
 from .base import BaseModel
-from models.import_detail import ImportDetail
-from models.export_detail import ExportDetail
-from models.tank import Tank
+
+if TYPE_CHECKING:
+    from .tank import Tank
+    from .import_detail import ImportDetail
+    from .export_detail import ExportDetail
 
 
 class Product(BaseModel):
@@ -13,7 +15,7 @@ class Product(BaseModel):
     
     product_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     product_name: Mapped[str] = mapped_column(String(300))
-    description: Mapped[str] = mapped_column(String(500), nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     color: Mapped[str] = mapped_column(String(20))
     
     # Relationships
