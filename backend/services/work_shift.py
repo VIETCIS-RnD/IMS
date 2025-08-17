@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, delete
 from sqlalchemy.orm import selectinload
 from database.models import WorkShift, WorkShiftPumpDetail, WorkShiftTankDetail, Pump, Tank
 from schemas.work_shift import (
@@ -330,6 +330,17 @@ class WorkShiftService:
         if not work_shift:
             return False
         
+        # Xóa pump details trước
+        await self.db.execute(
+            delete(WorkShiftPumpDetail).filter(WorkShiftPumpDetail.work_shift_id == work_shift_id)
+        )
+        
+        # Xóa tank details trước
+        await self.db.execute(
+            delete(WorkShiftTankDetail).filter(WorkShiftTankDetail.work_shift_id == work_shift_id)
+        )
+        
+        # Xóa work shift
         await self.db.delete(work_shift)
         await self.db.commit()
         return True

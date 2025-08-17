@@ -31,7 +31,7 @@ import {
   FormControl,
   InputLabel,
 } from "@mui/material";
-import { IconTrash } from "@tabler/icons-react";
+import { IconTrash, IconRefresh } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
 import {
   getFetcher,
@@ -201,6 +201,13 @@ export default function WorkShiftManagementPage() {
   useEffect(() => {
     loadData();
   }, [page, pageSize, debouncedSearchDate]);
+
+  // Refresh data khi component mount hoặc selectedWorkShift.id thay đổi
+  useEffect(() => {
+    if (selectedWorkShift?.id) {
+      loadWorkShiftDetail(selectedWorkShift.id);
+    }
+  }, [selectedWorkShift?.id]);
 
   // Handle pump detail updates
   const handlePumpDetailUpdate = (pumpId, field, value) => {
@@ -382,14 +389,26 @@ export default function WorkShiftManagementPage() {
                   ))}
                 </Select>
               </FormControl>
-              {selectedWorkShift && canDelete && (
-                <IconButton
-                  color="error"
-                  onClick={() => handleDeleteClick(selectedWorkShift)}
-                  size="small"
-                >
-                  <IconTrash size={20} />
-                </IconButton>
+              {selectedWorkShift && (
+                <>
+                  <IconButton
+                    color="primary"
+                    onClick={() => loadWorkShiftDetail(selectedWorkShift.id)}
+                    size="small"
+                    title="Làm mới dữ liệu"
+                  >
+                    <IconRefresh size={20} />
+                  </IconButton>
+                  {canDelete && (
+                    <IconButton
+                      color="error"
+                      onClick={() => handleDeleteClick(selectedWorkShift)}
+                      size="small"
+                    >
+                      <IconTrash size={20} />
+                    </IconButton>
+                  )}
+                </>
               )}
             </Stack>
                          {canCreate && (
