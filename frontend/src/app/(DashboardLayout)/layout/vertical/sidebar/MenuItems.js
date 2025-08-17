@@ -9,6 +9,7 @@ import {
   IconBuilding,
   IconUsers,
   IconTruck,
+  IconCreditCard,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -83,6 +84,14 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/vehicles",
     permission: "vehicle.view",
+  },
+  {
+    id: uniqueId(),
+    title: "MagneticCards",
+    icon: IconCreditCard,
+    chipColor: "secondary",
+    href: "/apps/magnetic-cards",
+    permission: "magnetic_card.view",
   },
   {
     navlabel: true,
