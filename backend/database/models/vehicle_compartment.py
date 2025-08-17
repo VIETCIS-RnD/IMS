@@ -13,7 +13,7 @@ class VehicleCompartment(BaseModel):
     """Model cho bảng VehicleCompartment - Lưu trữ thông tin về các khoang của phương tiện"""
     __tablename__ = "vehicle_compartments"
     
-    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"))
+    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"), index=True)
     slot_number: Mapped[int] = mapped_column(Integer)
     capacity: Mapped[float] = mapped_column(Numeric(10, 2))
     

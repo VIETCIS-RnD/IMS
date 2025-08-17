@@ -12,7 +12,7 @@ class Pump(BaseModel):
     """Model cho bảng Pump - Lưu trữ thông tin về các máy bơm"""
     __tablename__ = "pumps"
     
-    tank_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tanks.id"))
+    tank_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tanks.id"), index=True)
     pump_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     pump_name: Mapped[str] = mapped_column(String(300))
     

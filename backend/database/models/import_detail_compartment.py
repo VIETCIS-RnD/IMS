@@ -12,8 +12,8 @@ class ImportDetailCompartment(BaseModel):
     """Model cho bảng ImportDetailCompartment - Chi tiết về các khoang xe trong một lần nhập kho"""
     __tablename__ = "import_detail_compartments"
     
-    compartment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicle_compartments.id"))
-    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"))
+    compartment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicle_compartments.id"), index=True)
+    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"), index=True)
     quantity: Mapped[float] = mapped_column(Numeric(10, 2))
     
     # Relationships

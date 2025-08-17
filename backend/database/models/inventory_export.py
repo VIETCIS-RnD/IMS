@@ -15,9 +15,9 @@ class InventoryExport(BaseModel):
     """Model cho bảng InventoryExport - Thông tin tổng quan về một lần xuất kho"""
     __tablename__ = "inventory_exports"
     
-    work_shift_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("work_shifts.id"))
-    branch_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("branches.id"))
-    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"))
+    work_shift_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("work_shifts.id"), index=True)
+    branch_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("branches.id"), index=True)
+    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"), index=True)
     export_date: Mapped[datetime] = mapped_column(DateTime)
     export_code: Mapped[str] = mapped_column(String(30))
     trans_type: Mapped[int] = mapped_column(Integer)

@@ -13,8 +13,8 @@ class ImportDetail(BaseModel):
     """Model cho bảng ImportDetail - Chi tiết của một lần nhập kho"""
     __tablename__ = "import_details"
     
-    inventory_import_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("inventory_imports.id"))
-    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"))
+    inventory_import_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("inventory_imports.id"), index=True)
+    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"), index=True)
     temperature: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     density: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     vcf: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)

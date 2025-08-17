@@ -16,7 +16,7 @@ class Tank(BaseModel):
     tank_name: Mapped[str] = mapped_column(String(300))
     capacity: Mapped[float] = mapped_column(Numeric(10, 2))
     tank_type: Mapped[int] = mapped_column(Integer)
-    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"))
+    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"), index=True)
     
     # Relationships
     product: Mapped["Product"] = relationship("Product", back_populates="tanks")

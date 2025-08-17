@@ -17,12 +17,12 @@ class ExportDetail(BaseModel):
     """Model cho bảng ExportDetail - Chi tiết của một lần xuất kho"""
     __tablename__ = "export_details"
     
-    inventory_export_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("inventory_exports.id"))
-    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"))
-    customer_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("customers.id"), nullable=True)
-    pump_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pumps.id"))
-    compartment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicle_compartments.id"))
-    magnetic_card_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("magnetic_cards.id"))
+    inventory_export_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("inventory_exports.id"), index=True)
+    product_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("products.id"), index=True)
+    customer_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("customers.id"), nullable=True, index=True)
+    pump_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pumps.id"), index=True)
+    compartment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicle_compartments.id"), index=True)
+    magnetic_card_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("magnetic_cards.id"), index=True)
     quantity: Mapped[float] = mapped_column(Numeric(10, 2))
     quantity_actual: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     temperature: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
