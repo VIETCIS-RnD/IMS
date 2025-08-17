@@ -3,6 +3,20 @@ from typing import Optional
 from datetime import datetime
 
 
+class TankSimpleResponse(BaseModel):
+    id: int
+    tank_code: str
+    tank_name: str
+    tank_type: int
+    capacity: float
+    tenant_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
 class PumpCreate(BaseModel):
     pump_code: str
     pump_name: str
@@ -20,7 +34,7 @@ class PumpResponse(BaseModel):
     pump_code: str
     pump_name: str
     tank_id: int
-    tank: Optional[dict] = None
+    tank: Optional[TankSimpleResponse] = None
     tenant_id: Optional[int] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
