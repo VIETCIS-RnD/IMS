@@ -1,0 +1,685 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Stack,
+  Snackbar,
+  Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  CircularProgress,
+  Card,
+  CardContent,
+  Tabs,
+  Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+  InputAdornment,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+} from "@mui/material";
+import { IconTrash } from "@tabler/icons-react";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  getFetcher,
+  postFetcher,
+  putFetcher,
+  deleteFetcher,
+} from "@/app/api/globalFetcher";
+import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+
+// API functions
+const fetchWorkShifts = async (page, pageSize, searchDate) => {
+  const url = `/api/work-shifts?page=${page + 1}&page_size=${pageSize}${
+    searchDate ? `&search_date=${searchDate}` : ""
+  }`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách ca làm việc hoặc chưa đăng nhập");
+  return data;
+};
+
+const fetchWorkShiftById = async (id) => {
+  const url = `/api/work-shifts/${id}`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải chi tiết ca làm việc");
+  return data;
+};
+
+const createWorkShift = async () => {
+  const data = await postFetcher("/api/work-shifts", {});
+  if (!data) throw new Error("Lỗi khi tạo ca làm việc");
+  return data;
+};
+
+const updateWorkShift = async (id, workShiftData) => {
+  const data = await putFetcher(`/api/work-shifts/${id}`, workShiftData);
+  if (!data) throw new Error("Lỗi khi cập nhật ca làm việc");
+  return data;
+};
+
+const updatePumpDetail = async (workShiftId, pumpId, pumpData) => {
+  const data = await putFetcher(`/api/work-shifts/${workShiftId}/pumps/${pumpId}`, pumpData);
+  if (!data) throw new Error("Lỗi khi cập nhật chi tiết pump");
+  return data;
+};
+
+const updateTankDetail = async (workShiftId, tankId, tankData) => {
+  const data = await putFetcher(`/api/work-shifts/${workShiftId}/tanks/${tankId}`, tankData);
+  if (!data) throw new Error("Lỗi khi cập nhật chi tiết tank");
+  return data;
+};
+
+const deleteWorkShift = async (id) => {
+  await deleteFetcher(`/api/work-shifts/${id}`);
+  return true;
+};
+
+export default function WorkShiftManagementPage() {
+  const [workShifts, setWorkShifts] = useState([]);
+  const [selectedWorkShift, setSelectedWorkShift] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [rowCount, setRowCount] = useState(0);
+  const [searchDate, setSearchDate] = useState("");
+  const [debouncedSearchDate, setDebouncedSearchDate] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+  const [createConfirmOpen, setCreateConfirmOpen] = useState(false);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const [activeTab, setActiveTab] = useState(0);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedData, setEditedData] = useState({});
+
+  // Quyền
+  const canCreate = useHasPermission("work_shift", "create");
+  const canUpdate = useHasPermission("work_shift", "update");
+  const canDelete = useHasPermission("work_shift", "delete");
+
+  const handleAddClick = () => {
+    setCreateConfirmOpen(true);
+  };
+
+  const handleAdd = async () => {
+    try {
+      setLoading(true);
+      await createWorkShift();
+      setSnackbar({
+        open: true,
+        message: "Tạo ca làm việc thành công",
+        severity: "success",
+      });
+      await loadData(); // loadData sẽ tự động chọn ca mới nhất
+    } catch (e) {
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    } finally {
+      setLoading(false);
+      setCreateConfirmOpen(false);
+    }
+  };
+
+  const handleDeleteClick = (workShift) => {
+    setDeleteId(workShift.id);
+    setConfirmOpen(true);
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteWorkShift(deleteId);
+      setSnackbar({
+        open: true,
+        message: "Xoá ca làm việc thành công",
+        severity: "success",
+      });
+      loadData();
+      if (selectedWorkShift?.id === deleteId) {
+        setSelectedWorkShift(null);
+      }
+    } catch (e) {
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    }
+    setConfirmOpen(false);
+    setDeleteId(null);
+  };
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchWorkShifts(page, pageSize, searchDate);
+      const workShiftsData = data.data || [];
+      setWorkShifts(workShiftsData);
+      setRowCount(data.total || 0);
+      
+      // Tự động chọn ca mới nhất nếu chưa có ca nào được chọn
+      if (workShiftsData.length > 0 && !selectedWorkShift) {
+        const latestWorkShift = workShiftsData[0]; // Ca đầu tiên là ca mới nhất (đã sort theo date desc, shift_number desc)
+        setSelectedWorkShift(latestWorkShift);
+        await loadWorkShiftDetail(latestWorkShift.id);
+      }
+    } catch (e) {
+      setWorkShifts([]);
+      setRowCount(0);
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadWorkShiftDetail = async (workShiftId) => {
+    try {
+      const data = await fetchWorkShiftById(workShiftId);
+      console.log("Work shift detail:", data);
+      console.log("Pump details:", data.pump_details);
+      console.log("Tank details:", data.tank_details);
+      setSelectedWorkShift(data);
+    } catch (e) {
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    }
+  };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchDate(searchDate);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchDate]);
+
+  useEffect(() => {
+    loadData();
+  }, [page, pageSize, debouncedSearchDate]);
+
+  // Handle pump detail updates
+  const handlePumpDetailUpdate = (pumpId, field, value) => {
+    if (!isEditing) return;
+    
+    const numValue = parseFloat(value) || 0;
+    
+    setEditedData(prev => ({
+      ...prev,
+      pumps: {
+        ...prev.pumps,
+        [pumpId]: {
+          ...prev.pumps?.[pumpId],
+          [field]: numValue
+        }
+      }
+    }));
+    
+    // Update selectedWorkShift để UI hiển thị ngay lập tức
+    setSelectedWorkShift(prev => ({
+      ...prev,
+      pump_details: prev.pump_details.map(pd => 
+        pd.pump_id === pumpId 
+          ? { ...pd, [field]: numValue }
+          : pd
+      )
+    }));
+  };
+
+  // Handle tank detail update
+  const handleTankDetailUpdate = (tankId, field, value) => {
+    if (!isEditing) return;
+    
+    const numValue = parseFloat(value) || 0;
+    
+    setEditedData(prev => ({
+      ...prev,
+      tanks: {
+        ...prev.tanks,
+        [tankId]: {
+          ...prev.tanks?.[tankId],
+          [field]: numValue
+        }
+      }
+    }));
+    
+    // Update selectedWorkShift để UI hiển thị ngay lập tức
+    setSelectedWorkShift(prev => ({
+      ...prev,
+      tank_details: prev.tank_details.map(td => 
+        td.tank_id === tankId 
+          ? { ...td, [field]: numValue }
+          : td
+      )
+    }));
+  };
+
+  // Handle work shift info update
+  const handleEditToggle = () => {
+    if (isEditing) {
+      // Đang edit -> Lưu
+      handleSave();
+    } else {
+      // Không edit -> Bắt đầu edit
+      setIsEditing(true);
+      setEditedData({
+        workShift: {
+          sealing_staff: selectedWorkShift?.sealing_staff || "",
+          ticket_writer: selectedWorkShift?.ticket_writer || "",
+          warehouse_manager: selectedWorkShift?.warehouse_manager || ""
+        }
+      });
+    }
+  };
+
+  const handleSave = async () => {
+    if (!selectedWorkShift) return;
+    
+    try {
+      setLoading(true);
+      
+      // Lưu work shift info
+      if (editedData.workShift) {
+        await updateWorkShift(selectedWorkShift.id, editedData.workShift);
+      }
+      
+      // Lưu pump details
+      if (editedData.pumps) {
+        for (const [pumpId, pumpData] of Object.entries(editedData.pumps)) {
+          await updatePumpDetail(selectedWorkShift.id, parseInt(pumpId), pumpData);
+        }
+      }
+      
+      // Lưu tank details
+      if (editedData.tanks) {
+        for (const [tankId, tankData] of Object.entries(editedData.tanks)) {
+          await updateTankDetail(selectedWorkShift.id, parseInt(tankId), tankData);
+        }
+      }
+      
+      // Reload data
+      await loadWorkShiftDetail(selectedWorkShift.id);
+      
+      // Reset edit mode
+      setIsEditing(false);
+      setEditedData({});
+      
+      setSnackbar({
+        open: true,
+        message: "Lưu thành công",
+        severity: "success",
+      });
+    } catch (e) {
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleWorkShiftUpdate = (field, value) => {
+    if (!isEditing) return;
+    
+    setEditedData(prev => ({
+      ...prev,
+      workShift: {
+        ...prev.workShift,
+        [field]: value
+      }
+    }));
+    
+    // Update selectedWorkShift để UI hiển thị ngay lập tức
+    setSelectedWorkShift(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const formatDateTime = (dateTimeStr) => {
+    if (!dateTimeStr) return "";
+    const date = new Date(dateTimeStr);
+    return date.toLocaleString("vi-VN");
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    return date.toLocaleDateString("vi-VN");
+  };
+
+  return (
+    <Box sx={{ p: { xs: 1, sm: 3 } }}>
+      <Typography variant="h4" gutterBottom>
+        Quản lý Ca làm việc
+      </Typography>
+
+      {/* Header with shift selection and actions */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Typography variant="h6">Ca:</Typography>
+              <FormControl sx={{ minWidth: 200 }} size="small">
+                <InputLabel>Chọn ca làm việc</InputLabel>
+                <Select
+                  value={selectedWorkShift?.id || ""}
+                  onChange={(e) => {
+                    const workShift = workShifts.find(ws => ws.id === e.target.value);
+                    setSelectedWorkShift(workShift);
+                    if (workShift) {
+                      loadWorkShiftDetail(workShift.id);
+                    }
+                  }}
+                  label="Chọn ca làm việc"
+                >
+                  {workShifts.map((workShift) => (
+                    <MenuItem key={workShift.id} value={workShift.id}>
+                      Ca {workShift.shift_number}, {formatDateTime(workShift.shift_start_time)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              {selectedWorkShift && canDelete && (
+                <IconButton
+                  color="error"
+                  onClick={() => handleDeleteClick(selectedWorkShift)}
+                  size="small"
+                >
+                  <IconTrash size={20} />
+                </IconButton>
+              )}
+            </Stack>
+                         {canCreate && (
+               <Button
+                 variant="contained"
+                 color="success"
+                 startIcon={<AddIcon />}
+                 onClick={handleAddClick}
+                 disabled={loading}
+               >
+                 MỞ CA +
+               </Button>
+             )}
+          </Stack>
+        </CardContent>
+      </Card>
+
+      {/* Main content with tabs */}
+      {selectedWorkShift && (
+        <Card>
+          <CardContent>
+            <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)} sx={{ mb: 3 }}>
+              <Tab label="SỐ ĐO CẦN XUẤT" />
+              <Tab label="SỐ ĐO BỂ" />
+            </Tabs>
+
+            {/* Pump Details Tab */}
+            {activeTab === 0 && (
+              <TableContainer component={Paper}>
+                <Table>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Cần xuất</TableCell>
+                      <TableCell>Số đầu</TableCell>
+                      <TableCell>Số cuối</TableCell>
+                      <TableCell>Xuất thử</TableCell>
+                      <TableCell>Lượng xuất</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {selectedWorkShift.pump_details?.map((pumpDetail) => (
+                      <TableRow key={pumpDetail.id}>
+                        <TableCell>{pumpDetail.pump_code || `Pump ${pumpDetail.pump_id}`}</TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={pumpDetail.initial_reading || 0}
+                            onChange={(e) => handlePumpDetailUpdate(pumpDetail.pump_id, "initial_reading", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                            InputProps={{
+                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={pumpDetail.final_reading || 0}
+                            onChange={(e) => handlePumpDetailUpdate(pumpDetail.pump_id, "final_reading", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                            InputProps={{
+                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={pumpDetail.trial_export || 0}
+                            onChange={(e) => handlePumpDetailUpdate(pumpDetail.pump_id, "trial_export", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                            InputProps={{
+                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={pumpDetail.export_quantity || 0}
+                            disabled
+                            size="small"
+                            InputProps={{
+                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                            }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+
+            {/* Tank Details Tab */}
+            {activeTab === 1 && (
+              <TableContainer component={Paper}>
+                <Table>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Bể</TableCell>
+                      <TableCell>Chiều cao (mm)</TableCell>
+                      <TableCell>Nhiệt độ</TableCell>
+                      <TableCell>Tỷ trọng</TableCell>
+                      <TableCell>VCF</TableCell>
+                      <TableCell>Thể tích (Lít)</TableCell>
+                      <TableCell>Quy đổi</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell></TableCell>
+                      <TableCell>Chung</TableCell>
+                      <TableCell></TableCell>
+                      <TableCell></TableCell>
+                      <TableCell></TableCell>
+                      <TableCell>Chung</TableCell>
+                      <TableCell>LTT</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {selectedWorkShift.tank_details?.map((tankDetail) => (
+                      <TableRow key={tankDetail.id}>
+                        <TableCell>{tankDetail.tank_code || `Tank ${tankDetail.tank_id}`}</TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.height_overall || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "height_overall", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.temperature || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "temperature", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.specific_gravity || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "specific_gravity", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.vcf || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "vcf", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.volume_overall || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "volume_overall", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            type="number"
+                            value={tankDetail.conversion_ltt || 0}
+                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "conversion_ltt", e.target.value)}
+                            size="small"
+                            disabled={!isEditing}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+
+            {/* Personnel Information */}
+            <Card sx={{ mt: 3 }}>
+              <CardContent>
+                <Typography variant="h6" gutterBottom>
+                  Thông tin nhân viên
+                </Typography>
+                <Stack direction="row" spacing={2}>
+                  <TextField
+                    label="Nhân viên niêm"
+                    value={selectedWorkShift.sealing_staff || ""}
+                    onChange={(e) => handleWorkShiftUpdate("sealing_staff", e.target.value)}
+                    size="small"
+                    fullWidth
+                    disabled={!isEditing}
+                  />
+                  <TextField
+                    label="Người viết phiếu"
+                    value={selectedWorkShift.ticket_writer || ""}
+                    onChange={(e) => handleWorkShiftUpdate("ticket_writer", e.target.value)}
+                    size="small"
+                    fullWidth
+                    disabled={!isEditing}
+                  />
+                  <TextField
+                    label="Phụ trách kho"
+                    value={selectedWorkShift.warehouse_manager || ""}
+                    onChange={(e) => handleWorkShiftUpdate("warehouse_manager", e.target.value)}
+                    size="small"
+                    fullWidth
+                    disabled={!isEditing}
+                  />
+                </Stack>
+                <Box sx={{ mt: 2, textAlign: "right" }}>
+                  <Button
+                    variant="contained"
+                    color={isEditing ? "success" : "primary"}
+                    onClick={handleEditToggle}
+                    disabled={loading}
+                  >
+                    {isEditing ? "LƯU" : "SỬA"}
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Loading */}
+      {loading && (
+        <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+          <CircularProgress />
+        </Box>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Xác nhận xóa</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Bạn có chắc chắn muốn xóa ca làm việc này không?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Hủy</Button>
+          <Button onClick={handleDelete} color="error" variant="contained">
+            Xóa
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Create Confirmation Dialog */}
+      <Dialog open={createConfirmOpen} onClose={() => setCreateConfirmOpen(false)}>
+        <DialogTitle>Xác nhận mở ca mới</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Bạn có muốn chốt ca cũ và mở ca mới không?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCreateConfirmOpen(false)}>Hủy</Button>
+          <Button onClick={handleAdd} color="success" variant="contained">
+            Mở ca mới
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={6000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}

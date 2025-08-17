@@ -10,6 +10,7 @@ import {
   IconUsers,
   IconTruck,
   IconCreditCard,
+  IconClock,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -92,6 +93,14 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/magnetic-cards",
     permission: "magnetic_card.view",
+  },
+  {
+    id: uniqueId(),
+    title: "WorkShifts",
+    icon: IconClock,
+    chipColor: "secondary",
+    href: "/work-shifts",
+    permission: "work_shift.view",
   },
   {
     navlabel: true,

@@ -1,8 +1,8 @@
 """init
 
-Revision ID: 5f08ef26b6ae
+Revision ID: 3865347cfb5d
 Revises: 
-Create Date: 2025-08-17 20:07:21.403035
+Create Date: 2025-08-17 23:08:08.462953
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '5f08ef26b6ae'
+revision: str = '3865347cfb5d'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -201,12 +201,15 @@ def upgrade() -> None:
     op.create_index(op.f('ix_vehicles_id'), 'vehicles', ['id'], unique=False)
     op.create_index(op.f('ix_vehicles_tenant_id'), 'vehicles', ['tenant_id'], unique=False)
     op.create_table('work_shifts',
+    sa.Column('shift_date', sa.Date(), nullable=False),
     sa.Column('shift_number', sa.Integer(), nullable=False),
-    sa.Column('start_time', sa.DateTime(), nullable=False),
-    sa.Column('end_time', sa.DateTime(), nullable=True),
-    sa.Column('staff', sa.String(length=200), nullable=True),
-    sa.Column('voucher_writer', sa.String(length=200), nullable=True),
-    sa.Column('manage_store', sa.String(length=200), nullable=True),
+    sa.Column('shift_start_time', sa.DateTime(), nullable=False),
+    sa.Column('shift_end_time', sa.DateTime(), nullable=True),
+    sa.Column('sealing_staff', sa.String(length=200), nullable=True),
+    sa.Column('ticket_writer', sa.String(length=200), nullable=True),
+    sa.Column('warehouse_manager', sa.String(length=200), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('is_closed', sa.Boolean(), nullable=False),
     sa.Column('id', sa.BigInteger(), nullable=False),
     sa.Column('tenant_id', sa.BigInteger(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
@@ -215,6 +218,8 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_work_shifts_id'), 'work_shifts', ['id'], unique=False)
+    op.create_index(op.f('ix_work_shifts_shift_date'), 'work_shifts', ['shift_date'], unique=False)
+    op.create_index(op.f('ix_work_shifts_shift_number'), 'work_shifts', ['shift_number'], unique=False)
     op.create_index(op.f('ix_work_shifts_tenant_id'), 'work_shifts', ['tenant_id'], unique=False)
     op.create_table('audit_logs',
     sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
@@ -395,6 +400,32 @@ def upgrade() -> None:
     op.create_index(op.f('ix_pumps_pump_code'), 'pumps', ['pump_code'], unique=True)
     op.create_index(op.f('ix_pumps_tank_id'), 'pumps', ['tank_id'], unique=False)
     op.create_index(op.f('ix_pumps_tenant_id'), 'pumps', ['tenant_id'], unique=False)
+    op.create_table('work_shift_tank_details',
+    sa.Column('work_shift_id', sa.BigInteger(), nullable=False),
+    sa.Column('tank_id', sa.BigInteger(), nullable=False),
+    sa.Column('height_overall', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('height_water', sa.Numeric(precision=10, scale=2), nullable=True),
+    sa.Column('temperature', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('specific_gravity', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('vcf', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('volume_overall', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('volume_water', sa.Numeric(precision=10, scale=2), nullable=True),
+    sa.Column('volume_pipeline', sa.Numeric(precision=10, scale=2), nullable=True),
+    sa.Column('conversion_ltt', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('conversion_l15', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('id', sa.BigInteger(), nullable=False),
+    sa.Column('tenant_id', sa.BigInteger(), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.ForeignKeyConstraint(['tank_id'], ['tanks.id'], ),
+    sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
+    sa.ForeignKeyConstraint(['work_shift_id'], ['work_shifts.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_work_shift_tank_details_id'), 'work_shift_tank_details', ['id'], unique=False)
+    op.create_index(op.f('ix_work_shift_tank_details_tank_id'), 'work_shift_tank_details', ['tank_id'], unique=False)
+    op.create_index(op.f('ix_work_shift_tank_details_tenant_id'), 'work_shift_tank_details', ['tenant_id'], unique=False)
+    op.create_index(op.f('ix_work_shift_tank_details_work_shift_id'), 'work_shift_tank_details', ['work_shift_id'], unique=False)
     op.create_table('export_details',
     sa.Column('inventory_export_id', sa.BigInteger(), nullable=False),
     sa.Column('product_id', sa.BigInteger(), nullable=False),
@@ -432,12 +463,37 @@ def upgrade() -> None:
     op.create_index(op.f('ix_export_details_product_id'), 'export_details', ['product_id'], unique=False)
     op.create_index(op.f('ix_export_details_pump_id'), 'export_details', ['pump_id'], unique=False)
     op.create_index(op.f('ix_export_details_tenant_id'), 'export_details', ['tenant_id'], unique=False)
+    op.create_table('work_shift_pump_details',
+    sa.Column('work_shift_id', sa.BigInteger(), nullable=False),
+    sa.Column('pump_id', sa.BigInteger(), nullable=False),
+    sa.Column('initial_reading', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('final_reading', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('trial_export', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('export_quantity', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('id', sa.BigInteger(), nullable=False),
+    sa.Column('tenant_id', sa.BigInteger(), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.ForeignKeyConstraint(['pump_id'], ['pumps.id'], ),
+    sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
+    sa.ForeignKeyConstraint(['work_shift_id'], ['work_shifts.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_work_shift_pump_details_id'), 'work_shift_pump_details', ['id'], unique=False)
+    op.create_index(op.f('ix_work_shift_pump_details_pump_id'), 'work_shift_pump_details', ['pump_id'], unique=False)
+    op.create_index(op.f('ix_work_shift_pump_details_tenant_id'), 'work_shift_pump_details', ['tenant_id'], unique=False)
+    op.create_index(op.f('ix_work_shift_pump_details_work_shift_id'), 'work_shift_pump_details', ['work_shift_id'], unique=False)
     # ### end Alembic commands ###
 
 
 def downgrade() -> None:
     """Downgrade schema."""
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_index(op.f('ix_work_shift_pump_details_work_shift_id'), table_name='work_shift_pump_details')
+    op.drop_index(op.f('ix_work_shift_pump_details_tenant_id'), table_name='work_shift_pump_details')
+    op.drop_index(op.f('ix_work_shift_pump_details_pump_id'), table_name='work_shift_pump_details')
+    op.drop_index(op.f('ix_work_shift_pump_details_id'), table_name='work_shift_pump_details')
+    op.drop_table('work_shift_pump_details')
     op.drop_index(op.f('ix_export_details_tenant_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_pump_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_product_id'), table_name='export_details')
@@ -447,6 +503,11 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_export_details_customer_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_compartment_id'), table_name='export_details')
     op.drop_table('export_details')
+    op.drop_index(op.f('ix_work_shift_tank_details_work_shift_id'), table_name='work_shift_tank_details')
+    op.drop_index(op.f('ix_work_shift_tank_details_tenant_id'), table_name='work_shift_tank_details')
+    op.drop_index(op.f('ix_work_shift_tank_details_tank_id'), table_name='work_shift_tank_details')
+    op.drop_index(op.f('ix_work_shift_tank_details_id'), table_name='work_shift_tank_details')
+    op.drop_table('work_shift_tank_details')
     op.drop_index(op.f('ix_pumps_tenant_id'), table_name='pumps')
     op.drop_index(op.f('ix_pumps_tank_id'), table_name='pumps')
     op.drop_index(op.f('ix_pumps_pump_code'), table_name='pumps')
@@ -494,6 +555,8 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_audit_logs_record_id'), table_name='audit_logs')
     op.drop_table('audit_logs')
     op.drop_index(op.f('ix_work_shifts_tenant_id'), table_name='work_shifts')
+    op.drop_index(op.f('ix_work_shifts_shift_number'), table_name='work_shifts')
+    op.drop_index(op.f('ix_work_shifts_shift_date'), table_name='work_shifts')
     op.drop_index(op.f('ix_work_shifts_id'), table_name='work_shifts')
     op.drop_table('work_shifts')
     op.drop_index(op.f('ix_vehicles_tenant_id'), table_name='vehicles')
