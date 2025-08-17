@@ -28,5 +28,6 @@
     "RoleManagement": "Role Management",
     "TenantManagement":"Tenant Management",
     "Demo": "Demo",
+    "Branches": "Branches",
     "AuditLog": "Audit Log"
 }

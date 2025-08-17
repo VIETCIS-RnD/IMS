@@ -61,7 +61,11 @@ class BranchService:
     async def update_branch(self, branch_id: int, branch_data: BranchUpdate) -> Optional[Branch]:
         """Cập nhật branch"""
         async with TenantSession(bind=engine) as session:
-            branch = await self.get_branch_by_id(branch_id)
+            # Lấy branch trong cùng session
+            result = await session.execute(
+                select(Branch).filter(Branch.id == branch_id)
+            )
+            branch = result.scalar_one_or_none()
             if not branch:
                 return None
             if branch_data.branch_code is not None:
@@ -75,7 +79,11 @@ class BranchService:
     async def delete_branch(self, branch_id: int) -> bool:
         """Xóa branch"""
         async with TenantSession(bind=engine) as session:
-            branch = await self.get_branch_by_id(branch_id)
+            # Lấy branch trong cùng session
+            result = await session.execute(
+                select(Branch).filter(Branch.id == branch_id)
+            )
+            branch = result.scalar_one_or_none()
             if not branch:
                 return False
             await session.delete(branch)
@@ -95,8 +103,11 @@ class BranchService:
         await ensure_permission_global(current_user_id, "branch", "view")
         
         async with TenantSession(bind=engine) as session:
-            
-            branch = await self.get_branch_by_id(branch_id)
+            # Lấy branch trong cùng session
+            result = await session.execute(
+                select(Branch).filter(Branch.id == branch_id)
+            )
+            branch = result.scalar_one_or_none()
             if not branch:
                 from fastapi import HTTPException, status
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found")
@@ -117,33 +128,40 @@ class BranchService:
         await ensure_permission_global(current_user_id, "branch", "update")
         
         async with TenantSession(bind=engine) as session:
-            
-            branch = await self.get_branch_by_id(branch_id)
+            # Lấy branch trong cùng session
+            result = await session.execute(
+                select(Branch).filter(Branch.id == branch_id)
+            )
+            branch = result.scalar_one_or_none()
             if not branch:
                 from fastapi import HTTPException, status
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found")
             
-            updated_branch = await self.update_branch(branch_id, branch_data)
-            if updated_branch is None:
-                from fastapi import HTTPException, status
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found after update")
+            # Cập nhật branch
+            if branch_data.branch_code is not None:
+                branch.branch_code = branch_data.branch_code
+            if branch_data.branch_name is not None:
+                branch.branch_name = branch_data.branch_name
+            await session.commit()
+            await session.refresh(branch)
             
-            return BranchResponse.model_validate(updated_branch)
+            return BranchResponse.model_validate(branch)
 
     async def delete_branch_for(self, current_user_id: int, branch_id: int) -> dict:
         """Delete branch with permission check"""
         await ensure_permission_global(current_user_id, "branch", "delete")
         
         async with TenantSession(bind=engine) as session:
-            
-            branch = await self.get_branch_by_id(branch_id)
+            # Lấy branch trong cùng session
+            result = await session.execute(
+                select(Branch).filter(Branch.id == branch_id)
+            )
+            branch = result.scalar_one_or_none()
             if not branch:
                 from fastapi import HTTPException, status
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found")
             
-            deleted = await self.delete_branch(branch_id)
-            if not deleted:
-                from fastapi import HTTPException, status
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Could not delete branch")
+            await session.delete(branch)
+            await session.commit()
             
             return {"message": f"Branch with ID: {branch_id} has been deleted"}

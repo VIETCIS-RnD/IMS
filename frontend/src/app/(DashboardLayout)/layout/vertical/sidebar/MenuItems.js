@@ -6,6 +6,7 @@ import {
   IconAperture,
   IconFileCheck,
   IconHome,
+  IconBuilding,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -32,6 +33,14 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/demos",
     permission: "demo.view",
+  },
+  {
+    id: uniqueId(),
+    title: "Branches",
+    icon: IconBuilding,
+    chipColor: "secondary",
+    href: "/apps/branches",
+    permission: "branch.view",
   },
   {
     navlabel: true,
