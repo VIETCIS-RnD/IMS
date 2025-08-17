@@ -52,6 +52,14 @@ const Menuitems = [
     permission: "customer.view",
   },
   {
+    id: uniqueId(),
+    title: "Products",
+    icon: IconPackage,
+    chipColor: "secondary",
+    href: "/apps/products",
+    permission: "product.view",
+  },
+  {
     navlabel: true,
     subheader: "Systems",
   },
