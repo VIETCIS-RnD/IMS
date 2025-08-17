@@ -91,6 +91,29 @@ class VehicleService:
                 vehicle.vehicle_type = vehicle_data.vehicle_type
             if vehicle_data.barem_deadline is not None:
                 vehicle.barem_deadline = vehicle_data.barem_deadline
+            
+            # Cập nhật compartments nếu có
+            if vehicle_data.compartments is not None:
+                # Xóa compartments cũ
+                await session.execute(
+                    select(VehicleCompartment).filter(VehicleCompartment.vehicle_id == vehicle_id)
+                )
+                result = await session.execute(
+                    select(VehicleCompartment).filter(VehicleCompartment.vehicle_id == vehicle_id)
+                )
+                old_compartments = result.scalars().all()
+                for compartment in old_compartments:
+                    await session.delete(compartment)
+                
+                # Tạo compartments mới
+                for compartment_data in vehicle_data.compartments:
+                    new_compartment = VehicleCompartment(
+                        vehicle_id=vehicle_id,
+                        slot_number=compartment_data.slot_number,
+                        capacity=compartment_data.capacity
+                    )
+                    session.add(new_compartment)
+            
             await session.commit()
             await session.refresh(vehicle)
             return vehicle

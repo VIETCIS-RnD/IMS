@@ -34,6 +34,7 @@ class VehicleUpdate(BaseModel):
     license_plate: Optional[str] = None
     vehicle_type: Optional[int] = None
     barem_deadline: Optional[datetime] = None
+    compartments: Optional[List[VehicleCompartmentCreate]] = None
 
 
 class VehicleResponse(BaseModel):
