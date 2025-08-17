@@ -7,3 +7,4 @@ from services.branch import *
 from services.customer import *
 from services.product import *
 from services.supplier import *
+from services.tank import *

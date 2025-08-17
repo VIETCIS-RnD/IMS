@@ -60,6 +60,14 @@ const Menuitems = [
     permission: "product.view",
   },
   {
+    id: uniqueId(),
+    title: "Tanks",
+    icon: IconPackage,
+    chipColor: "secondary",
+    href: "/apps/tanks",
+    permission: "tank.view",
+  },
+  {
     navlabel: true,
     subheader: "Systems",
   },

@@ -15,6 +15,19 @@ from schemas.product import (
 router = APIRouter(prefix="/products", tags=["products"])
 
 
+@router.get("/list", response_model=list[ProductResponse])
+async def get_products_list(
+    db: AsyncSession = Depends(get_db)
+):
+    """Lấy danh sách tất cả products cho select dropdown"""
+    try:
+        service = ProductService(db)
+        result = await service.get_all_products(page=1, page_size=1000)
+        return result.data
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.post("/", response_model=ProductResponse, status_code=201)
 async def create_product(
     product_data: ProductCreate,
