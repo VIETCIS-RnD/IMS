@@ -6,3 +6,4 @@ from services.audit_log import *
 from services.branch import *
 from services.customer import *
 from services.product import *
+from services.supplier import *

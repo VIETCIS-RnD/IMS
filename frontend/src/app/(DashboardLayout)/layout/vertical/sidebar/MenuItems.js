@@ -29,19 +29,19 @@ const Menuitems = [
   },
   {
     id: uniqueId(),
-    title: "Demo",
-    icon: IconPackage,
-    chipColor: "secondary",
-    href: "/apps/demos",
-    permission: "demo.view",
-  },
-  {
-    id: uniqueId(),
     title: "Branches",
     icon: IconBuilding,
     chipColor: "secondary",
     href: "/apps/branches",
     permission: "branch.view",
+  },
+  {
+    id: uniqueId(),
+    title: "Suppliers",
+    icon: IconPackage,
+    chipColor: "secondary",
+    href: "/apps/suppliers",
+    permission: "supplier.view",
   },
   {
     id: uniqueId(),
