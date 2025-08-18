@@ -1,8 +1,8 @@
 """init
 
-Revision ID: 7c15b28a0e87
+Revision ID: 6ea2510ab8c9
 Revises: 
-Create Date: 2025-08-18 14:11:10.485543
+Create Date: 2025-08-18 15:33:26.958602
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '7c15b28a0e87'
+revision: str = '6ea2510ab8c9'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -435,9 +435,11 @@ def upgrade() -> None:
     sa.Column('inventory_export_id', sa.BigInteger(), nullable=False),
     sa.Column('product_id', sa.BigInteger(), nullable=False),
     sa.Column('customer_id', sa.BigInteger(), nullable=True),
-    sa.Column('pump_id', sa.BigInteger(), nullable=False),
+    sa.Column('pump_id', sa.BigInteger(), nullable=True),
     sa.Column('compartment_id', sa.BigInteger(), nullable=False),
     sa.Column('quantity', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('seal', sa.String(length=30), nullable=True),
+    sa.Column('seal_sample', sa.String(length=30), nullable=True),
     sa.Column('quantity_actual', sa.Numeric(precision=10, scale=2), nullable=True),
     sa.Column('temperature', sa.Numeric(precision=10, scale=2), nullable=True),
     sa.Column('acc_before', sa.Numeric(precision=10, scale=2), nullable=True),

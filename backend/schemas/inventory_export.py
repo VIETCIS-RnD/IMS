@@ -7,9 +7,11 @@ class ExportDetailBase(BaseModel):
     """Base schema cho ExportDetail"""
     product_id: int = Field(..., description="ID của sản phẩm")
     customer_id: Optional[int] = Field(None, description="ID của khách hàng")
-    pump_id: int = Field(..., description="ID của pump")
+    pump_id: Optional[int] = Field(None, description="ID của pump")
     compartment_id: int = Field(..., description="ID của ngăn xe")
     quantity: float = Field(..., description="Số lượng dự kiến")
+    seal: Optional[str] = Field(None, max_length=30, description="Niêm phong")
+    seal_sample: Optional[str] = Field(None, max_length=30, description="Niêm mẫu")
     quantity_actual: Optional[float] = Field(None, description="Số lượng thực tế")
     temperature: Optional[float] = Field(None, description="Nhiệt độ")
     acc_before: Optional[float] = Field(None, description="Số đếm trước")
@@ -40,6 +42,8 @@ class ExportDetailUpdate(BaseModel):
     finish_time: Optional[datetime] = Field(None, description="Thời gian kết thúc")
     order_no: Optional[int] = Field(None, description="Số thứ tự")
     status: Optional[int] = Field(None, description="Trạng thái")
+    seal: Optional[str] = Field(None, max_length=30, description="Niêm phong")
+    seal_sample: Optional[str] = Field(None, max_length=30, description="Niêm mẫu")
 
 
 class ExportDetailResponse(ExportDetailBase):

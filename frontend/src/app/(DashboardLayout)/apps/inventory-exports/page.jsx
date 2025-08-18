@@ -325,7 +325,9 @@ export default function InventoryExportManagementPage() {
         start_time: "",
         finish_time: "",
         order_no: prev.export_details.length + 1,
-        status: 1
+        status: 1,
+        seal: "",
+        seal_sample: ""
       }]
     }));
   };
@@ -347,7 +349,9 @@ export default function InventoryExportManagementPage() {
           start_time: "",
           finish_time: "",
           order_no: prev.export_details.length + 1,
-          status: 1
+          status: 1,
+          seal: "",
+          seal_sample: ""
         }];
         console.log('Added compartment, new details:', newExportDetails);
         return {
@@ -380,18 +384,6 @@ export default function InventoryExportManagementPage() {
     setFormLoading(true);
 
     try {
-      // Validate số lượng > 0 và không vượt quá dung tích ngăn xe
-      const invalidDetails = form.export_details.filter(detail => {
-        const compartment = selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id);
-        return !detail.product_id || 
-               detail.quantity <= 0 || 
-               detail.quantity > (compartment?.capacity || 0);
-      });
-      
-      if (invalidDetails.length > 0) {
-        setFormLoading(false);
-        return;
-      }
 
       const submitData = {
         ...form,
@@ -409,7 +401,9 @@ export default function InventoryExportManagementPage() {
            acc_before: parseFloat(detail.acc_before),
            acc_after: parseFloat(detail.acc_after),
            order_no: parseInt(detail.order_no),
-           status: parseInt(detail.status)
+           status: parseInt(detail.status),
+           seal: detail.seal || null,
+           seal_sample: detail.seal_sample || null
          }))
       };
 
@@ -591,16 +585,17 @@ export default function InventoryExportManagementPage() {
           }
         }}
       >
-        <DialogTitle sx={{ 
-          borderBottom: '1px solid #e0e0e0', 
-          pb: 2,
-          backgroundColor: '#f8f9fa',
-          fontSize: '1.5rem',
-          fontWeight: 600
-        }}>
-          {isEditMode ? "Cập nhật xuất kho" : "Tạo xuất kho mới"}
-        </DialogTitle>
-        <DialogContent sx={{ pt: 3, pb: 2 }}>
+        <form onSubmit={handleFormSubmit}>
+          <DialogTitle sx={{ 
+            borderBottom: '1px solid #e0e0e0', 
+            pb: 2,
+            backgroundColor: '#f8f9fa',
+            fontSize: '1.5rem',
+            fontWeight: 600
+          }}>
+            {isEditMode ? "Cập nhật xuất kho" : "Tạo xuất kho mới"}
+          </DialogTitle>
+          <DialogContent sx={{ pt: 3, pb: 2 }}>
           <Box sx={{ mb: 3, mt: 2 }}>
             <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
               Thông tin chung
@@ -850,6 +845,8 @@ export default function InventoryExportManagementPage() {
                       <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Ngăn xe</TableCell>
                       <TableCell sx={{ fontWeight: 600, minWidth: '200px' }}>Sản phẩm</TableCell>
                       <TableCell sx={{ fontWeight: 600, minWidth: '150px' }}>Số lượng</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Niêm phong</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Niêm mẫu</TableCell>
                       <TableCell sx={{ fontWeight: 600, minWidth: '100px' }}>Thao tác</TableCell>
                     </TableRow>
                   </TableHead>
@@ -877,7 +874,6 @@ export default function InventoryExportManagementPage() {
                             size="small" 
                             required 
                             variant="outlined"
-                            error={!detail.product_id}
                           >
                             <InputLabel>Sản phẩm</InputLabel>
                             <Select
@@ -895,19 +891,15 @@ export default function InventoryExportManagementPage() {
                                 </MenuItem>
                               ))}
                             </Select>
-                            {!detail.product_id && (
-                              <FormHelperText error>
-                                Vui lòng chọn sản phẩm
-                              </FormHelperText>
-                            )}
                           </FormControl>
                         </TableCell>
                         <TableCell sx={{ minWidth: '150px' }}>
-                          <TextField
+                                                    <TextField
                             size="small"
                             type="number"
                             value={detail.quantity}
                             onChange={(e) => handleDetailChange(index, "quantity", e.target.value)}
+                            required
                             disabled={formLoading}
                             variant="outlined"
                             fullWidth
@@ -916,14 +908,41 @@ export default function InventoryExportManagementPage() {
                               step: 0.01,
                               max: selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 999999
                             }}
-                            error={detail.quantity <= 0 || detail.quantity > (selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 0)}
-                            helperText={
-                              detail.quantity <= 0 
-                                ? "Số lượng phải lớn hơn 0" 
-                                : detail.quantity > (selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 0)
-                                ? `Số lượng không được vượt quá dung tích ngăn xe (${selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 0}L)`
-                                : ""
-                            }
+
+                            sx={{
+                              '& .MuiOutlinedInput-root': {
+                                borderRadius: 1.5,
+                              }
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: '120px' }}>
+                          <TextField
+                            size="small"
+                            value={detail.seal || ""}
+                            onChange={(e) => handleDetailChange(index, "seal", e.target.value)}
+                            disabled={formLoading}
+                            variant="outlined"
+                            fullWidth
+                            placeholder="Nhập niêm phong"
+                            inputProps={{ maxLength: 30 }}
+                            sx={{
+                              '& .MuiOutlinedInput-root': {
+                                borderRadius: 1.5,
+                              }
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: '120px' }}>
+                          <TextField
+                            size="small"
+                            value={detail.seal_sample || ""}
+                            onChange={(e) => handleDetailChange(index, "seal_sample", e.target.value)}
+                            disabled={formLoading}
+                            variant="outlined"
+                            fullWidth
+                            placeholder="Nhập niêm mẫu"
+                            inputProps={{ maxLength: 30 }}
                             sx={{
                               '& .MuiOutlinedInput-root': {
                                 borderRadius: 1.5,
@@ -967,7 +986,7 @@ export default function InventoryExportManagementPage() {
             Hủy
           </Button>
           <Button
-            onClick={handleFormSubmit}
+            type="submit"
             variant="contained"
             disabled={formLoading}
             sx={{ 
@@ -980,6 +999,7 @@ export default function InventoryExportManagementPage() {
             {formLoading ? <CircularProgress size={20} /> : (isEditMode ? "Cập nhật" : "Tạo mới")}
           </Button>
         </DialogActions>
+        </form>
       </Dialog>
 
       {/* Confirm Delete Dialog */}
