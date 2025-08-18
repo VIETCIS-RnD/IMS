@@ -31,6 +31,7 @@ import {
   Checkbox,
   FormControlLabel,
   Grid,
+  FormHelperText,
 } from "@mui/material";
 import { IconEdit, IconTrash, IconPlus, IconMinus } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -379,6 +380,19 @@ export default function InventoryExportManagementPage() {
     setFormLoading(true);
 
     try {
+      // Validate số lượng > 0 và không vượt quá dung tích ngăn xe
+      const invalidDetails = form.export_details.filter(detail => {
+        const compartment = selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id);
+        return !detail.product_id || 
+               detail.quantity <= 0 || 
+               detail.quantity > (compartment?.capacity || 0);
+      });
+      
+      if (invalidDetails.length > 0) {
+        setFormLoading(false);
+        return;
+      }
+
       const submitData = {
         ...form,
         work_shift_id: parseInt(form.work_shift_id),
@@ -605,7 +619,8 @@ export default function InventoryExportManagementPage() {
                   sx={{
                     '& .MuiOutlinedInput-root': {
                       borderRadius: 2,
-                    }
+                    },
+                    minWidth: '200px'
                   }}
                 />
               </Grid>
@@ -624,7 +639,8 @@ export default function InventoryExportManagementPage() {
                   sx={{
                     '& .MuiOutlinedInput-root': {
                       borderRadius: 2,
-                    }
+                    },
+                    minWidth: '200px'
                   }}
                 />
               </Grid>
@@ -639,6 +655,7 @@ export default function InventoryExportManagementPage() {
                     label="Ca làm việc"
                     sx={{
                       borderRadius: 2,
+                      minWidth: '200px'
                     }}
                   >
                     {workShifts.map((shift) => (
@@ -660,6 +677,7 @@ export default function InventoryExportManagementPage() {
                     label="Chi nhánh"
                     sx={{
                       borderRadius: 2,
+                      minWidth: '200px'
                     }}
                   >
                     {branches.map((branch) => (
@@ -681,6 +699,7 @@ export default function InventoryExportManagementPage() {
                     label="Loại giao dịch"
                     sx={{
                       borderRadius: 2,
+                      minWidth: '200px'
                     }}
                   >
                     <MenuItem value={1}>Xuất bộ</MenuItem>
@@ -699,6 +718,7 @@ export default function InventoryExportManagementPage() {
                     label="Thẻ từ"
                     sx={{
                       borderRadius: 2,
+                      minWidth: '200px'
                     }}
                   >
                     {magneticCards.map((card) => (
@@ -720,6 +740,7 @@ export default function InventoryExportManagementPage() {
                     label="Phương tiện"
                     sx={{
                       borderRadius: 2,
+                      minWidth: '300px'
                     }}
                   >
                     {vehicles.map((vehicle) => (
@@ -825,23 +846,24 @@ export default function InventoryExportManagementPage() {
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Ngăn xe</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Sản phẩm</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Số lượng</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Thao tác</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '60px' }}>STT</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Ngăn xe</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '200px' }}>Sản phẩm</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '150px' }}>Số lượng</TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: '100px' }}>Thao tác</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {form.export_details.map((detail, index) => (
                       <TableRow key={index}>
                         <TableCell>{index + 1}</TableCell>
-                        <TableCell>
+                        <TableCell sx={{ minWidth: '120px' }}>
                           <TextField
                             size="small"
                             value={selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
                             disabled
                             variant="outlined"
+                            fullWidth
                             sx={{
                               '& .MuiOutlinedInput-root': {
                                 borderRadius: 1.5,
@@ -849,12 +871,20 @@ export default function InventoryExportManagementPage() {
                             }}
                           />
                         </TableCell>
-                        <TableCell>
-                          <FormControl fullWidth size="small" required variant="outlined">
+                        <TableCell sx={{ minWidth: '200px' }}>
+                          <FormControl 
+                            fullWidth 
+                            size="small" 
+                            required 
+                            variant="outlined"
+                            error={!detail.product_id}
+                          >
+                            <InputLabel>Sản phẩm</InputLabel>
                             <Select
                               value={detail.product_id}
                               onChange={(e) => handleDetailChange(index, "product_id", e.target.value)}
                               disabled={formLoading}
+                              label="Sản phẩm"
                               sx={{
                                 borderRadius: 1.5,
                               }}
@@ -865,9 +895,14 @@ export default function InventoryExportManagementPage() {
                                 </MenuItem>
                               ))}
                             </Select>
+                            {!detail.product_id && (
+                              <FormHelperText error>
+                                Vui lòng chọn sản phẩm
+                              </FormHelperText>
+                            )}
                           </FormControl>
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ minWidth: '150px' }}>
                           <TextField
                             size="small"
                             type="number"
@@ -875,6 +910,20 @@ export default function InventoryExportManagementPage() {
                             onChange={(e) => handleDetailChange(index, "quantity", e.target.value)}
                             disabled={formLoading}
                             variant="outlined"
+                            fullWidth
+                            inputProps={{ 
+                              min: 0.01, 
+                              step: 0.01,
+                              max: selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 999999
+                            }}
+                            error={detail.quantity <= 0 || detail.quantity > (selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 0)}
+                            helperText={
+                              detail.quantity <= 0 
+                                ? "Số lượng phải lớn hơn 0" 
+                                : detail.quantity > (selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 0)
+                                ? `Số lượng không được vượt quá dung tích ngăn xe (${selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 0}L)`
+                                : ""
+                            }
                             sx={{
                               '& .MuiOutlinedInput-root': {
                                 borderRadius: 1.5,
