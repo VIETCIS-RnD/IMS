@@ -14,6 +14,8 @@ import {
   IconDeviceUsb,
   IconChargingPile,
   IconOld,
+  IconFileExport,
+  IconFileImport,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -104,6 +106,26 @@ const Menuitems = [
     chipColor: "secondary",
     href: "/apps/magnetic-cards",
     permission: "magnetic_card.view",
+  },
+  {
+    navlabel: true,
+    subheader: "Lệnh nhập, xuất kho",
+  },
+  {
+    id: uniqueId(),
+    title: "Nhập kho",
+    icon: IconFileImport,
+    chipColor: "secondary",
+    href: "/inventories/inventory-imports",
+    permission: "inventory_import.view",
+  },
+  {
+    id: uniqueId(),
+    title: "Xuất kho",
+    icon: IconFileExport,
+    chipColor: "secondary",
+    href: "/inventories/inventory-exports",
+    permission: "inventory_export.view",
   },
   {
     navlabel: true,

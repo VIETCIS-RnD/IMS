@@ -499,7 +499,7 @@ export default function InventoryExportManagementPage() {
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>Ca {row.work_shift_id}</TableCell>
                   <TableCell>Chi nhánh {row.branch_id}</TableCell>
-                  <TableCell>{row.trans_type}</TableCell>
+                  <TableCell>{row.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}</TableCell>
                   <TableCell>
                     <IconButton
                       size="small"

@@ -223,11 +223,21 @@ class InventoryExportService:
         
         # Lấy export trong cùng session
         result = await self.db.execute(
-            select(InventoryExport).filter(InventoryExport.id == export_id)
+            select(InventoryExport)
+            .options(selectinload(InventoryExport.export_details))
+            .filter(InventoryExport.id == export_id)
         )
         export = result.scalar_one_or_none()
         if not export:
             return False
+
+        # Xóa các export_details trước để tránh lỗi FK/NOT NULL
+        if export.export_details:
+            for detail in list(export.export_details):
+                await self.db.delete(detail)
+            await self.db.flush()
+
+        # Sau đó xóa inventory_export
         await self.db.delete(export)
         await self.db.commit()
         return True
