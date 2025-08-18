@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from database.models import Tank
 from schemas import TankCreate, TankUpdate, PaginatedTankResponse, TankResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -11,6 +11,22 @@ from .rbac_helper import ensure_permission_global
 class TankService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_tanks_list(self, search: Optional[str] = None) -> List[TankResponse]:
+        """Lấy tất cả tanks cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Tank).options(selectinload(Tank.product))
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Tank.tank_code.ilike(like)) | 
+                (Tank.tank_name.ilike(like))
+            )
+        
+        query = query.order_by(Tank.id.asc())
+        result = await self.db.execute(query)
+        tanks = result.scalars().all()
+        
+        return [TankResponse.model_validate(tank) for tank in tanks]
 
     async def get_all_tanks(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedTankResponse:
         """Lấy tất cả tanks với phân trang và tìm kiếm"""

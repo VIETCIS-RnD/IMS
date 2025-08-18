@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database.models import Branch
 from schemas import BranchCreate, BranchUpdate, PaginatedBranchResponse, BranchResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -10,6 +10,22 @@ from .rbac_helper import ensure_permission_global
 class BranchService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_branches_list(self, search: Optional[str] = None) -> List[BranchResponse]:
+        """Lấy tất cả branches cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Branch)
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Branch.branch_code.ilike(like)) | 
+                (Branch.branch_name.ilike(like))
+            )
+        
+        query = query.order_by(Branch.id.asc())
+        result = await self.db.execute(query)
+        branches = result.scalars().all()
+        
+        return [BranchResponse.model_validate(branch) for branch in branches]
 
     async def get_all_branches(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedBranchResponse:
         """Lấy tất cả branches với phân trang và tìm kiếm"""

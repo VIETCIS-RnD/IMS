@@ -33,6 +33,19 @@ async def create_work_shift(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.get("/list", response_model=list[WorkShiftSimpleResponse])
+async def get_work_shifts_list(
+    search_date: Optional[date] = Query(None),
+    db: AsyncSession = Depends(get_async_db)
+):
+    """Lấy danh sách tất cả work shifts cho select dropdown"""
+    try:
+        service = WorkShiftService(db)
+        return await service.get_all_work_shifts_list(search_date)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/", response_model=PaginatedWorkShiftResponse)
 async def get_work_shifts(
     page: int = Query(1, ge=1),

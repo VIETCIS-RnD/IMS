@@ -203,6 +203,18 @@ class WorkShiftService:
         
         return work_shift
 
+    async def get_all_work_shifts_list(self, search_date: Optional[date] = None) -> List[WorkShiftSimpleResponse]:
+        """Lấy tất cả ca làm việc cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(WorkShift)
+        if search_date:
+            query = query.filter(WorkShift.shift_date == search_date)
+        
+        query = query.order_by(WorkShift.shift_date.desc(), WorkShift.shift_number.desc())
+        result = await self.db.execute(query)
+        work_shifts = result.scalars().all()
+        
+        return [WorkShiftSimpleResponse.model_validate(ws) for ws in work_shifts]
+
     async def get_all_work_shifts(self, page: int = 1, page_size: int = 10, 
                                  search_date: Optional[date] = None) -> PaginatedWorkShiftResponse:
         """Lấy tất cả ca làm việc với phân trang"""

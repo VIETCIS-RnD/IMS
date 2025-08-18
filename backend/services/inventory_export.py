@@ -3,7 +3,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from database.models import InventoryExport, Vehicle, VehicleCompartment, WorkShift, Branch, ExportDetail, MagneticCard
 from schemas import InventoryExportCreate, InventoryExportUpdate, PaginatedInventoryExportResponse, InventoryExportResponse, InventoryExportUpdateResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 from datetime import datetime
@@ -12,6 +12,28 @@ from datetime import datetime
 class InventoryExportService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_inventory_exports_list(self, search: Optional[str] = None, 
+                                            work_shift_id: Optional[int] = None, vehicle_id: Optional[int] = None) -> List[InventoryExportUpdateResponse]:
+        """Lấy tất cả inventory exports cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(InventoryExport)
+        
+        # Thêm filters
+        if search:
+            like = f"%{search}%"
+            query = query.filter(InventoryExport.export_code.ilike(like))
+        
+        if work_shift_id:
+            query = query.filter(InventoryExport.work_shift_id == work_shift_id)
+        
+        if vehicle_id:
+            query = query.filter(InventoryExport.vehicle_id == vehicle_id)
+        
+        query = query.order_by(InventoryExport.id.desc())
+        result = await self.db.execute(query)
+        inventory_exports = result.scalars().all()
+        
+        return [InventoryExportUpdateResponse.model_validate(export) for export in inventory_exports]
 
     async def get_all_inventory_exports(self, page: int = 1, page_size: int = 10, search: Optional[str] = None, 
                                        work_shift_id: Optional[int] = None, vehicle_id: Optional[int] = None) -> PaginatedInventoryExportResponse:

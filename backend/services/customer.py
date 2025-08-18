@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database.models import Customer
 from schemas import CustomerCreate, CustomerUpdate, PaginatedCustomerResponse, CustomerResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -10,6 +10,24 @@ from .rbac_helper import ensure_permission_global
 class CustomerService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_customers_list(self, search: Optional[str] = None) -> List[CustomerResponse]:
+        """Lấy tất cả customers cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Customer)
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Customer.customer_code.ilike(like)) | 
+                (Customer.customer_name.ilike(like)) |
+                (Customer.tax_code.ilike(like)) |
+                (Customer.address.ilike(like))
+            )
+        
+        query = query.order_by(Customer.id.asc())
+        result = await self.db.execute(query)
+        customers = result.scalars().all()
+        
+        return [CustomerResponse.model_validate(customer) for customer in customers]
 
     async def get_all_customers(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedCustomerResponse:
         """Lấy tất cả customers với phân trang và tìm kiếm"""

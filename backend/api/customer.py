@@ -9,6 +9,19 @@ from services import CustomerService, PermissionError
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
 
+@router.get("/list", response_model=list[CustomerResponse])
+async def get_customers_list(
+    search: str = Query("", alias="search"),
+    db: AsyncSession = Depends(get_async_db)
+):
+    """Lấy danh sách tất cả customers cho select dropdown"""
+    try:
+        customer_service = CustomerService(db)
+        return await customer_service.get_all_customers_list(search or None)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/", response_model=PaginatedCustomerResponse)
 async def get_customers(
     page: int = Query(1, ge=1),

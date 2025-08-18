@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database.models import MagneticCard
 from schemas import MagneticCardCreate, MagneticCardUpdate, PaginatedMagneticCardResponse, MagneticCardResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -10,6 +10,19 @@ from .rbac_helper import ensure_permission_global
 class MagneticCardService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_magnetic_cards_list(self, search: Optional[str] = None) -> List[MagneticCardResponse]:
+        """Lấy tất cả magnetic cards cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(MagneticCard)
+        if search:
+            like = f"%{search}%"
+            query = query.filter(MagneticCard.card_code.ilike(like))
+        
+        query = query.order_by(MagneticCard.id.asc())
+        result = await self.db.execute(query)
+        magnetic_cards = result.scalars().all()
+        
+        return [MagneticCardResponse.model_validate(card) for card in magnetic_cards]
 
     async def get_all_magnetic_cards(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedMagneticCardResponse:
         """Lấy tất cả magnetic cards với phân trang và tìm kiếm"""

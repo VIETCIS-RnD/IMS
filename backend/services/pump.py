@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from database.models import Pump
 from schemas import PumpCreate, PumpUpdate, PaginatedPumpResponse, PumpResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -11,6 +11,22 @@ from .rbac_helper import ensure_permission_global
 class PumpService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_pumps_list(self, search: Optional[str] = None) -> List[PumpResponse]:
+        """Lấy tất cả pumps cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Pump).options(selectinload(Pump.tank))
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Pump.pump_code.ilike(like)) | 
+                (Pump.pump_name.ilike(like))
+            )
+        
+        query = query.order_by(Pump.id.asc())
+        result = await self.db.execute(query)
+        pumps = result.scalars().all()
+        
+        return [PumpResponse.model_validate(pump) for pump in pumps]
 
     async def get_all_pumps(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedPumpResponse:
         """Lấy tất cả pumps với phân trang và tìm kiếm"""

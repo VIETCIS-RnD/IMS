@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database.models import Product
 from schemas import ProductCreate, ProductUpdate, PaginatedProductResponse, ProductResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -10,6 +10,23 @@ from .rbac_helper import ensure_permission_global
 class ProductService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_products_list(self, search: Optional[str] = None) -> List[ProductResponse]:
+        """Lấy tất cả products cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Product)
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Product.product_code.ilike(like)) | 
+                (Product.product_name.ilike(like)) |
+                (Product.description.ilike(like))
+            )
+        
+        query = query.order_by(Product.id.asc())
+        result = await self.db.execute(query)
+        products = result.scalars().all()
+        
+        return [ProductResponse.model_validate(product) for product in products]
 
     async def get_all_products(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedProductResponse:
         """Lấy tất cả products với phân trang và tìm kiếm"""

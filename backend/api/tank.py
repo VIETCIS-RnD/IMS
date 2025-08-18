@@ -18,13 +18,13 @@ router = APIRouter(prefix="/tanks", tags=["tanks"])
 
 @router.get("/list", response_model=list[TankUpdateResponse])
 async def get_tanks_list(
+    search: str = Query("", alias="search"),
     db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả tanks cho select dropdown"""
     try:
         service = TankService(db)
-        result = await service.get_all_tanks(page=1, page_size=1000)
-        return result.data
+        return await service.get_all_tanks_list(search or None)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

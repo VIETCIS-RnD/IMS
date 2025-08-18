@@ -9,6 +9,19 @@ from services import BranchService, PermissionError
 router = APIRouter(prefix="/branches", tags=["Branches"])
 
 
+@router.get("/list", response_model=list[BranchResponse])
+async def get_branches_list(
+    search: str = Query("", alias="search"),
+    db: AsyncSession = Depends(get_async_db)
+):
+    """Lấy danh sách tất cả branches cho select dropdown"""
+    try:
+        branch_service = BranchService(db)
+        return await branch_service.get_all_branches_list(search or None)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/", response_model=PaginatedBranchResponse)
 async def get_branches(
     page: int = Query(1, ge=1),

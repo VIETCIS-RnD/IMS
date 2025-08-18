@@ -31,6 +31,19 @@ async def create_pump(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.get("/list", response_model=list[PumpResponse])
+async def get_pumps_list(
+    search: str = Query("", alias="search"),
+    db: AsyncSession = Depends(get_async_db)
+):
+    """Lấy danh sách tất cả pumps cho select dropdown"""
+    try:
+        service = PumpService(db)
+        return await service.get_all_pumps_list(search or None)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/", response_model=PaginatedPumpResponse)
 async def get_pumps(
     page: int = Query(1, ge=1),

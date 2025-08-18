@@ -3,7 +3,7 @@ from sqlalchemy import select, delete
 from sqlalchemy.orm import selectinload
 from database.models import Vehicle, VehicleCompartment
 from schemas import VehicleCreate, VehicleUpdate, PaginatedVehicleResponse, VehicleResponse, VehicleUpdateResponse
-from typing import Optional
+from typing import Optional, List
 from services import RBACService
 from .rbac_helper import ensure_permission_global
 
@@ -11,6 +11,22 @@ from .rbac_helper import ensure_permission_global
 class VehicleService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_all_vehicles_list(self, search: Optional[str] = None) -> List[VehicleUpdateResponse]:
+        """Lấy tất cả vehicles cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Vehicle).options(selectinload(Vehicle.vehicle_compartments))
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Vehicle.driver_name.ilike(like)) | 
+                (Vehicle.license_plate.ilike(like))
+            )
+        
+        query = query.order_by(Vehicle.id.asc())
+        result = await self.db.execute(query)
+        vehicles = result.scalars().all()
+        
+        return [VehicleUpdateResponse.model_validate(vehicle) for vehicle in vehicles]
 
     async def get_all_vehicles(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedVehicleResponse:
         """Lấy tất cả vehicles với phân trang và tìm kiếm"""

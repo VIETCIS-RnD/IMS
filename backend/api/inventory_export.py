@@ -40,13 +40,15 @@ async def list_inventory_exports(
 
 @router.get("/list", response_model=list[InventoryExportUpdateResponse])
 async def get_inventory_exports_list(
+    search: str = Query("", alias="search"),
+    work_shift_id: Optional[int] = Query(None, alias="work_shift_id"),
+    vehicle_id: Optional[int] = Query(None, alias="vehicle_id"),
     db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả inventory exports cho select dropdown"""
     try:
         service = InventoryExportService(db)
-        result = await service.get_all_inventory_exports(page=1, page_size=1000)
-        return result.data
+        return await service.get_all_inventory_exports_list(search or None, work_shift_id, vehicle_id)
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 

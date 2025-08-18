@@ -65,52 +65,52 @@ const fetchInventoryExportById = async (id) => {
 };
 
 const fetchVehicles = async () => {
-  const url = `/api/vehicles?page=1&page_size=100`;
+  const url = `/api/vehicles/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách xe");
-  return data;
+  return { data };
 };
 
 const fetchWorkShifts = async () => {
-  const url = `/api/work-shifts?page=1&page_size=100`;
+  const url = `/api/work-shifts/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách ca làm việc");
-  return data;
+  return { data };
 };
 
 const fetchBranches = async () => {
-  const url = `/api/branches?page=1&page_size=100`;
+  const url = `/api/branches/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách chi nhánh");
-  return data;
+  return { data };
 };
 
 const fetchProducts = async () => {
-  const url = `/api/products?page=1&page_size=100`;
+  const url = `/api/products/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách sản phẩm");
-  return data;
+  return { data };
 };
 
 const fetchCustomers = async () => {
-  const url = `/api/customers?page=1&page_size=100`;
+  const url = `/api/customers/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách khách hàng");
-  return data;
+  return { data };
 };
 
 const fetchPumps = async () => {
-  const url = `/api/pumps?page=1&page_size=100`;
+  const url = `/api/pumps/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách pump");
-  return data;
+  return { data };
 };
 
 const fetchMagneticCards = async () => {
-  const url = `/api/magnetic-cards?page=1&page_size=100`;
+  const url = `/api/magnetic-cards/list`;
   const data = await getFetcher(url);
   if (!data) throw new Error("Lỗi khi tải danh sách thẻ từ");
-  return data;
+  return { data };
 };
 
 const createInventoryExport = async (exportData) => {

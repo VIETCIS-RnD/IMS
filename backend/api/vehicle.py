@@ -29,13 +29,13 @@ async def get_vehicles(
 
 @router.get("/list", response_model=list[VehicleUpdateResponse])
 async def get_vehicles_list(
+    search: str = Query("", alias="search"),
     db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả vehicles cho select dropdown"""
     try:
         service = VehicleService(db)
-        result = await service.get_all_vehicles(page=1, page_size=1000)
-        return result.data
+        return await service.get_all_vehicles_list(search or None)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

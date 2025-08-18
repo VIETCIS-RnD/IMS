@@ -29,13 +29,13 @@ async def get_magnetic_cards(
 
 @router.get("/list", response_model=list[MagneticCardResponse])
 async def get_magnetic_cards_list(
+    search: str = Query("", alias="search"),
     db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả magnetic cards cho select dropdown"""
     try:
         service = MagneticCardService(db)
-        result = await service.get_all_magnetic_cards(page=1, page_size=1000)
-        return result.data
+        return await service.get_all_magnetic_cards_list(search or None)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
