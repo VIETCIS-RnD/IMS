@@ -33,7 +33,7 @@ import {
   Grid,
   FormHelperText,
 } from "@mui/material";
-import { IconEdit, IconTrash, IconPlus, IconMinus } from "@tabler/icons-react";
+import { IconEdit, IconTrash, IconPlus, IconMinus, IconEye } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
 import {
   getFetcher,
@@ -143,6 +143,7 @@ export default function InventoryExportManagementPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [formDialog, setFormDialog] = useState({ open: false, export: null });
+  const [detailDialog, setDetailDialog] = useState({ open: false, export: null });
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -221,6 +222,15 @@ export default function InventoryExportManagementPage() {
       });
       setSelectedVehicle(detail.vehicle);
       setFormDialog({ open: true, export: detail });
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
+  };
+
+  const handleViewDetail = async (exportItem) => {
+    try {
+      const detail = await fetchInventoryExportById(exportItem.id);
+      setDetailDialog({ open: true, export: detail });
     } catch (error) {
       setSnackbar({ open: true, message: error.message, severity: "error" });
     }
@@ -542,6 +552,15 @@ export default function InventoryExportManagementPage() {
 
         {/* Menu for actions */}
         <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
+          <MenuItem
+            onClick={() => {
+              handleViewDetail(menuRow);
+              handleMenuClose();
+            }}
+          >
+            <IconEye size={16} style={{ marginRight: 8 }} />
+            Xem chi tiết
+          </MenuItem>
           {canUpdate && (
             <MenuItem
               onClick={() => {
@@ -991,6 +1010,154 @@ export default function InventoryExportManagementPage() {
           </Button>
         </DialogActions>
         </form>
+      </Dialog>
+
+      {/* Detail Dialog */}
+      <Dialog 
+        open={detailDialog.open} 
+        onClose={() => setDetailDialog({ open: false, export: null })} 
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 2,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          borderBottom: '1px solid #e0e0e0', 
+          pb: 2,
+          backgroundColor: '#f8f9fa',
+          fontSize: '1.5rem',
+          fontWeight: 600
+        }}>
+          Chi tiết xuất kho
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 2 }}>
+          {detailDialog.export && (
+            <>
+              {/* Thông tin chung */}
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                  Thông tin chung
+                </Typography>
+                <Grid container spacing={3}>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">Mã xuất kho:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.export_code}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">Ngày xuất kho:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {formatDateTime(detailDialog.export.export_date)}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">Ca làm việc:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      Ca {detailDialog.export.work_shift_id}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">Chi nhánh:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      Chi nhánh {detailDialog.export.branch_id}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">Loại giao dịch:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">Thẻ từ:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.magnetic_card?.card_code || `Card${detailDialog.export.magnetic_card_id}`}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <Typography variant="subtitle2" color="text.secondary">Phương tiện:</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.vehicle?.license_plate} - {detailDialog.export.vehicle?.driver_name || "Không có tài xế"}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </Box>
+
+              {/* Chi tiết xuất kho */}
+              {detailDialog.export.export_details && detailDialog.export.export_details.length > 0 && (
+                <Box sx={{ mb: 3 }}>
+                  <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                    Chi tiết xuất kho
+                  </Typography>
+                  <TableContainer component={Paper} sx={{ 
+                    borderRadius: 2,
+                    border: '1px solid #e0e0e0'
+                  }}>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Ngăn xe</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Sản phẩm</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Số lượng</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Số lượng thực tế</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Nhiệt độ</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>ACC trước</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>ACC sau</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Niêm phong</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Niêm mẫu</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {detailDialog.export.export_details.map((detail, index) => (
+                          <TableRow key={index}>
+                            <TableCell>{index + 1}</TableCell>
+                            <TableCell>
+                              Ngăn {detailDialog.export.vehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
+                            </TableCell>
+                            <TableCell>
+                              {products.find(p => p.id === detail.product_id)?.product_name || `Sản phẩm ${detail.product_id}`}
+                            </TableCell>
+                            <TableCell>{detail.quantity}</TableCell>
+                            <TableCell>{detail.quantity_actual || "-"}</TableCell>
+                            <TableCell>{detail.temperature || "-"}</TableCell>
+                            <TableCell>{detail.acc_before || "-"}</TableCell>
+                            <TableCell>{detail.acc_after || "-"}</TableCell>
+                            <TableCell>{detail.seal || "-"}</TableCell>
+                            <TableCell>{detail.seal_sample || "-"}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Box>
+              )}
+            </>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ 
+          borderTop: '1px solid #e0e0e0', 
+          pt: 2, 
+          px: 3,
+          backgroundColor: '#f8f9fa'
+        }}>
+          <Button 
+            onClick={() => setDetailDialog({ open: false, export: null })}
+            variant="outlined"
+            sx={{ 
+              borderRadius: 2,
+              px: 3,
+              py: 1
+            }}
+          >
+            Đóng
+          </Button>
+        </DialogActions>
       </Dialog>
 
       {/* Confirm Delete Dialog */}
