@@ -27,6 +27,9 @@ import {
 import { IconPlus, IconDotsVertical, IconEdit, IconTrash, IconSearch } from "@tabler/icons-react";
 import VehicleThemeTable from "./VehicleThemeTable";
 import { fetchVehicles, createVehicle, updateVehicle, deleteVehicle } from "@/app/api/vehicles";
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 
 export default function VehiclesPage() {
@@ -395,21 +398,20 @@ export default function VehiclesPage() {
                 </FormControl>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField
-                  name="barem_deadline"
-                  label="Hạn định barem"
-                  type="date"
-                  value={form.barem_deadline}
-                  onChange={handleFormChange}
-                  fullWidth
-                  variant="outlined"
-                  InputLabelProps={{ shrink: true }}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                    }
-                  }}
-                />
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Hạn định barem"
+                    format="DD/MM/YYYY"
+                    value={form.barem_deadline ? dayjs(form.barem_deadline) : null}
+                    onChange={(date) => {
+                      setForm(prev => ({
+                        ...prev,
+                        barem_deadline: date ? date.toISOString() : ""
+                      }));
+                    }}
+                    slotProps={{ textField: { fullWidth: true, variant: "outlined", sx: { '& .MuiOutlinedInput-root': { borderRadius: 2 } } } }}
+                  />
+                </LocalizationProvider>
               </Grid>
             </Grid>
           </Box>

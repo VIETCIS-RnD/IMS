@@ -42,6 +42,10 @@ import {
   deleteFetcher,
 } from "@/app/api/globalFetcher";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs from 'dayjs';
 
 // API functions
 const fetchInventoryExports = async (page, pageSize, search) => {
@@ -606,24 +610,29 @@ export default function InventoryExportManagementPage() {
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField
-                  name="export_date"
-                  label="Ngày xuất kho"
-                  type="datetime-local"
-                  value={form.export_date}
-                  onChange={handleFormChange}
-                  required
-                  disabled={formLoading}
-                  fullWidth
-                  variant="outlined"
-                  InputLabelProps={{ shrink: true }}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                    },
-                    minWidth: '200px'
-                  }}
-                />
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Ngày xuất kho"
+                    format="DD/MM/YYYY"
+                    value={form.export_date ? dayjs(form.export_date) : null}
+                    onChange={(date) => {
+                      setForm(prev => ({
+                        ...prev,
+                        export_date: date ? date.toISOString() : ""
+                      }));
+                    }}
+                    slotProps={{ textField: { 
+                      fullWidth: true, 
+                      required: true,
+                      disabled: formLoading,
+                      variant: "outlined", 
+                      sx: { 
+                        '& .MuiOutlinedInput-root': { borderRadius: 2 }, 
+                        minWidth: '200px' 
+                      } 
+                    } }}
+                  />
+                </LocalizationProvider>
               </Grid>
               <Grid item xs={12} sm={6}>
                 <FormControl fullWidth required variant="outlined">

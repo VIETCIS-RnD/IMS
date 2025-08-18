@@ -43,6 +43,7 @@
     "i18next": "^23.5.1",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
+    "mui-color-input": "^7.0.0",
     "mui-tiptap": "^1.13.0",
     "next": "^15.1.6",
     "nextjs-toploader": "^3.7.15",

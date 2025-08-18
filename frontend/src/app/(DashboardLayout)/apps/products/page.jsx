@@ -26,6 +26,7 @@ import {
 } from "@/app/api/globalFetcher";
 import ProductThemeTable from "./ProductThemeTable";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+import { MuiColorInput } from "mui-color-input";
 
 const fetchProducts = async (page, pageSize, search) => {
   const url = `/api/products?page=${page + 1}&page_size=${pageSize}&search=${
@@ -154,6 +155,10 @@ export default function ProductManagementPage() {
   const handleFormChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
+  };
+  
+  const handleColorChange = (color) => {
+    setForm((f) => ({ ...f, color }));
   };
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -336,33 +341,17 @@ export default function ProductManagementPage() {
                   onChange={handleFormChange}
                   fullWidth
                 />
-                <Box>
-                  <Typography variant="body2" color="textSecondary" mb={1}>
-                    Màu sắc
-                  </Typography>
-                  <Box display="flex" alignItems="center" gap={2}>
-                    <input
-                      type="color"
-                      value={form.color}
-                      onChange={(e) => setForm({ ...form, color: e.target.value })}
-                      style={{
-                        width: 50,
-                        height: 40,
-                        border: 'none',
-                        borderRadius: 4,
-                        cursor: 'pointer'
-                      }}
-                    />
-                    <TextField
-                      name="color"
-                      value={form.color}
-                      onChange={handleFormChange}
-                      placeholder="#000000"
-                      size="small"
-                      sx={{ flex: 1 }}
-                    />
-                  </Box>
-                </Box>
+                <MuiColorInput
+                  label="Màu sắc"
+                  name="color"
+                  value={form.color}
+                  onChange={handleColorChange}
+                  format="hex"
+                  isAlphaHidden
+                  size="small"
+                  fullWidth
+                  required
+                />
               </Stack>
             </DialogContent>
             <DialogActions>
