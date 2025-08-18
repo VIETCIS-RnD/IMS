@@ -4,7 +4,7 @@ from typing import List, TYPE_CHECKING
 from .base import BaseModel
 
 if TYPE_CHECKING:
-    from .export_detail import ExportDetail
+    from .inventory_export import InventoryExport
 
 
 class MagneticCard(BaseModel):
@@ -15,4 +15,4 @@ class MagneticCard(BaseModel):
     status: Mapped[int] = mapped_column(Integer)
     
     # Relationships
-    export_details: Mapped[List["ExportDetail"]] = relationship("ExportDetail", back_populates="magnetic_card")
+    inventory_exports: Mapped[List["InventoryExport"]] = relationship("InventoryExport", back_populates="magnetic_card")

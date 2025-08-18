@@ -1,0 +1,969 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Stack,
+  Snackbar,
+  Alert,
+  Menu,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  Card,
+  CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+  Checkbox,
+  FormControlLabel,
+  Grid,
+} from "@mui/material";
+import { IconEdit, IconTrash, IconPlus, IconMinus } from "@tabler/icons-react";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  getFetcher,
+  postFetcher,
+  putFetcher,
+  deleteFetcher,
+} from "@/app/api/globalFetcher";
+import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+
+// API functions
+const fetchInventoryExports = async (page, pageSize, search) => {
+  const url = `/api/inventory-exports?page=${page + 1}&page_size=${pageSize}&search=${
+    search || ""
+  }`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách xuất kho hoặc chưa đăng nhập");
+  return data;
+};
+
+const fetchInventoryExportById = async (id) => {
+  const url = `/api/inventory-exports/${id}`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải chi tiết xuất kho");
+  return data;
+};
+
+const fetchVehicles = async () => {
+  const url = `/api/vehicles?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách xe");
+  return data;
+};
+
+const fetchWorkShifts = async () => {
+  const url = `/api/work-shifts?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách ca làm việc");
+  return data;
+};
+
+const fetchBranches = async () => {
+  const url = `/api/branches?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách chi nhánh");
+  return data;
+};
+
+const fetchProducts = async () => {
+  const url = `/api/products?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách sản phẩm");
+  return data;
+};
+
+const fetchCustomers = async () => {
+  const url = `/api/customers?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách khách hàng");
+  return data;
+};
+
+const fetchPumps = async () => {
+  const url = `/api/pumps?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách pump");
+  return data;
+};
+
+const fetchMagneticCards = async () => {
+  const url = `/api/magnetic-cards?page=1&page_size=100`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách thẻ từ");
+  return data;
+};
+
+const createInventoryExport = async (exportData) => {
+  const data = await postFetcher("/api/inventory-exports", exportData);
+  if (!data) throw new Error("Lỗi khi tạo xuất kho");
+  return data;
+};
+
+const updateInventoryExport = async (id, exportData) => {
+  const data = await putFetcher(`/api/inventory-exports/${id}`, exportData);
+  if (!data) throw new Error("Lỗi khi cập nhật xuất kho");
+  return data;
+};
+
+const deleteInventoryExport = async (id) => {
+  await deleteFetcher(`/api/inventory-exports/${id}`);
+  return true;
+};
+
+export default function InventoryExportManagementPage() {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [rowCount, setRowCount] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [menuRow, setMenuRow] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+  const [formDialog, setFormDialog] = useState({ open: false, export: null });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  // Master data
+  const [vehicles, setVehicles] = useState([]);
+  const [workShifts, setWorkShifts] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [pumps, setPumps] = useState([]);
+  const [magneticCards, setMagneticCards] = useState([]);
+
+  // Form state
+  const [form, setForm] = useState({
+    work_shift_id: "",
+    branch_id: "",
+    vehicle_id: "",
+    magnetic_card_id: "",
+    export_date: new Date().toISOString().slice(0, 16),
+    export_code: "",
+    trans_type: 1,
+    export_details: []
+  });
+
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [formLoading, setFormLoading] = useState(false);
+
+  // Quyền
+  const canCreate = useHasPermission("inventory_export", "create");
+  const canUpdate = useHasPermission("inventory_export", "update");
+  const canDelete = useHasPermission("inventory_export", "delete");
+
+  const openMenu = Boolean(anchorEl);
+  const isEditMode = Boolean(formDialog.export);
+
+  const handleMenuClick = (event, row) => {
+    setAnchorEl(event.currentTarget);
+    setMenuRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setMenuRow(null);
+  };
+
+  const handleAdd = () => {
+    setForm({
+      work_shift_id: "",
+      branch_id: "",
+      vehicle_id: "",
+      magnetic_card_id: "",
+      export_date: new Date().toISOString().slice(0, 16),
+      export_code: "",
+      trans_type: 1,
+      export_details: []
+    });
+    setSelectedVehicle(null);
+    setFormDialog({ open: true, export: null });
+  };
+
+  const handleEdit = async (exportItem) => {
+    try {
+      const detail = await fetchInventoryExportById(exportItem.id);
+      setForm({
+        work_shift_id: detail.work_shift_id,
+        branch_id: detail.branch_id,
+        vehicle_id: detail.vehicle_id,
+        magnetic_card_id: detail.magnetic_card_id,
+        export_date: detail.export_date.slice(0, 16),
+        export_code: detail.export_code,
+        trans_type: detail.trans_type,
+        export_details: detail.export_details || []
+      });
+      setSelectedVehicle(detail.vehicle);
+      setFormDialog({ open: true, export: detail });
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
+  };
+
+  const handleFormClose = (success, msg, severity = "success") => {
+    setFormDialog({ open: false, export: null });
+    if (msg) setSnackbar({ open: true, message: msg, severity });
+    if (success) loadData();
+  };
+
+  const handleDeleteClick = (exportItem) => {
+    setDeleteId(exportItem.id);
+    setConfirmOpen(true);
+    handleMenuClose();
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteInventoryExport(deleteId);
+      setSnackbar({
+        open: true,
+        message: "Xoá xuất kho thành công",
+        severity: "success",
+      });
+      loadData();
+    } catch (e) {
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    }
+    setConfirmOpen(false);
+    setDeleteId(null);
+  };
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchInventoryExports(page, pageSize, search);
+      setRows(data.data || []);
+      setRowCount(data.total || 0);
+    } catch (e) {
+      setRows([]);
+      setRowCount(0);
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadMasterData = async () => {
+    try {
+      const [vehiclesData, workShiftsData, branchesData, productsData, customersData, pumpsData, magneticCardsData] = await Promise.all([
+        fetchVehicles(),
+        fetchWorkShifts(),
+        fetchBranches(),
+        fetchProducts(),
+        fetchCustomers(),
+        fetchPumps(),
+        fetchMagneticCards()
+      ]);
+
+      setVehicles(vehiclesData.data || []);
+      setWorkShifts(workShiftsData.data || []);
+      setBranches(branchesData.data || []);
+      setProducts(productsData.data || []);
+      setCustomers(customersData.data || []);
+      setPumps(pumpsData.data || []);
+      setMagneticCards(magneticCardsData.data || []);
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+
+    // Khi chọn xe, load thông tin xe và reset export details
+    if (name === "vehicle_id" && value) {
+      const vehicle = vehicles.find(v => v.id === parseInt(value));
+      setSelectedVehicle(vehicle);
+      // Reset export details khi chọn xe mới
+      setForm(prev => ({ ...prev, export_details: [] }));
+    }
+  };
+
+  const handleDetailChange = (index, field, value) => {
+    setForm(prev => ({
+      ...prev,
+      export_details: prev.export_details.map((detail, i) => 
+        i === index ? { ...detail, [field]: value } : detail
+      )
+    }));
+  };
+
+  const addDetail = () => {
+    setForm(prev => ({
+      ...prev,
+        export_details: [...prev.export_details, {
+        product_id: "",
+        compartment_id: "",
+        quantity: 0,
+        quantity_actual: 0,
+        temperature: 0,
+        acc_before: 0,
+        acc_after: 0,
+        start_time: "",
+        finish_time: "",
+        order_no: prev.export_details.length + 1,
+        status: 1
+      }]
+    }));
+  };
+
+  const handleCompartmentToggle = (compartment, checked) => {
+    console.log('handleCompartmentToggle called:', { compartment, checked });
+    
+    if (checked) {
+      // Thêm ngăn xe vào export details
+      setForm(prev => {
+        const newExportDetails = [...prev.export_details, {
+          product_id: "",
+          compartment_id: compartment.id,
+          quantity: 0,
+          quantity_actual: 0,
+          temperature: 0,
+          acc_before: 0,
+          acc_after: 0,
+          start_time: "",
+          finish_time: "",
+          order_no: prev.export_details.length + 1,
+          status: 1
+        }];
+        console.log('Added compartment, new details:', newExportDetails);
+        return {
+          ...prev,
+          export_details: newExportDetails
+        };
+      });
+    } else {
+      // Xóa ngăn xe khỏi export details
+      setForm(prev => {
+        const newExportDetails = prev.export_details.filter(detail => detail.compartment_id !== compartment.id);
+        console.log('Removed compartment, new details:', newExportDetails);
+        return {
+          ...prev,
+          export_details: newExportDetails
+        };
+      });
+    }
+  };
+
+  const removeDetail = (index) => {
+    setForm(prev => ({
+      ...prev,
+      export_details: prev.export_details.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+
+    try {
+      const submitData = {
+        ...form,
+        work_shift_id: parseInt(form.work_shift_id),
+        branch_id: parseInt(form.branch_id),
+        vehicle_id: parseInt(form.vehicle_id),
+        trans_type: parseInt(form.trans_type),
+                 export_details: form.export_details.map(detail => ({
+           ...detail,
+           product_id: parseInt(detail.product_id),
+           compartment_id: parseInt(detail.compartment_id),
+           quantity: parseFloat(detail.quantity),
+           quantity_actual: parseFloat(detail.quantity_actual),
+           temperature: parseFloat(detail.temperature),
+           acc_before: parseFloat(detail.acc_before),
+           acc_after: parseFloat(detail.acc_after),
+           order_no: parseInt(detail.order_no),
+           status: parseInt(detail.status)
+         }))
+      };
+
+      if (isEditMode) {
+        await updateInventoryExport(formDialog.export.id, submitData);
+        handleFormClose(true, "Cập nhật xuất kho thành công");
+      } else {
+        await createInventoryExport(submitData);
+        handleFormClose(true, "Tạo xuất kho thành công");
+      }
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [search]);
+
+  useEffect(() => {
+    loadData();
+  }, [page, pageSize, debouncedSearch]);
+
+  useEffect(() => {
+    loadMasterData();
+  }, []);
+
+  const formatDateTime = (dateTimeStr) => {
+    if (!dateTimeStr) return "";
+    const date = new Date(dateTimeStr);
+    return date.toLocaleString("vi-VN");
+  };
+
+  return (
+    <Box sx={{ p: { xs: 1, sm: 3 } }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        mb={3}
+      >
+        <Typography variant="h4" fontWeight={700} color="primary.main">
+          Quản lý Xuất kho
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={handleAdd}
+          disabled={!canCreate}
+        >
+          Tạo xuất kho
+        </Button>
+      </Stack>
+
+      <Box
+        sx={{
+          borderRadius: 2,
+          boxShadow: 1,
+          p: 2,
+          bgcolor: "background.paper",
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          mb={2}
+          alignItems="center"
+          justifyContent={"space-between"}
+        >
+          <Typography variant="h6" fontWeight={600}>
+            Danh sách xuất kho
+          </Typography>
+          <Box width={400}>
+            <TextField
+              fullWidth
+              placeholder="Tìm kiếm theo mã xuất kho..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </Box>
+        </Stack>
+
+        {/* Table */}
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Mã xuất kho</TableCell>
+                <TableCell>Ngày xuất</TableCell>
+                <TableCell>Xe</TableCell>
+                <TableCell>Ca làm việc</TableCell>
+                <TableCell>Chi nhánh</TableCell>
+                <TableCell>Loại giao dịch</TableCell>
+                <TableCell>Thao tác</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell>{row.export_code}</TableCell>
+                  <TableCell>{formatDateTime(row.export_date)}</TableCell>
+                  <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
+                  <TableCell>Ca {row.work_shift_id}</TableCell>
+                  <TableCell>Chi nhánh {row.branch_id}</TableCell>
+                  <TableCell>{row.trans_type}</TableCell>
+                  <TableCell>
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleMenuClick(e, row)}
+                    >
+                      <IconEdit size={16} />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        {/* Pagination */}
+        <Stack
+          direction="row"
+          justifyContent="flex-end"
+          alignItems="center"
+          spacing={2}
+          mt={2}
+        >
+          <Typography>Trang:</Typography>
+          <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+            Trước
+          </Button>
+          <Typography>{page + 1}</Typography>
+          <Button
+            disabled={(page + 1) * pageSize >= rowCount}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Sau
+          </Button>
+          <Typography>Tổng: {rowCount}</Typography>
+        </Stack>
+
+        {/* Menu for actions */}
+        <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
+          {canUpdate && (
+            <MenuItem
+              onClick={() => {
+                handleEdit(menuRow);
+                handleMenuClose();
+              }}
+            >
+              <IconEdit size={16} style={{ marginRight: 8 }} />
+              Chỉnh sửa
+            </MenuItem>
+          )}
+          {canDelete && (
+            <MenuItem onClick={() => handleDeleteClick(menuRow)}>
+              <IconTrash size={16} style={{ marginRight: 8 }} />
+              Xóa
+            </MenuItem>
+          )}
+        </Menu>
+      </Box>
+
+            {/* Form Dialog */}
+      <Dialog 
+        open={formDialog.open} 
+        onClose={() => handleFormClose()} 
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 2,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          borderBottom: '1px solid #e0e0e0', 
+          pb: 2,
+          backgroundColor: '#f8f9fa',
+          fontSize: '1.5rem',
+          fontWeight: 600
+        }}>
+          {isEditMode ? "Cập nhật xuất kho" : "Tạo xuất kho mới"}
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 2 }}>
+          <Box sx={{ mb: 3, mt: 2 }}>
+            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+              Thông tin chung
+            </Typography>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  name="export_code"
+                  label="Mã xuất kho"
+                  value={form.export_code}
+                  onChange={handleFormChange}
+                  required
+                  disabled={formLoading}
+                  fullWidth
+                  variant="outlined"
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: 2,
+                    }
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  name="export_date"
+                  label="Ngày xuất kho"
+                  type="datetime-local"
+                  value={form.export_date}
+                  onChange={handleFormChange}
+                  required
+                  disabled={formLoading}
+                  fullWidth
+                  variant="outlined"
+                  InputLabelProps={{ shrink: true }}
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: 2,
+                    }
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required variant="outlined">
+                  <InputLabel>Ca làm việc</InputLabel>
+                  <Select
+                    name="work_shift_id"
+                    value={form.work_shift_id}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    label="Ca làm việc"
+                    sx={{
+                      borderRadius: 2,
+                    }}
+                  >
+                    {workShifts.map((shift) => (
+                      <MenuItem key={shift.id} value={shift.id}>
+                        Ca {shift.shift_number} - {new Date(shift.shift_start_time).toLocaleDateString()}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required variant="outlined">
+                  <InputLabel>Chi nhánh</InputLabel>
+                  <Select
+                    name="branch_id"
+                    value={form.branch_id}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    label="Chi nhánh"
+                    sx={{
+                      borderRadius: 2,
+                    }}
+                  >
+                    {branches.map((branch) => (
+                      <MenuItem key={branch.id} value={branch.id}>
+                        {branch.branch_name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required variant="outlined">
+                  <InputLabel>Loại giao dịch</InputLabel>
+                  <Select
+                    name="trans_type"
+                    value={form.trans_type}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    label="Loại giao dịch"
+                    sx={{
+                      borderRadius: 2,
+                    }}
+                  >
+                    <MenuItem value={1}>Xuất bộ</MenuItem>
+                    <MenuItem value={2}>Xuất thủy</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth required variant="outlined">
+                  <InputLabel>Thẻ từ</InputLabel>
+                  <Select
+                    name="magnetic_card_id"
+                    value={form.magnetic_card_id}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    label="Thẻ từ"
+                    sx={{
+                      borderRadius: 2,
+                    }}
+                  >
+                    {magneticCards.map((card) => (
+                      <MenuItem key={card.id} value={card.id}>
+                        {card.card_code || `Card${card.id}`}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12}>
+                <FormControl fullWidth required variant="outlined">
+                  <InputLabel>Phương tiện</InputLabel>
+                  <Select
+                    name="vehicle_id"
+                    value={form.vehicle_id}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    label="Phương tiện"
+                    sx={{
+                      borderRadius: 2,
+                    }}
+                  >
+                    {vehicles.map((vehicle) => (
+                      <MenuItem key={vehicle.id} value={vehicle.id}>
+                        {vehicle.license_plate} - {vehicle.driver_name || "Không có tài xế"}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            </Grid>
+          </Box>
+              
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+              Chọn ngăn xe để xuất kho
+            </Typography>
+            {selectedVehicle && selectedVehicle.vehicle_compartments ? (
+              <Grid container spacing={2}>
+                {selectedVehicle.vehicle_compartments.map((compartment) => {
+                  const isSelected = form.export_details.some(detail => detail.compartment_id === compartment.id);
+                  console.log('Rendering compartment:', { 
+                    compartmentId: compartment.id, 
+                    isSelected, 
+                    exportDetails: form.export_details 
+                  });
+                  return (
+                    <Grid item xs={12} sm={6} md={4} key={compartment.id}>
+                      <Card 
+                        variant="outlined" 
+                        sx={{ 
+                          borderRadius: 2,
+                          border: isSelected ? '2px solid #1976d2' : '1px solid #e3f2fd',
+                          backgroundColor: isSelected ? '#e3f2fd' : '#fafbfc',
+                          cursor: 'pointer',
+                          '&:hover': {
+                            borderColor: '#1976d2',
+                            backgroundColor: isSelected ? '#bbdefb' : '#f8f9fa'
+                          }
+                        }}
+                        onClick={(e) => {
+                          // Ngăn event propagation khi click vào checkbox
+                          if (e.target.type === 'checkbox') return;
+                          handleCompartmentToggle(compartment, !isSelected);
+                        }}
+                      >
+                        <CardContent sx={{ p: 2 }}>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  handleCompartmentToggle(compartment, e.target.checked);
+                                }}
+                                disabled={formLoading}
+                                color="primary"
+                              />
+                            }
+                            label={
+                              <Box>
+                                <Typography variant="subtitle1" fontWeight="bold" color="primary">
+                                  Ngăn {compartment.slot_number}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                  Dung tích: {compartment.capacity}L
+                                </Typography>
+                              </Box>
+                            }
+                            sx={{ 
+                              width: '100%', 
+                              m: 0,
+                              '& .MuiFormControlLabel-label': {
+                                width: '100%'
+                              }
+                            }}
+                          />
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            ) : (
+              <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                Vui lòng chọn phương tiện để hiển thị các ngăn xe
+              </Typography>
+            )}
+          </Box>
+
+          {/* Chi tiết xuất kho */}
+          {form.export_details.length > 0 && (
+            <Box sx={{ mb: 3 }}>
+              <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                Chi tiết xuất kho
+              </Typography>
+              <TableContainer component={Paper} sx={{ 
+                maxHeight: '300px', 
+                overflow: 'auto',
+                borderRadius: 2,
+                border: '1px solid #e0e0e0'
+              }}>
+                <Table size="small" stickyHeader>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Ngăn xe</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Sản phẩm</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Số lượng</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Thao tác</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {form.export_details.map((detail, index) => (
+                      <TableRow key={index}>
+                        <TableCell>{index + 1}</TableCell>
+                        <TableCell>
+                          <TextField
+                            size="small"
+                            value={selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
+                            disabled
+                            variant="outlined"
+                            sx={{
+                              '& .MuiOutlinedInput-root': {
+                                borderRadius: 1.5,
+                              }
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <FormControl fullWidth size="small" required variant="outlined">
+                            <Select
+                              value={detail.product_id}
+                              onChange={(e) => handleDetailChange(index, "product_id", e.target.value)}
+                              disabled={formLoading}
+                              sx={{
+                                borderRadius: 1.5,
+                              }}
+                            >
+                              {products.map((product) => (
+                                <MenuItem key={product.id} value={product.id}>
+                                  {product.product_name}
+                                </MenuItem>
+                              ))}
+                            </Select>
+                          </FormControl>
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            size="small"
+                            type="number"
+                            value={detail.quantity}
+                            onChange={(e) => handleDetailChange(index, "quantity", e.target.value)}
+                            disabled={formLoading}
+                            variant="outlined"
+                            sx={{
+                              '& .MuiOutlinedInput-root': {
+                                borderRadius: 1.5,
+                              }
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <IconButton
+                            size="small"
+                            onClick={() => removeDetail(index)}
+                            disabled={formLoading}
+                            color="error"
+                          >
+                            <IconMinus size={16} />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ 
+          borderTop: '1px solid #e0e0e0', 
+          pt: 2, 
+          px: 3,
+          backgroundColor: '#f8f9fa'
+        }}>
+          <Button 
+            onClick={() => handleFormClose()}
+            variant="outlined"
+            sx={{ 
+              borderRadius: 2,
+              px: 3,
+              py: 1
+            }}
+          >
+            Hủy
+          </Button>
+          <Button
+            onClick={handleFormSubmit}
+            variant="contained"
+            disabled={formLoading}
+            sx={{ 
+              borderRadius: 2,
+              px: 3,
+              py: 1,
+              boxShadow: '0 2px 8px rgba(25, 118, 210, 0.3)'
+            }}
+          >
+            {formLoading ? <CircularProgress size={20} /> : (isEditMode ? "Cập nhật" : "Tạo mới")}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Confirm Delete Dialog */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Xác nhận xóa</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Bạn có chắc chắn muốn xóa xuất kho này không? Hành động này không
+            thể hoàn tác.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Hủy</Button>
+          <Button onClick={handleDelete} variant="contained">
+            Xóa
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={6000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}

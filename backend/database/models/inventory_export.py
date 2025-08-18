@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from .work_shift import WorkShift
     from .branch import Branch
     from .vehicle import Vehicle
+    from .magnetic_card import MagneticCard
     from .export_detail import ExportDetail
 
 
@@ -18,6 +19,7 @@ class InventoryExport(BaseModel):
     work_shift_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("work_shifts.id"), index=True)
     branch_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("branches.id"), index=True)
     vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"), index=True)
+    magnetic_card_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("magnetic_cards.id"), index=True)
     export_date: Mapped[datetime] = mapped_column(DateTime)
     export_code: Mapped[str] = mapped_column(String(30))
     trans_type: Mapped[int] = mapped_column(Integer)
@@ -26,4 +28,5 @@ class InventoryExport(BaseModel):
     work_shift: Mapped["WorkShift"] = relationship("WorkShift", back_populates="inventory_exports")
     branch: Mapped["Branch"] = relationship("Branch", back_populates="inventory_exports")
     vehicle: Mapped["Vehicle"] = relationship("Vehicle", back_populates="inventory_exports")
+    magnetic_card: Mapped["MagneticCard"] = relationship("MagneticCard", back_populates="inventory_exports")
     export_details: Mapped[List["ExportDetail"]] = relationship("ExportDetail", back_populates="inventory_export")

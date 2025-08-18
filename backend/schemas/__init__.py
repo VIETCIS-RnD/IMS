@@ -11,3 +11,4 @@ from schemas.tank import *
 from schemas.pump import *
 from schemas.vehicle import *
 from schemas.magnetic_card import *
+from schemas.inventory_export import *

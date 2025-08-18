@@ -11,3 +11,4 @@ from services.tank import *
 from services.pump import *
 from services.vehicle import *
 from services.magnetic_card import *
+from services.inventory_export import *

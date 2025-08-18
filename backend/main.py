@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from database.database import engine, AsyncSessionLocal
 from database.models.base import Base
-from api import (auth, rbac, demo, user, audit_log, tenant, branch, customer, product, supplier, tank, pump, vehicle, magnetic_card, work_shift)
+from api import (auth, rbac, demo, user, audit_log, tenant, branch, customer, product, supplier, tank, pump, vehicle, magnetic_card, work_shift, inventory_export)
 from database.audit_event import register_audit_events  # Đăng ký audit event listener
 
 
@@ -102,6 +102,7 @@ api_router.include_router(pump.router)
 api_router.include_router(vehicle.router)
 api_router.include_router(magnetic_card.router)
 api_router.include_router(work_shift.router)
+api_router.include_router(inventory_export.router)
 app.include_router(api_router)
 
 

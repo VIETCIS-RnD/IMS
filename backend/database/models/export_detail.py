@@ -22,7 +22,6 @@ class ExportDetail(BaseModel):
     customer_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("customers.id"), nullable=True, index=True)
     pump_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pumps.id"), index=True)
     compartment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicle_compartments.id"), index=True)
-    magnetic_card_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("magnetic_cards.id"), index=True)
     quantity: Mapped[float] = mapped_column(Numeric(10, 2))
     quantity_actual: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     temperature: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
@@ -39,4 +38,4 @@ class ExportDetail(BaseModel):
     customer: Mapped[Optional["Customer"]] = relationship("Customer", back_populates="export_details")
     pump: Mapped["Pump"] = relationship("Pump", back_populates="export_details")
     compartment: Mapped["VehicleCompartment"] = relationship("VehicleCompartment", back_populates="export_details")
-    magnetic_card: Mapped["MagneticCard"] = relationship("MagneticCard", back_populates="export_details")
+

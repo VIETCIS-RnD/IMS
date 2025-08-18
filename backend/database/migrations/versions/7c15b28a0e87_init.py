@@ -1,8 +1,8 @@
 """init
 
-Revision ID: c7c714fd4d50
+Revision ID: 7c15b28a0e87
 Revises: 
-Create Date: 2025-08-18 00:48:59.251959
+Create Date: 2025-08-18 14:11:10.485543
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'c7c714fd4d50'
+revision: str = '7c15b28a0e87'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -243,6 +243,7 @@ def upgrade() -> None:
     sa.Column('work_shift_id', sa.BigInteger(), nullable=False),
     sa.Column('branch_id', sa.BigInteger(), nullable=False),
     sa.Column('vehicle_id', sa.BigInteger(), nullable=False),
+    sa.Column('magnetic_card_id', sa.BigInteger(), nullable=False),
     sa.Column('export_date', sa.DateTime(), nullable=False),
     sa.Column('export_code', sa.String(length=30), nullable=False),
     sa.Column('trans_type', sa.Integer(), nullable=False),
@@ -251,6 +252,7 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
     sa.ForeignKeyConstraint(['branch_id'], ['branches.id'], ),
+    sa.ForeignKeyConstraint(['magnetic_card_id'], ['magnetic_cards.id'], ),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
     sa.ForeignKeyConstraint(['vehicle_id'], ['vehicles.id'], ),
     sa.ForeignKeyConstraint(['work_shift_id'], ['work_shifts.id'], ),
@@ -258,6 +260,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_inventory_exports_branch_id'), 'inventory_exports', ['branch_id'], unique=False)
     op.create_index(op.f('ix_inventory_exports_id'), 'inventory_exports', ['id'], unique=False)
+    op.create_index(op.f('ix_inventory_exports_magnetic_card_id'), 'inventory_exports', ['magnetic_card_id'], unique=False)
     op.create_index(op.f('ix_inventory_exports_tenant_id'), 'inventory_exports', ['tenant_id'], unique=False)
     op.create_index(op.f('ix_inventory_exports_vehicle_id'), 'inventory_exports', ['vehicle_id'], unique=False)
     op.create_index(op.f('ix_inventory_exports_work_shift_id'), 'inventory_exports', ['work_shift_id'], unique=False)
@@ -434,7 +437,6 @@ def upgrade() -> None:
     sa.Column('customer_id', sa.BigInteger(), nullable=True),
     sa.Column('pump_id', sa.BigInteger(), nullable=False),
     sa.Column('compartment_id', sa.BigInteger(), nullable=False),
-    sa.Column('magnetic_card_id', sa.BigInteger(), nullable=False),
     sa.Column('quantity', sa.Numeric(precision=10, scale=2), nullable=False),
     sa.Column('quantity_actual', sa.Numeric(precision=10, scale=2), nullable=True),
     sa.Column('temperature', sa.Numeric(precision=10, scale=2), nullable=True),
@@ -451,7 +453,6 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['compartment_id'], ['vehicle_compartments.id'], ),
     sa.ForeignKeyConstraint(['customer_id'], ['customers.id'], ),
     sa.ForeignKeyConstraint(['inventory_export_id'], ['inventory_exports.id'], ),
-    sa.ForeignKeyConstraint(['magnetic_card_id'], ['magnetic_cards.id'], ),
     sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
     sa.ForeignKeyConstraint(['pump_id'], ['pumps.id'], ),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
@@ -461,7 +462,6 @@ def upgrade() -> None:
     op.create_index(op.f('ix_export_details_customer_id'), 'export_details', ['customer_id'], unique=False)
     op.create_index(op.f('ix_export_details_id'), 'export_details', ['id'], unique=False)
     op.create_index(op.f('ix_export_details_inventory_export_id'), 'export_details', ['inventory_export_id'], unique=False)
-    op.create_index(op.f('ix_export_details_magnetic_card_id'), 'export_details', ['magnetic_card_id'], unique=False)
     op.create_index(op.f('ix_export_details_product_id'), 'export_details', ['product_id'], unique=False)
     op.create_index(op.f('ix_export_details_pump_id'), 'export_details', ['pump_id'], unique=False)
     op.create_index(op.f('ix_export_details_tenant_id'), 'export_details', ['tenant_id'], unique=False)
@@ -501,7 +501,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_export_details_tenant_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_pump_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_product_id'), table_name='export_details')
-    op.drop_index(op.f('ix_export_details_magnetic_card_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_inventory_export_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_id'), table_name='export_details')
     op.drop_index(op.f('ix_export_details_customer_id'), table_name='export_details')
@@ -551,6 +550,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_inventory_exports_work_shift_id'), table_name='inventory_exports')
     op.drop_index(op.f('ix_inventory_exports_vehicle_id'), table_name='inventory_exports')
     op.drop_index(op.f('ix_inventory_exports_tenant_id'), table_name='inventory_exports')
+    op.drop_index(op.f('ix_inventory_exports_magnetic_card_id'), table_name='inventory_exports')
     op.drop_index(op.f('ix_inventory_exports_id'), table_name='inventory_exports')
     op.drop_index(op.f('ix_inventory_exports_branch_id'), table_name='inventory_exports')
     op.drop_table('inventory_exports')
