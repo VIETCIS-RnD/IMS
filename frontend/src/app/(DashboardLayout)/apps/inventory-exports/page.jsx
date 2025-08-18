@@ -322,10 +322,6 @@ export default function InventoryExportManagementPage() {
         temperature: 0,
         acc_before: 0,
         acc_after: 0,
-        start_time: "",
-        finish_time: "",
-        order_no: prev.export_details.length + 1,
-        status: 1,
         seal: "",
         seal_sample: ""
       }]
@@ -346,10 +342,6 @@ export default function InventoryExportManagementPage() {
           temperature: 0,
           acc_before: 0,
           acc_after: 0,
-          start_time: "",
-          finish_time: "",
-          order_no: prev.export_details.length + 1,
-          status: 1,
           seal: "",
           seal_sample: ""
         }];
@@ -396,12 +388,10 @@ export default function InventoryExportManagementPage() {
            product_id: parseInt(detail.product_id),
            compartment_id: parseInt(detail.compartment_id),
            quantity: parseFloat(detail.quantity),
-           quantity_actual: parseFloat(detail.quantity_actual),
-           temperature: parseFloat(detail.temperature),
-           acc_before: parseFloat(detail.acc_before),
-           acc_after: parseFloat(detail.acc_after),
-           order_no: parseInt(detail.order_no),
-           status: parseInt(detail.status),
+           quantity_actual: parseFloat(detail.quantity_actual) || null,
+           temperature: parseFloat(detail.temperature) || null,
+           acc_before: parseFloat(detail.acc_before) || null,
+           acc_after: parseFloat(detail.acc_after) || null,
            seal: detail.seal || null,
            seal_sample: detail.seal_sample || null
          }))

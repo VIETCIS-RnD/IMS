@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
+from .vehicle import VehicleResponse
 
 
 class ExportDetailBase(BaseModel):
@@ -16,10 +17,6 @@ class ExportDetailBase(BaseModel):
     temperature: Optional[float] = Field(None, description="Nhiệt độ")
     acc_before: Optional[float] = Field(None, description="Số đếm trước")
     acc_after: Optional[float] = Field(None, description="Số đếm sau")
-    start_time: Optional[datetime] = Field(None, description="Thời gian bắt đầu")
-    finish_time: Optional[datetime] = Field(None, description="Thời gian kết thúc")
-    order_no: int = Field(..., description="Số thứ tự")
-    status: int = Field(..., description="Trạng thái")
 
 
 class ExportDetailCreate(ExportDetailBase):
@@ -38,10 +35,6 @@ class ExportDetailUpdate(BaseModel):
     temperature: Optional[float] = Field(None, description="Nhiệt độ")
     acc_before: Optional[float] = Field(None, description="Số đếm trước")
     acc_after: Optional[float] = Field(None, description="Số đếm sau")
-    start_time: Optional[datetime] = Field(None, description="Thời gian bắt đầu")
-    finish_time: Optional[datetime] = Field(None, description="Thời gian kết thúc")
-    order_no: Optional[int] = Field(None, description="Số thứ tự")
-    status: Optional[int] = Field(None, description="Trạng thái")
     seal: Optional[str] = Field(None, max_length=30, description="Niêm phong")
     seal_sample: Optional[str] = Field(None, max_length=30, description="Niêm mẫu")
 
@@ -50,8 +43,9 @@ class ExportDetailResponse(ExportDetailBase):
     """Schema response cho ExportDetail"""
     id: int
     inventory_export_id: int
+    tenant_id: Optional[int] = None
     created_at: datetime
-    updated_at: Optional[datetime]
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -70,7 +64,7 @@ class InventoryExportBase(BaseModel):
 
 class InventoryExportCreate(InventoryExportBase):
     """Schema để tạo InventoryExport mới"""
-    export_details: Optional[List[ExportDetailCreate]] = Field(None, description="Danh sách chi tiết xuất kho")
+    export_details: List[ExportDetailCreate] = []
 
 
 class InventoryExportUpdate(BaseModel):
@@ -82,31 +76,35 @@ class InventoryExportUpdate(BaseModel):
     export_date: Optional[datetime] = Field(None, description="Ngày xuất kho")
     export_code: Optional[str] = Field(None, max_length=30, description="Mã xuất kho")
     trans_type: Optional[int] = Field(None, description="Loại giao dịch")
-
-
-class VehicleInfo(BaseModel):
-    """Thông tin xe"""
-    id: int
-    driver_name: Optional[str]
-    license_plate: str
-    vehicle_type: int
-    barem_deadline: Optional[datetime]
-
-
-class VehicleCompartmentInfo(BaseModel):
-    """Thông tin ngăn xe"""
-    id: int
-    slot_number: int
-    capacity: float
+    export_details: Optional[List[ExportDetailCreate]] = None
 
 
 class InventoryExportResponse(InventoryExportBase):
     """Schema response cho InventoryExport"""
     id: int
+    tenant_id: Optional[int] = None
     created_at: datetime
-    updated_at: Optional[datetime]
-    vehicle: Optional[VehicleInfo] = None
-    export_details: Optional[List[ExportDetailResponse]] = None
+    updated_at: Optional[datetime] = None
+    vehicle: Optional[VehicleResponse] = None
+    export_details: List[ExportDetailResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class InventoryExportUpdateResponse(BaseModel):
+    """Schema response cho InventoryExport khi update"""
+    id: int
+    work_shift_id: int
+    branch_id: int
+    vehicle_id: int
+    magnetic_card_id: int
+    export_date: datetime
+    export_code: str
+    trans_type: int
+    tenant_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

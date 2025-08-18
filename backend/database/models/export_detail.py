@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey, String
+from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey, String, Identity
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
@@ -31,8 +31,8 @@ class ExportDetail(BaseModel):
     acc_after: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     start_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     finish_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    order_no: Mapped[int] = mapped_column(BigInteger)
-    status: Mapped[int] = mapped_column(Integer)
+    order_no: Mapped[int] = mapped_column(BigInteger, Identity(), autoincrement=True)
+    status: Mapped[int] = mapped_column(Integer, default=1)
     
     # Relationships
     inventory_export: Mapped["InventoryExport"] = relationship("InventoryExport", back_populates="export_details")

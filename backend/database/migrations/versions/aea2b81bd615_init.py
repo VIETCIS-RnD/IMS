@@ -1,8 +1,8 @@
 """init
 
-Revision ID: 6ea2510ab8c9
+Revision ID: aea2b81bd615
 Revises: 
-Create Date: 2025-08-18 15:33:26.958602
+Create Date: 2025-08-18 16:12:13.059533
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '6ea2510ab8c9'
+revision: str = 'aea2b81bd615'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -446,7 +446,7 @@ def upgrade() -> None:
     sa.Column('acc_after', sa.Numeric(precision=10, scale=2), nullable=True),
     sa.Column('start_time', sa.DateTime(), nullable=True),
     sa.Column('finish_time', sa.DateTime(), nullable=True),
-    sa.Column('order_no', sa.BigInteger(), nullable=False),
+    sa.Column('order_no', sa.BigInteger(), sa.Identity(always=False), autoincrement=True, nullable=False),
     sa.Column('status', sa.Integer(), nullable=False),
     sa.Column('id', sa.BigInteger(), nullable=False),
     sa.Column('tenant_id', sa.BigInteger(), nullable=True),
