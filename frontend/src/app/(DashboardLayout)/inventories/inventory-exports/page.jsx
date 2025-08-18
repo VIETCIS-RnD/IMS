@@ -31,7 +31,7 @@ import {
   Checkbox,
   FormControlLabel,
   Grid,
-  FormHelperText,
+  Autocomplete,
 } from "@mui/material";
 import { IconEdit, IconTrash, IconPlus, IconMinus, IconEye } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -738,68 +738,84 @@ export default function InventoryExportManagementPage() {
                 </FormControl>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <FormControl fullWidth required variant="outlined">
-                  <InputLabel>Thẻ từ</InputLabel>
-                  <Select
-                    name="magnetic_card_id"
-                    value={form.magnetic_card_id}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    label="Thẻ từ"
-                    sx={{
-                      borderRadius: 2,
-                      minWidth: '200px'
-                    }}
-                  >
-                    {magneticCards
-                      .filter(card => {
-                        // Khi edit, hiển thị tất cả thẻ (bao gồm thẻ đang được sử dụng)
-                        // Khi tạo mới, chỉ hiển thị thẻ rảnh
-                        if (isEditMode) {
-                          return true; // Hiển thị tất cả
-                        } else {
-                          return card.status === 1; // Chỉ hiển thị thẻ rảnh
+                <Autocomplete
+                  options={magneticCards.filter(card => {
+                    // Khi edit, hiển thị tất cả thẻ (bao gồm thẻ đang được sử dụng)
+                    // Khi tạo mới, chỉ hiển thị thẻ rảnh
+                    if (isEditMode) {
+                      return true; // Hiển thị tất cả
+                    } else {
+                      return card.status === 1; // Chỉ hiển thị thẻ rảnh
+                    }
+                  })}
+                  getOptionLabel={(option) => `${option.card_code} - ${option.status === 1 ? "Rảnh" : "Đang sử dụng"}`}
+                  value={magneticCards.find(card => card.id.toString() === form.magnetic_card_id) || null}
+                  onChange={(event, newValue) => {
+                    setForm(prev => ({
+                      ...prev,
+                      magnetic_card_id: newValue ? newValue.id.toString() : ""
+                    }));
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Thẻ từ"
+                      required
+                      variant="outlined"
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          borderRadius: 2,
                         }
-                      })
-                      .map((card) => (
-                        <MenuItem key={card.id} value={card.id}>
-                          {card.card_code} - {card.status === 1 ? "Rảnh" : "Đang sử dụng"}
-                        </MenuItem>
-                      ))}
-                  </Select>
-                </FormControl>
+                      }}
+                    />
+                  )}
+                  disabled={formLoading}
+                  sx={{ minWidth: '200px' }}
+                />
               </Grid>
               <Grid item xs={12}>
-                <FormControl fullWidth required variant="outlined">
-                  <InputLabel>Phương tiện</InputLabel>
-                  <Select
-                    name="vehicle_id"
-                    value={form.vehicle_id}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    label="Phương tiện"
-                    sx={{
-                      borderRadius: 2,
-                      minWidth: '300px'
-                    }}
-                  >
-                    {vehicles
-                      .filter(vehicle => {
-                        // Khi edit, hiển thị tất cả xe (bao gồm xe đang được sử dụng)
-                        // Khi tạo mới, chỉ hiển thị xe rảnh
-                        if (isEditMode) {
-                          return true; // Hiển thị tất cả
-                        } else {
-                          return vehicle.status === 1; // Chỉ hiển thị xe rảnh
+                <Autocomplete
+                  options={vehicles.filter(vehicle => {
+                    // Khi edit, hiển thị tất cả xe (bao gồm xe đang được sử dụng)
+                    // Khi tạo mới, chỉ hiển thị xe rảnh
+                    if (isEditMode) {
+                      return true; // Hiển thị tất cả
+                    } else {
+                      return vehicle.status === 1; // Chỉ hiển thị xe rảnh
+                    }
+                  })}
+                  getOptionLabel={(option) => `${option.license_plate} - ${option.driver_name || "Không có tài xế"} - ${option.status === 1 ? "Rảnh" : "Đang sử dụng"}`}
+                  value={vehicles.find(vehicle => vehicle.id.toString() === form.vehicle_id) || null}
+                  onChange={(event, newValue) => {
+                    setForm(prev => ({
+                      ...prev,
+                      vehicle_id: newValue ? newValue.id.toString() : ""
+                    }));
+                    
+                    // Khi chọn xe, load thông tin xe và reset export details
+                    if (newValue) {
+                      setSelectedVehicle(newValue);
+                      setForm(prev => ({ ...prev, export_details: [] }));
+                    } else {
+                      setSelectedVehicle(null);
+                    }
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Phương tiện"
+                      required
+                      variant="outlined"
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          borderRadius: 2,
                         }
-                      })
-                      .map((vehicle) => (
-                        <MenuItem key={vehicle.id} value={vehicle.id}>
-                          {vehicle.license_plate} - {vehicle.driver_name || "Không có tài xế"} - {vehicle.status === 1 ? "Rảnh" : "Đang sử dụng"}
-                        </MenuItem>
-                      ))}
-                  </Select>
-                </FormControl>
+                      }}
+                    />
+                  )}
+                  disabled={formLoading}
+                  sx={{ minWidth: '300px' }}
+                />
               </Grid>
             </Grid>
           </Box>
