@@ -1,8 +1,8 @@
 """init
 
-Revision ID: aea2b81bd615
+Revision ID: bb7c2dcdc8c8
 Revises: 
-Create Date: 2025-08-18 16:12:13.059533
+Create Date: 2025-08-18 21:28:19.285252
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'aea2b81bd615'
+revision: str = 'bb7c2dcdc8c8'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -60,9 +60,7 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('domain'),
-    sa.UniqueConstraint('subdomain')
+    sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_tenants_id'), 'tenants', ['id'], unique=False)
     op.create_index(op.f('ix_tenants_tenant_code'), 'tenants', ['tenant_code'], unique=True)

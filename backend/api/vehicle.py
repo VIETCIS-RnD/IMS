@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
-from dependencies.database import get_db
+from database.database import get_async_db
 from dependencies.auth import get_current_user
 from database.models import User
 from services import VehicleService
@@ -15,7 +15,7 @@ async def get_vehicles(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy danh sách vehicles với phân trang và tìm kiếm"""
@@ -29,7 +29,7 @@ async def get_vehicles(
 
 @router.get("/list", response_model=list[VehicleUpdateResponse])
 async def get_vehicles_list(
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả vehicles cho select dropdown"""
     try:
@@ -43,7 +43,7 @@ async def get_vehicles_list(
 @router.get("/{vehicle_id}", response_model=VehicleResponse)
 async def get_vehicle(
     vehicle_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy thông tin vehicle theo ID"""
@@ -62,7 +62,7 @@ async def get_vehicle(
 @router.post("/", response_model=VehicleUpdateResponse, status_code=201)
 async def create_vehicle(
     vehicle_data: VehicleCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Tạo vehicle mới"""
@@ -78,7 +78,7 @@ async def create_vehicle(
 async def update_vehicle(
     vehicle_id: int,
     vehicle_data: VehicleUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật vehicle"""
@@ -97,7 +97,7 @@ async def update_vehicle(
 @router.delete("/{vehicle_id}", status_code=204)
 async def delete_vehicle(
     vehicle_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Xóa vehicle"""

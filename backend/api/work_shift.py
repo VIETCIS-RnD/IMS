@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from datetime import date
 from database.models import User
-from dependencies.database import get_db
+from database.database import get_async_db
 from dependencies.auth import get_current_user
 from services.work_shift import WorkShiftService
 from schemas.work_shift import (
@@ -21,7 +21,7 @@ router = APIRouter(prefix="/work-shifts", tags=["work-shifts"])
 
 @router.post("/", response_model=WorkShiftResponse, status_code=201)
 async def create_work_shift(
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Tạo mới một ca làm việc"""
@@ -38,7 +38,7 @@ async def get_work_shifts(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search_date: Optional[date] = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy danh sách ca làm việc với phân trang"""
@@ -52,7 +52,7 @@ async def get_work_shifts(
 @router.get("/{work_shift_id}", response_model=WorkShiftResponse)
 async def get_work_shift(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy chi tiết ca làm việc theo ID"""
@@ -70,7 +70,7 @@ async def get_work_shift(
 async def update_work_shift(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
     work_shift_data: WorkShiftUpdate = None,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật thông tin ca làm việc"""
@@ -89,7 +89,7 @@ async def update_pump_detail(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
     pump_id: int = Path(..., description="ID của pump"),
     pump_data: WorkShiftPumpDetailUpdate = None,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật chi tiết pump trong ca làm việc"""
@@ -108,7 +108,7 @@ async def update_tank_detail(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
     tank_id: int = Path(..., description="ID của tank"),
     tank_data: WorkShiftTankDetailUpdate = None,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật chi tiết tank trong ca làm việc"""
@@ -125,7 +125,7 @@ async def update_tank_detail(
 @router.delete("/{work_shift_id}", status_code=204)
 async def delete_work_shift(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Xóa ca làm việc"""
@@ -140,7 +140,7 @@ async def delete_work_shift(
 
 @router.post("/update-legacy-data", status_code=200)
 async def update_legacy_data(
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật data cũ để có pump_code và tank_code"""
