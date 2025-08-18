@@ -195,7 +195,8 @@ class InventoryExportService:
                     acc_before=detail_data.acc_before,
                     acc_after=detail_data.acc_after,
                     seal=detail_data.seal,
-                    seal_sample=detail_data.seal_sample
+                    seal_sample=detail_data.seal_sample,
+                    status=1  # Mặc định là "mới tạo"
                 )
                 self.db.add(new_detail)
             

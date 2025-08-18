@@ -19,6 +19,7 @@ class ExportDetailBase(BaseModel):
     temperature: Optional[float] = Field(None, description="Nhiệt độ")
     acc_before: Optional[float] = Field(None, description="Số đếm trước")
     acc_after: Optional[float] = Field(None, description="Số đếm sau")
+    status: int = Field(..., description="Trạng thái: 1-mới tạo, 2-đang tiến hành, 3-đã hoàn thành")
 
 
 class ExportDetailCreate(ExportDetailBase):
@@ -39,6 +40,7 @@ class ExportDetailUpdate(BaseModel):
     acc_after: Optional[float] = Field(None, description="Số đếm sau")
     seal: Optional[str] = Field(None, max_length=30, description="Niêm phong")
     seal_sample: Optional[str] = Field(None, max_length=30, description="Niêm mẫu")
+    status: Optional[int] = Field(None, description="Trạng thái: 1-mới tạo, 2-đang tiến hành, 3-đã hoàn thành")
 
 
 class ExportDetailResponse(ExportDetailBase):

@@ -32,7 +32,7 @@ class ExportDetail(BaseModel):
     start_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     finish_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     order_no: Mapped[int] = mapped_column(BigInteger, Identity(), autoincrement=True)
-    status: Mapped[int] = mapped_column(Integer, default=1)
+    status: Mapped[int] = mapped_column(Integer, nullable=False)
     
     # Relationships
     inventory_export: Mapped["InventoryExport"] = relationship("InventoryExport", back_populates="export_details")

@@ -32,6 +32,7 @@ import {
   FormControlLabel,
   Grid,
   Autocomplete,
+  Chip,
 } from "@mui/material";
 import { IconEdit, IconTrash, IconPlus, IconMinus, IconEye } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -1164,6 +1165,7 @@ export default function InventoryExportManagementPage() {
                           <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
                           <TableCell sx={{ fontWeight: 600 }}>Ngăn xe</TableCell>
                           <TableCell sx={{ fontWeight: 600 }}>Sản phẩm</TableCell>
+                          <TableCell sx={{ fontWeight: 600 }}>Trạng thái</TableCell>
                           <TableCell sx={{ fontWeight: 600 }}>Số lượng</TableCell>
                           <TableCell sx={{ fontWeight: 600 }}>Số lượng thực tế</TableCell>
                           <TableCell sx={{ fontWeight: 600 }}>Nhiệt độ</TableCell>
@@ -1174,24 +1176,51 @@ export default function InventoryExportManagementPage() {
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {detailDialog.export.export_details.map((detail, index) => (
-                          <TableRow key={index}>
-                            <TableCell>{index + 1}</TableCell>
-                            <TableCell>
-                              Ngăn {detailDialog.export.vehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
-                            </TableCell>
-                            <TableCell>
-                              {products.find(p => p.id === detail.product_id)?.product_name || `Sản phẩm ${detail.product_id}`}
-                            </TableCell>
-                            <TableCell>{detail.quantity}</TableCell>
-                            <TableCell>{detail.quantity_actual || "-"}</TableCell>
-                            <TableCell>{detail.temperature || "-"}</TableCell>
-                            <TableCell>{detail.acc_before || "-"}</TableCell>
-                            <TableCell>{detail.acc_after || "-"}</TableCell>
-                            <TableCell>{detail.seal || "-"}</TableCell>
-                            <TableCell>{detail.seal_sample || "-"}</TableCell>
-                          </TableRow>
-                        ))}
+                        {detailDialog.export.export_details.map((detail, index) => {
+                          const getStatusText = (status) => {
+                            switch (status) {
+                              case 1: return "Mới tạo";
+                              case 2: return "Đang tiến hành";
+                              case 3: return "Đã hoàn thành";
+                              default: return "Không xác định";
+                            }
+                          };
+
+                          const getStatusColor = (status) => {
+                            switch (status) {
+                              case 1: return "default";
+                              case 2: return "warning";
+                              case 3: return "success";
+                              default: return "default";
+                            }
+                          };
+
+                          return (
+                            <TableRow key={index}>
+                              <TableCell>{index + 1}</TableCell>
+                              <TableCell>
+                                Ngăn {detailDialog.export.vehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
+                              </TableCell>
+                              <TableCell>
+                                {products.find(p => p.id === detail.product_id)?.product_name || `Sản phẩm ${detail.product_id}`}
+                              </TableCell>
+                              <TableCell>
+                                <Chip 
+                                  label={getStatusText(detail.status)} 
+                                  color={getStatusColor(detail.status)}
+                                  size="small"
+                                />
+                              </TableCell>
+                              <TableCell>{detail.quantity}</TableCell>
+                              <TableCell>{detail.quantity_actual || "-"}</TableCell>
+                              <TableCell>{detail.temperature || "-"}</TableCell>
+                              <TableCell>{detail.acc_before || "-"}</TableCell>
+                              <TableCell>{detail.acc_after || "-"}</TableCell>
+                              <TableCell>{detail.seal || "-"}</TableCell>
+                              <TableCell>{detail.seal_sample || "-"}</TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </TableContainer>
