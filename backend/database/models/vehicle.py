@@ -19,6 +19,7 @@ class Vehicle(BaseModel):
     license_plate: Mapped[str] = mapped_column(String(30))
     vehicle_type: Mapped[int] = mapped_column(Integer)
     barem_deadline: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    status: Mapped[int] = mapped_column(Integer)
     
     # Relationships
     inventory_imports: Mapped[List["InventoryImport"]] = relationship("InventoryImport", back_populates="vehicle")

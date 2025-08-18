@@ -86,11 +86,23 @@ class InventoryExportService:
         )
         return result.scalar_one_or_none()
 
-
-
-
-
-
+    async def _update_vehicle_and_card_status(self, vehicle_id: int, magnetic_card_id: int, status: int):
+        """Cập nhật trạng thái của vehicle và magnetic_card"""
+        # Cập nhật trạng thái vehicle
+        vehicle_result = await self.db.execute(
+            select(Vehicle).filter(Vehicle.id == vehicle_id)
+        )
+        vehicle = vehicle_result.scalar_one_or_none()
+        if vehicle:
+            vehicle.status = status
+        
+        # Cập nhật trạng thái magnetic_card
+        magnetic_card_result = await self.db.execute(
+            select(MagneticCard).filter(MagneticCard.id == magnetic_card_id)
+        )
+        magnetic_card = magnetic_card_result.scalar_one_or_none()
+        if magnetic_card:
+            magnetic_card.status = status
 
     # "For" methods that handle permissions and business logic
     async def get_all_inventory_exports_for(self, current_user_id: int, page: int = 1, page_size: int = 10, 
@@ -146,6 +158,12 @@ class InventoryExportService:
         if not magnetic_card:
             raise ValueError(f"Magnetic card with ID {export_data.magnetic_card_id} not found")
         
+        # Kiểm tra trạng thái của vehicle và magnetic_card
+        if vehicle.status == 0:
+            raise ValueError(f"Vehicle with ID {export_data.vehicle_id} is already in use")
+        if magnetic_card.status == 0:
+            raise ValueError(f"Magnetic card with ID {export_data.magnetic_card_id} is already in use")
+        
         new_export = InventoryExport(
             work_shift_id=export_data.work_shift_id,
             branch_id=export_data.branch_id,
@@ -158,6 +176,9 @@ class InventoryExportService:
         self.db.add(new_export)
         await self.db.commit()
         await self.db.refresh(new_export)
+        
+        # Cập nhật trạng thái vehicle và magnetic_card thành "đang sử dụng" (0)
+        await self._update_vehicle_and_card_status(export_data.vehicle_id, export_data.magnetic_card_id, 0)
         
         # Tạo export details nếu có
         if hasattr(export_data, 'export_details') and export_data.export_details:
@@ -208,6 +229,10 @@ class InventoryExportService:
         if not export:
             raise ValueError(f"Inventory export with ID {export_id} not found")
         
+        # Lưu lại vehicle_id và magnetic_card_id cũ để cập nhật trạng thái
+        old_vehicle_id = export.vehicle_id
+        old_magnetic_card_id = export.magnetic_card_id
+        
         # Cập nhật các trường
         if export_data.work_shift_id is not None:
             export.work_shift_id = export_data.work_shift_id
@@ -226,6 +251,18 @@ class InventoryExportService:
         
         await self.db.commit()
         await self.db.refresh(export)
+        
+        # Nếu có thay đổi vehicle hoặc magnetic_card, cập nhật trạng thái
+        if (export_data.vehicle_id is not None and export_data.vehicle_id != old_vehicle_id) or \
+           (export_data.magnetic_card_id is not None and export_data.magnetic_card_id != old_magnetic_card_id):
+            
+            # Đặt trạng thái cũ về "rảnh" (1)
+            await self._update_vehicle_and_card_status(old_vehicle_id, old_magnetic_card_id, 1)
+            
+            # Đặt trạng thái mới thành "đang sử dụng" (0)
+            new_vehicle_id = export_data.vehicle_id if export_data.vehicle_id is not None else old_vehicle_id
+            new_magnetic_card_id = export_data.magnetic_card_id if export_data.magnetic_card_id is not None else old_magnetic_card_id
+            await self._update_vehicle_and_card_status(new_vehicle_id, new_magnetic_card_id, 0)
         
         # Load related data với eager loading
         result = await self.db.execute(
@@ -257,6 +294,10 @@ class InventoryExportService:
         if not export:
             return False
 
+        # Lưu lại vehicle_id và magnetic_card_id để cập nhật trạng thái
+        vehicle_id = export.vehicle_id
+        magnetic_card_id = export.magnetic_card_id
+
         # Xóa các export_details trước để tránh lỗi FK/NOT NULL
         if export.export_details:
             for detail in list(export.export_details):
@@ -266,4 +307,8 @@ class InventoryExportService:
         # Sau đó xóa inventory_export
         await self.db.delete(export)
         await self.db.commit()
+        
+        # Cập nhật trạng thái vehicle và magnetic_card về "rảnh" (1)
+        await self._update_vehicle_and_card_status(vehicle_id, magnetic_card_id, 1)
+        
         return True

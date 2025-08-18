@@ -21,6 +21,22 @@ export default function VehicleThemeTable({ rows, loading, onMenuClick }) {
     }
   };
 
+  const getStatusText = (status) => {
+    switch (status) {
+      case 1: return "Đang rảnh";
+      case 0: return "Đang sử dụng";
+      default: return "Không xác định";
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 1: return "success";
+      case 0: return "error";
+      default: return "default";
+    }
+  };
+
   const formatDate = (dateString) => {
     if (!dateString) return "-";
     return new Date(dateString).toLocaleDateString("vi-VN");
@@ -35,6 +51,7 @@ export default function VehicleThemeTable({ rows, loading, onMenuClick }) {
             <TableCell>Tên tài xế</TableCell>
             <TableCell>Biển số xe</TableCell>
             <TableCell>Loại phương tiện</TableCell>
+            <TableCell>Trạng thái</TableCell>
             <TableCell>Hạn định barem</TableCell>
             <TableCell>Số ngăn</TableCell>
             <TableCell>Ngày tạo</TableCell>
@@ -45,13 +62,13 @@ export default function VehicleThemeTable({ rows, loading, onMenuClick }) {
         <TableBody>
           {loading ? (
             <TableRow>
-              <TableCell colSpan={9} align="center">
+              <TableCell colSpan={10} align="center">
                 <CircularProgress />
               </TableCell>
             </TableRow>
           ) : rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={9} align="center">
+              <TableCell colSpan={10} align="center">
                 {!loading && "Không có dữ liệu"}
               </TableCell>
             </TableRow>
@@ -65,6 +82,13 @@ export default function VehicleThemeTable({ rows, loading, onMenuClick }) {
                   <Chip 
                     label={getVehicleTypeText(row.vehicle_type)} 
                     color={row.vehicle_type === 1 ? "primary" : "secondary"}
+                    size="small"
+                  />
+                </TableCell>
+                <TableCell>
+                  <Chip 
+                    label={getStatusText(row.status)} 
+                    color={getStatusColor(row.status)}
                     size="small"
                   />
                 </TableCell>

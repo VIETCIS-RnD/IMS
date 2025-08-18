@@ -12,7 +12,7 @@ class VehicleService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_all_vehicles_list(self, search: Optional[str] = None) -> List[VehicleUpdateResponse]:
+    async def get_all_vehicles_list(self, search: Optional[str] = None) -> List[VehicleResponse]:
         """Lấy tất cả vehicles cho dropdown (không phân trang, có tìm kiếm)"""
         query = select(Vehicle).options(selectinload(Vehicle.vehicle_compartments))
         if search:
@@ -26,7 +26,7 @@ class VehicleService:
         result = await self.db.execute(query)
         vehicles = result.scalars().all()
         
-        return [VehicleUpdateResponse.model_validate(vehicle) for vehicle in vehicles]
+        return [VehicleResponse.model_validate(vehicle) for vehicle in vehicles]
 
     async def get_all_vehicles(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedVehicleResponse:
         """Lấy tất cả vehicles với phân trang và tìm kiếm"""
@@ -66,7 +66,8 @@ class VehicleService:
             driver_name=vehicle_data.driver_name,
             license_plate=vehicle_data.license_plate,
             vehicle_type=vehicle_data.vehicle_type,
-            barem_deadline=vehicle_data.barem_deadline
+            barem_deadline=vehicle_data.barem_deadline,
+            status=1  # Mặc định là "rảnh"
         )
         self.db.add(new_vehicle)
         await self.db.flush()  # Để lấy vehicle.id

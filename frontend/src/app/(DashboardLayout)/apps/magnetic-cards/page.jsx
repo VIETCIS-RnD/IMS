@@ -142,9 +142,12 @@ export default function MagneticCardManagementPage() {
     try {
       let res;
       if (formDialog.card) {
+        // Khi cập nhật, gửi cả status
         res = await updateMagneticCard(formDialog.card.id, form);
       } else {
-        res = await createMagneticCard(form);
+        // Khi tạo mới, chỉ gửi card_code
+        const createData = { card_code: form.card_code };
+        res = await createMagneticCard(createData);
       }
       if (!res) throw new Error("Lưu thẻ từ thất bại");
       setSnackbar({
@@ -291,19 +294,21 @@ export default function MagneticCardManagementPage() {
                   required
                   fullWidth
                 />
-                <FormControl fullWidth required>
-                  <InputLabel>Trạng thái</InputLabel>
-                  <Select
-                    name="status"
-                    disabled
-                    value={form.status}
-                    onChange={handleFormChange}
-                    label="Trạng thái"
-                  >
-                    <MenuItem value={1}>Đang rảnh</MenuItem>
-                    <MenuItem value={0}>Đang sử dụng</MenuItem>
-                  </Select>
-                </FormControl>
+                {isEditMode && (
+                  <FormControl fullWidth required>
+                    <InputLabel>Trạng thái</InputLabel>
+                    <Select
+                      name="status"
+                      disabled
+                      value={form.status}
+                      onChange={handleFormChange}
+                      label="Trạng thái"
+                    >
+                      <MenuItem value={1}>Đang rảnh</MenuItem>
+                      <MenuItem value={0}>Đang sử dụng</MenuItem>
+                    </Select>
+                  </FormControl>
+                )}
               </Stack>
             </DialogContent>
             <DialogActions>

@@ -309,10 +309,13 @@ export default function InventoryExportManagementPage() {
 
     // Khi chọn xe, load thông tin xe và reset export details
     if (name === "vehicle_id" && value) {
+      // Tìm vehicle trong danh sách đầy đủ (không filter)
       const vehicle = vehicles.find(v => v.id === parseInt(value));
-      setSelectedVehicle(vehicle);
-      // Reset export details khi chọn xe mới
-      setForm(prev => ({ ...prev, export_details: [] }));
+      if (vehicle) {
+        setSelectedVehicle(vehicle);
+        // Reset export details khi chọn xe mới
+        setForm(prev => ({ ...prev, export_details: [] }));
+      }
     }
   };
 
@@ -735,11 +738,13 @@ export default function InventoryExportManagementPage() {
                       minWidth: '200px'
                     }}
                   >
-                    {magneticCards.map((card) => (
-                      <MenuItem key={card.id} value={card.id}>
-                        {card.card_code || `Card${card.id}`}
-                      </MenuItem>
-                    ))}
+                    {magneticCards
+                      .filter(card => card.status === 1) // Chỉ hiển thị thẻ rảnh
+                      .map((card) => (
+                        <MenuItem key={card.id} value={card.id}>
+                          {card.card_code}
+                        </MenuItem>
+                      ))}
                   </Select>
                 </FormControl>
               </Grid>
@@ -757,11 +762,13 @@ export default function InventoryExportManagementPage() {
                       minWidth: '300px'
                     }}
                   >
-                    {vehicles.map((vehicle) => (
-                      <MenuItem key={vehicle.id} value={vehicle.id}>
-                        {vehicle.license_plate} - {vehicle.driver_name || "Không có tài xế"}
-                      </MenuItem>
-                    ))}
+                    {vehicles
+                      .filter(vehicle => vehicle.status === 1) // Chỉ hiển thị xe rảnh
+                      .map((vehicle) => (
+                        <MenuItem key={vehicle.id} value={vehicle.id}>
+                          {vehicle.license_plate} - {vehicle.driver_name || "Không có tài xế"} - {vehicle.status === 1 ? "Rảnh" : "Đang sử dụng"}
+                        </MenuItem>
+                      ))}
                   </Select>
                 </FormControl>
               </Grid>

@@ -27,7 +27,7 @@ async def get_vehicles(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/list", response_model=list[VehicleUpdateResponse])
+@router.get("/list", response_model=list[VehicleResponse])
 async def get_vehicles_list(
     search: str = Query("", alias="search"),
     db: AsyncSession = Depends(get_async_db)

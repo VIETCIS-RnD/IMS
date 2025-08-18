@@ -57,7 +57,7 @@ class MagneticCardService:
         """Tạo magnetic card mới"""
         new_card = MagneticCard(
             card_code=card_data.card_code,
-            status=card_data.status
+            status=1  # Mặc định là "rảnh", bỏ qua status từ input
         )
         self.db.add(new_card)
         await self.db.commit()
