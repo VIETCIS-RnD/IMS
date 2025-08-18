@@ -193,9 +193,16 @@ export default function InventoryExportManagementPage() {
   };
 
   const handleAdd = () => {
+    // Tìm ca làm việc mới nhất (có ID lớn nhất)
+    const sortedWorkShifts = [...workShifts].sort((a, b) => b.id - a.id);
+    const latestWorkShift = sortedWorkShifts.length > 0 ? sortedWorkShifts[0] : null;
+    
+    // Tìm chi nhánh đầu tiên
+    const firstBranch = branches.length > 0 ? branches[0] : null;
+    
     setForm({
-      work_shift_id: "",
-      branch_id: "",
+      work_shift_id: latestWorkShift ? latestWorkShift.id.toString() : "",
+      branch_id: firstBranch ? firstBranch.id.toString() : "",
       vehicle_id: "",
       magnetic_card_id: "",
       export_date: new Date().toISOString().slice(0, 16),
