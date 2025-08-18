@@ -303,7 +303,7 @@ export default function VehiclesPage() {
                handleMenuClose();
                handleDeleteClick(selectedRow);
              }}
-             disabled={!hasDeletePermission}
+             disabled={!hasDeletePermission || (selectedRow && selectedRow.status === 0)}
            >
              <IconTrash width={18} style={{ marginRight: 8 }} color="red" />
              Xoá

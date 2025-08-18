@@ -258,7 +258,7 @@ export default function MagneticCardManagementPage() {
               handleMenuClose();
               handleDeleteClick(menuRow);
             }}
-            disabled={!canDelete}
+            disabled={!canDelete || (menuRow && menuRow.status === 0)}
           >
             <IconTrash width={18} style={{ marginRight: 8 }} color="red" />
             Xoá
