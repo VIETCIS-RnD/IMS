@@ -239,7 +239,11 @@ export default function InventoryExportManagementPage() {
   const handleFormClose = (success, msg, severity = "success") => {
     setFormDialog({ open: false, export: null });
     if (msg) setSnackbar({ open: true, message: msg, severity });
-    if (success) loadData();
+    if (success) {
+      loadData();
+      // Reload master data để cập nhật trạng thái vehicle/magnetic_card
+      loadMasterData();
+    }
   };
 
   const handleDeleteClick = (exportItem) => {
@@ -257,6 +261,8 @@ export default function InventoryExportManagementPage() {
         severity: "success",
       });
       loadData();
+      // Reload master data để cập nhật trạng thái vehicle/magnetic_card
+      loadMasterData();
     } catch (e) {
       setSnackbar({ open: true, message: e.message, severity: "error" });
     }
@@ -739,10 +745,18 @@ export default function InventoryExportManagementPage() {
                     }}
                   >
                     {magneticCards
-                      .filter(card => card.status === 1) // Chỉ hiển thị thẻ rảnh
+                      .filter(card => {
+                        // Khi edit, hiển thị tất cả thẻ (bao gồm thẻ đang được sử dụng)
+                        // Khi tạo mới, chỉ hiển thị thẻ rảnh
+                        if (isEditMode) {
+                          return true; // Hiển thị tất cả
+                        } else {
+                          return card.status === 1; // Chỉ hiển thị thẻ rảnh
+                        }
+                      })
                       .map((card) => (
                         <MenuItem key={card.id} value={card.id}>
-                          {card.card_code}
+                          {card.card_code} - {card.status === 1 ? "Rảnh" : "Đang sử dụng"}
                         </MenuItem>
                       ))}
                   </Select>
@@ -763,7 +777,15 @@ export default function InventoryExportManagementPage() {
                     }}
                   >
                     {vehicles
-                      .filter(vehicle => vehicle.status === 1) // Chỉ hiển thị xe rảnh
+                      .filter(vehicle => {
+                        // Khi edit, hiển thị tất cả xe (bao gồm xe đang được sử dụng)
+                        // Khi tạo mới, chỉ hiển thị xe rảnh
+                        if (isEditMode) {
+                          return true; // Hiển thị tất cả
+                        } else {
+                          return vehicle.status === 1; // Chỉ hiển thị xe rảnh
+                        }
+                      })
                       .map((vehicle) => (
                         <MenuItem key={vehicle.id} value={vehicle.id}>
                           {vehicle.license_plate} - {vehicle.driver_name || "Không có tài xế"} - {vehicle.status === 1 ? "Rảnh" : "Đang sử dụng"}
