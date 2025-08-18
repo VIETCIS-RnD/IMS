@@ -329,8 +329,6 @@ export default function InventoryExportManagementPage() {
   };
 
   const handleCompartmentToggle = (compartment, checked) => {
-    console.log('handleCompartmentToggle called:', { compartment, checked });
-    
     if (checked) {
       // Thêm ngăn xe vào export details
       setForm(prev => {
@@ -345,7 +343,6 @@ export default function InventoryExportManagementPage() {
           seal: "",
           seal_sample: ""
         }];
-        console.log('Added compartment, new details:', newExportDetails);
         return {
           ...prev,
           export_details: newExportDetails
@@ -355,7 +352,6 @@ export default function InventoryExportManagementPage() {
       // Xóa ngăn xe khỏi export details
       setForm(prev => {
         const newExportDetails = prev.export_details.filter(detail => detail.compartment_id !== compartment.id);
-        console.log('Removed compartment, new details:', newExportDetails);
         return {
           ...prev,
           export_details: newExportDetails
@@ -747,11 +743,6 @@ export default function InventoryExportManagementPage() {
               <Grid container spacing={2}>
                 {selectedVehicle.vehicle_compartments.map((compartment) => {
                   const isSelected = form.export_details.some(detail => detail.compartment_id === compartment.id);
-                  console.log('Rendering compartment:', { 
-                    compartmentId: compartment.id, 
-                    isSelected, 
-                    exportDetails: form.export_details 
-                  });
                   return (
                     <Grid item xs={12} sm={6} md={4} key={compartment.id}>
                       <Card 
@@ -795,6 +786,7 @@ export default function InventoryExportManagementPage() {
                                 </Typography>
                               </Box>
                             }
+                            onClick={(e) => e.stopPropagation()}
                             sx={{ 
                               width: '100%', 
                               m: 0,
