@@ -13,6 +13,7 @@ import {
   IconClock,
   IconDeviceUsb,
   IconChargingPile,
+  IconOld,
 } from "@tabler/icons-react";
 
 const Menuitems = [
@@ -51,7 +52,7 @@ const Menuitems = [
   {
     id: uniqueId(),
     title: "Suppliers",
-    icon: IconPackage,
+    icon: IconOld,
     chipColor: "secondary",
     href: "/apps/suppliers",
     permission: "supplier.view",

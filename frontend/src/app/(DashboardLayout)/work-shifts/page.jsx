@@ -414,7 +414,6 @@ export default function WorkShiftManagementPage() {
                          {canCreate && (
                <Button
                  variant="contained"
-                 color="success"
                  startIcon={<AddIcon />}
                  onClick={handleAddClick}
                  disabled={loading}
@@ -673,7 +672,6 @@ export default function WorkShiftManagementPage() {
                 <Box sx={{ mt: 2, textAlign: "right" }}>
                   <Button
                     variant="contained"
-                    color={isEditing ? "success" : "primary"}
                     onClick={handleEditToggle}
                     disabled={loading}
                   >
@@ -703,7 +701,7 @@ export default function WorkShiftManagementPage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmOpen(false)}>Hủy</Button>
-          <Button onClick={handleDelete} color="error" variant="contained">
+          <Button onClick={handleDelete} variant="contained">
             Xóa
           </Button>
         </DialogActions>
@@ -719,7 +717,7 @@ export default function WorkShiftManagementPage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setCreateConfirmOpen(false)}>Hủy</Button>
-          <Button onClick={handleAdd} color="success" variant="contained">
+          <Button onClick={handleAdd} variant="contained">
             Mở ca mới
           </Button>
         </DialogActions>
