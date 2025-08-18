@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from database.models import User
-from dependencies.database import get_db
+from database.database import get_async_db
 from dependencies.auth import get_current_user
 from services.tank import TankService
 from schemas.tank import (
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/tanks", tags=["tanks"])
 
 @router.get("/list", response_model=list[TankUpdateResponse])
 async def get_tanks_list(
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả tanks cho select dropdown"""
     try:
@@ -32,7 +32,7 @@ async def get_tanks_list(
 @router.post("/", response_model=TankUpdateResponse, status_code=201)
 async def create_tank(
     tank_data: TankCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Tạo mới một tank"""
@@ -49,7 +49,7 @@ async def get_tanks(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy danh sách tanks với phân trang và tìm kiếm"""
@@ -64,7 +64,7 @@ async def get_tanks(
 @router.get("/{tank_id}", response_model=TankResponse)
 async def get_tank(
     tank_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy thông tin một tank theo ID"""
@@ -84,7 +84,7 @@ async def get_tank(
 async def update_tank(
     tank_id: int,
     tank_data: TankUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật thông tin tank"""
@@ -103,7 +103,7 @@ async def update_tank(
 @router.delete("/{tank_id}", status_code=204)
 async def delete_tank(
     tank_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Xóa tank"""

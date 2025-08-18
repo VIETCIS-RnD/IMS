@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, delete
 from typing import Optional
-from dependencies import get_db, get_current_tenant, get_current_user
+from dependencies import get_current_tenant, get_current_user
+from database.database import get_async_db
 from dependencies.database import get_global_db
 from database.models import Tenant
 from schemas.tenant import TenantCreate, TenantUpdate, TenantResponse, PaginatedTenantResponse

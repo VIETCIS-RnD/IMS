@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from database.models import User
-from dependencies.database import get_db
+from database.database import get_async_db
 from dependencies.auth import get_current_user
 from services.supplier import SupplierService
 from schemas.supplier import (
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/suppliers", tags=["suppliers"])
 @router.post("/", response_model=SupplierResponse, status_code=201)
 async def create_supplier(
     supplier_data: SupplierCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Tạo mới một supplier"""
@@ -35,7 +35,7 @@ async def get_suppliers(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy danh sách suppliers với phân trang và tìm kiếm"""
@@ -50,7 +50,7 @@ async def get_suppliers(
 @router.get("/{supplier_id}", response_model=SupplierResponse)
 async def get_supplier(
     supplier_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy thông tin một supplier theo ID"""
@@ -70,7 +70,7 @@ async def get_supplier(
 async def update_supplier(
     supplier_id: int,
     supplier_data: SupplierUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật thông tin supplier"""
@@ -89,7 +89,7 @@ async def update_supplier(
 @router.delete("/{supplier_id}", status_code=204)
 async def delete_supplier(
     supplier_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Xóa supplier"""

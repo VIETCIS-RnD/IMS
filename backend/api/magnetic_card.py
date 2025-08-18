@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
-from dependencies.database import get_db
+from database.database import get_async_db
 from dependencies.auth import get_current_user
 from database.models import User
 from services import MagneticCardService
@@ -15,7 +15,7 @@ async def get_magnetic_cards(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy danh sách magnetic cards với phân trang và tìm kiếm"""
@@ -29,7 +29,7 @@ async def get_magnetic_cards(
 
 @router.get("/list", response_model=list[MagneticCardResponse])
 async def get_magnetic_cards_list(
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả magnetic cards cho select dropdown"""
     try:
@@ -43,7 +43,7 @@ async def get_magnetic_cards_list(
 @router.get("/{card_id}", response_model=MagneticCardResponse)
 async def get_magnetic_card(
     card_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy thông tin magnetic card theo ID"""
@@ -62,7 +62,7 @@ async def get_magnetic_card(
 @router.post("/", response_model=MagneticCardResponse, status_code=201)
 async def create_magnetic_card(
     card_data: MagneticCardCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Tạo magnetic card mới"""
@@ -78,7 +78,7 @@ async def create_magnetic_card(
 async def update_magnetic_card(
     card_id: int,
     card_data: MagneticCardUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật magnetic card"""
@@ -97,7 +97,7 @@ async def update_magnetic_card(
 @router.delete("/{card_id}", status_code=204)
 async def delete_magnetic_card(
     card_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Xóa magnetic card"""

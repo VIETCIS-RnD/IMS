@@ -10,5 +10,6 @@ from schemas.supplier import *
 from schemas.tank import *
 from schemas.pump import *
 from schemas.vehicle import *
+from schemas.work_shift import *
 from schemas.magnetic_card import *
 from schemas.inventory_export import *

@@ -4,8 +4,6 @@ from database.models import MagneticCard
 from schemas import MagneticCardCreate, MagneticCardUpdate, PaginatedMagneticCardResponse, MagneticCardResponse
 from typing import Optional
 from services import RBACService
-from database.tenant_session import TenantSession
-from database.database import engine
 from .rbac_helper import ensure_permission_global
 
 
@@ -15,78 +13,73 @@ class MagneticCardService:
 
     async def get_all_magnetic_cards(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedMagneticCardResponse:
         """Lấy tất cả magnetic cards với phân trang và tìm kiếm"""
-        async with TenantSession(bind=engine) as session:
-            query = select(MagneticCard)
-            if search:
-                like = f"%{search}%"
-                query = query.filter(MagneticCard.card_code.ilike(like))
-            # Get total count
-            result = await session.execute(query)
-            total = len(result.scalars().all())
-            
-            # Get paginated results
-            query = query.order_by(MagneticCard.id.asc()).offset((page - 1) * page_size).limit(page_size)
-            result = await session.execute(query)
-            magnetic_cards = result.scalars().all()
-            
-            return PaginatedMagneticCardResponse(
-                data=[MagneticCardResponse.model_validate(card) for card in magnetic_cards],
-                total=total,
-                page=page,
-                page_size=page_size
-            )   
+        query = select(MagneticCard)
+        if search:
+            like = f"%{search}%"
+            query = query.filter(MagneticCard.card_code.ilike(like))
+        # Get total count
+        result = await self.db.execute(query)
+        total = len(result.scalars().all())
+        
+        # Get paginated results
+        query = query.order_by(MagneticCard.id.asc()).offset((page - 1) * page_size).limit(page_size)
+        result = await self.db.execute(query)
+        magnetic_cards = result.scalars().all()
+        
+        return PaginatedMagneticCardResponse(
+            data=[MagneticCardResponse.model_validate(card) for card in magnetic_cards],
+            total=total,
+            page=page,
+            page_size=page_size
+        )   
 
     async def get_magnetic_card_by_id(self, card_id: int) -> Optional[MagneticCard]:
         """Lấy magnetic card theo ID"""
-        async with TenantSession(bind=engine) as session:
-            result = await session.execute(
-                select(MagneticCard).filter(MagneticCard.id == card_id)
-            )
-            return result.scalar_one_or_none()
+        result = await self.db.execute(
+            select(MagneticCard).filter(MagneticCard.id == card_id)
+        )
+        return result.scalar_one_or_none()
 
     async def create_magnetic_card(self, card_data: MagneticCardCreate) -> MagneticCard:
         """Tạo magnetic card mới"""
-        async with TenantSession(bind=engine) as session:
-            new_card = MagneticCard(
-                card_code=card_data.card_code,
-                status=card_data.status
-            )
-            session.add(new_card)
-            await session.commit()
-            await session.refresh(new_card)
-            return new_card
+        new_card = MagneticCard(
+            card_code=card_data.card_code,
+            status=card_data.status
+        )
+        self.db.add(new_card)
+        await self.db.commit()
+        await self.db.refresh(new_card)
+        return new_card
 
     async def update_magnetic_card(self, card_id: int, card_data: MagneticCardUpdate) -> Optional[MagneticCard]:
         """Cập nhật magnetic card"""
-        async with TenantSession(bind=engine) as session:
-            # Lấy card trong cùng session
-            result = await session.execute(
-                select(MagneticCard).filter(MagneticCard.id == card_id)
-            )
-            card = result.scalar_one_or_none()
-            if not card:
-                return None
-            if card_data.card_code is not None:
-                card.card_code = card_data.card_code
-            if card_data.status is not None:
-                card.status = card_data.status
-            await session.commit()
-            await session.refresh(card)
-            return card
+        # Lấy card trong cùng session
+        result = await self.db.execute(
+            select(MagneticCard).filter(MagneticCard.id == card_id)
+        )
+        card = result.scalar_one_or_none()
+        if not card:
+            return None
+        if card_data.card_code is not None:
+            card.card_code = card_data.card_code
+        if card_data.status is not None:
+            card.status = card_data.status
+        await self.db.commit()
+        await self.db.refresh(card)
+        return card
 
     async def delete_magnetic_card(self, card_id: int) -> bool:
         """Xóa magnetic card"""
-        async with TenantSession(bind=engine) as session:
-            # Lấy card trong cùng session
-            result = await session.execute(
-                select(MagneticCard).filter(MagneticCard.id == card_id)
-            )
-            card = result.scalar_one_or_none()
-            if not card:
-                return False
-            await session.delete(card)
-            await session.commit()
-            return True
+        # Lấy card trong cùng session
+        result = await self.db.execute(
+            select(MagneticCard).filter(MagneticCard.id == card_id)
+        )
+        card = result.scalar_one_or_none()
+        if not card:
+            return False
+        await self.db.delete(card)
+        await self.db.commit()
+        return True
 
     # "For" methods that handle permissions and business logic
     async def get_all_magnetic_cards_for(self, current_user_id: int, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedMagneticCardResponse:

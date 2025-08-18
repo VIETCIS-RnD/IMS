@@ -5,7 +5,8 @@ from sqlalchemy import select
 from datetime import timedelta
 from typing import Optional
 from database.models import User
-from dependencies import get_db, get_current_user
+from dependencies import get_current_user
+from database.database import get_async_db
 from services.auth import AuthService
 from config.settings import settings
 from schemas import (TokenResponse, 
@@ -23,7 +24,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 async def login(
     login_data: LoginRequest,
     response: Response,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ):
     """
     Đăng nhập với username, password và tenant_code
@@ -73,7 +74,7 @@ async def login(
 async def refresh_access_token(
         request: Request,
         response: Response,
-        db: AsyncSession = Depends(get_db)
+        db: AsyncSession = Depends(get_async_db)
 ):
     auth_service = AuthService(db)
     try:
@@ -111,7 +112,7 @@ async def refresh_access_token(
 async def change_password(
     change_data: ChangePasswordRequest,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ):
     """
     Đổi mật khẩu cho user hiện tại
@@ -145,7 +146,7 @@ async def logout(response: Response):
 @router.post("/reset-password", response_model=MessageResponse)
 async def reset_password(
     reset_data: SimpleResetPasswordRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ):
     """
     Reset password đơn giản với username và new_password

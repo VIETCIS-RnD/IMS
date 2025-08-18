@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas import BranchCreate, BranchUpdate, BranchResponse, PaginatedBranchResponse
-from dependencies import get_db, get_current_user
+from dependencies import get_current_user
+from database.database import get_async_db
 from services import BranchService, PermissionError
 
 router = APIRouter(prefix="/branches", tags=["Branches"])
@@ -13,7 +14,7 @@ async def get_branches(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Lấy danh sách tất cả branches (có tìm kiếm)"""
@@ -26,7 +27,7 @@ async def get_branches(
 @router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 async def create_branch(
     branch_data: BranchCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Tạo branch mới"""
@@ -41,7 +42,7 @@ async def create_branch(
 async def update_branch(
     branch_id: int,
     branch_data: BranchUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Cập nhật branch"""
@@ -55,7 +56,7 @@ async def update_branch(
 @router.delete("/{branch_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_branch(
     branch_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Xóa branch"""
@@ -69,7 +70,7 @@ async def delete_branch(
 @router.get("/{branch_id}", response_model=BranchResponse)
 async def get_branch(
     branch_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Lấy chi tiết branch"""

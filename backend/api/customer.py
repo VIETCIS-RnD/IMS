@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas import CustomerCreate, CustomerUpdate, CustomerResponse, PaginatedCustomerResponse
-from dependencies import get_db, get_current_user
+from dependencies import get_current_user
+from database.database import get_async_db
 from services import CustomerService, PermissionError
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
@@ -13,7 +14,7 @@ async def get_customers(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Lấy danh sách tất cả customers (có tìm kiếm)"""
@@ -26,7 +27,7 @@ async def get_customers(
 @router.post("/", response_model=CustomerResponse, status_code=status.HTTP_201_CREATED)
 async def create_customer(
     customer_data: CustomerCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Tạo customer mới"""
@@ -41,7 +42,7 @@ async def create_customer(
 async def update_customer(
     customer_id: int,
     customer_data: CustomerUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Cập nhật customer"""
@@ -55,7 +56,7 @@ async def update_customer(
 @router.delete("/{customer_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_customer(
     customer_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Xóa customer"""
@@ -69,7 +70,7 @@ async def delete_customer(
 @router.get("/{customer_id}", response_model=CustomerResponse)
 async def get_customer(
     customer_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     """Lấy chi tiết customer"""

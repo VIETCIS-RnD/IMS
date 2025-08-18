@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from database.models import User
-from dependencies.database import get_db
+from database.database import get_async_db
 from dependencies.auth import get_current_user
 from services.pump import PumpService
 from schemas.pump import (
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/pumps", tags=["pumps"])
 @router.post("/", response_model=PumpUpdateResponse, status_code=201)
 async def create_pump(
     pump_data: PumpCreate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Tạo mới một pump"""
@@ -36,7 +36,7 @@ async def get_pumps(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy danh sách pumps với phân trang và tìm kiếm"""
@@ -51,7 +51,7 @@ async def get_pumps(
 @router.get("/{pump_id}", response_model=PumpResponse)
 async def get_pump(
     pump_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Lấy thông tin một pump theo ID"""
@@ -71,7 +71,7 @@ async def get_pump(
 async def update_pump(
     pump_id: int,
     pump_data: PumpUpdate,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Cập nhật thông tin pump"""
@@ -90,7 +90,7 @@ async def update_pump(
 @router.delete("/{pump_id}", status_code=204)
 async def delete_pump(
     pump_id: int,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
     """Xóa pump"""

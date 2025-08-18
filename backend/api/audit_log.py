@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from dependencies import get_db, get_current_user
+from dependencies import get_current_user
+from database.database import get_async_db
 from schemas import  PaginatedAuditLogResponse
 from services import AuditLogService, PermissionError
 
@@ -11,7 +12,7 @@ async def get_audit_logs(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     search: str = Query(None, alias="search"),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_async_db),
     current_user = Depends(get_current_user)
 ):
     service = AuditLogService(db)
