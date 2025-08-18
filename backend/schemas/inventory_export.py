@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
 from .vehicle import VehicleResponse
+from .magnetic_card import MagneticCardResponse
+from .work_shift import WorkShiftSimpleResponse
 
 
 class ExportDetailBase(BaseModel):
@@ -86,6 +88,8 @@ class InventoryExportResponse(InventoryExportBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     vehicle: Optional[VehicleResponse] = None
+    work_shift: Optional[WorkShiftSimpleResponse] = None
+    magnetic_card: Optional[MagneticCardResponse] = None
     export_details: List[ExportDetailResponse] = []
 
     class Config:

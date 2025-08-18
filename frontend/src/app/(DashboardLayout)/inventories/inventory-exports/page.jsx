@@ -511,7 +511,12 @@ export default function InventoryExportManagementPage() {
                   <TableCell>{row.export_code}</TableCell>
                   <TableCell>{formatDateTime(row.export_date)}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
-                  <TableCell>Ca {row.work_shift_id}</TableCell>
+                  <TableCell>
+                    {row.work_shift ? 
+                      `Ca ${row.work_shift.shift_number} - ${new Date(row.work_shift.shift_date).toLocaleDateString('vi-VN')}` : 
+                      `Ca ${row.work_shift_id}`
+                    }
+                  </TableCell>
                   <TableCell>Chi nhánh {row.branch_id}</TableCell>
                   <TableCell>{row.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}</TableCell>
                   <TableCell>
@@ -1058,7 +1063,10 @@ export default function InventoryExportManagementPage() {
                   <Grid item xs={12} sm={6}>
                     <Typography variant="subtitle2" color="text.secondary">Ca làm việc:</Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
-                      Ca {detailDialog.export.work_shift_id}
+                      {detailDialog.export.work_shift ? 
+                        `Ca ${detailDialog.export.work_shift.shift_number} - ${new Date(detailDialog.export.work_shift.shift_date).toLocaleDateString('vi-VN')}` : 
+                        `Ca ${detailDialog.export.work_shift_id}`
+                      }
                     </Typography>
                   </Grid>
                   <Grid item xs={12} sm={6}>

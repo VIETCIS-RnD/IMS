@@ -18,7 +18,9 @@ class InventoryExportService:
         """Lấy tất cả inventory exports với phân trang và tìm kiếm"""
         query = select(InventoryExport).options(
             selectinload(InventoryExport.vehicle).selectinload(Vehicle.vehicle_compartments),
-            selectinload(InventoryExport.export_details)
+            selectinload(InventoryExport.export_details),
+            selectinload(InventoryExport.magnetic_card),
+            selectinload(InventoryExport.work_shift)
         )
         
         # Thêm filters
@@ -54,7 +56,9 @@ class InventoryExportService:
             select(InventoryExport)
             .options(
                 selectinload(InventoryExport.vehicle).selectinload(Vehicle.vehicle_compartments),
-                selectinload(InventoryExport.export_details)
+                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.magnetic_card),
+                selectinload(InventoryExport.work_shift)
             )
             .filter(InventoryExport.id == export_id)
         )
