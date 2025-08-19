@@ -742,16 +742,16 @@ export default function InventoryExportManagementPage() {
               <Grid item xs={12} sm={6}>
                 <Autocomplete
                   options={magneticCards.filter(card => {
-                    // Khi edit, hiển thị tất cả thẻ (bao gồm thẻ đang được sử dụng)
+                    // Khi edit, hiển thị thẻ rảnh + thẻ đang được sử dụng bởi record này
                     // Khi tạo mới, chỉ hiển thị thẻ rảnh
                     if (isEditMode) {
-                      return true; // Hiển thị tất cả
+                      return card.status === 1 || card.id == formDialog.export?.magnetic_card_id;
                     } else {
                       return card.status === 1; // Chỉ hiển thị thẻ rảnh
                     }
                   })}
-                  getOptionLabel={(option) => `${option.card_code} - ${option.status === 1 ? "Rảnh" : "Đang sử dụng"}`}
-                  value={magneticCards.find(card => card.id.toString() === form.magnetic_card_id) || null}
+                  getOptionLabel={(option) => `${option.card_code}`}
+                  value={magneticCards.find(card => card.id == form.magnetic_card_id) || null}
                   onChange={(event, newValue) => {
                     setForm(prev => ({
                       ...prev,
@@ -772,22 +772,22 @@ export default function InventoryExportManagementPage() {
                     />
                   )}
                   disabled={formLoading}
-                  sx={{ minWidth: '200px' }}
+                  sx={{ minWidth: '300px' }}
                 />
               </Grid>
               <Grid item xs={12}>
                 <Autocomplete
                   options={vehicles.filter(vehicle => {
-                    // Khi edit, hiển thị tất cả xe (bao gồm xe đang được sử dụng)
+                    // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
                     // Khi tạo mới, chỉ hiển thị xe rảnh
                     if (isEditMode) {
-                      return true; // Hiển thị tất cả
+                      return vehicle.status === 1 || vehicle.id == formDialog.export?.vehicle_id;
                     } else {
                       return vehicle.status === 1; // Chỉ hiển thị xe rảnh
                     }
                   })}
-                  getOptionLabel={(option) => `${option.license_plate} - ${option.driver_name || "Không có tài xế"} - ${option.status === 1 ? "Rảnh" : "Đang sử dụng"}`}
-                  value={vehicles.find(vehicle => vehicle.id.toString() === form.vehicle_id) || null}
+                  getOptionLabel={(option) => `${option.license_plate}`}
+                  value={vehicles.find(vehicle => vehicle.id == form.vehicle_id) || null}
                   onChange={(event, newValue) => {
                     setForm(prev => ({
                       ...prev,
@@ -1137,7 +1137,7 @@ export default function InventoryExportManagementPage() {
                       {detailDialog.export.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}
                     </Typography>
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid item xs={12}>
                     <Typography variant="subtitle2" color="text.secondary">Thẻ từ:</Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
                       {detailDialog.export.magnetic_card?.card_code || `Card${detailDialog.export.magnetic_card_id}`}
