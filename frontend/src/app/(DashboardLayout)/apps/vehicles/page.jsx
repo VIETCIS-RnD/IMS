@@ -338,9 +338,10 @@ export default function VehiclesPage() {
       >
         <form onSubmit={handleSubmit}>
           <DialogTitle sx={{ 
-            borderBottom: '1px solid #e0e0e0', 
+            borderBottom: '1px solid',
+            borderColor: 'divider',
             pb: 2,
-            backgroundColor: '#f8f9fa',
+            backgroundColor: 'background.paper',
             fontSize: '1.5rem',
             fontWeight: 600
           }}>
@@ -504,10 +505,11 @@ export default function VehiclesPage() {
           </Box>
         </DialogContent>
         <DialogActions sx={{ 
-          borderTop: '1px solid #e0e0e0', 
+          borderTop: '1px solid',
+          borderColor: 'divider',
           pt: 2, 
           px: 3,
-          backgroundColor: '#f8f9fa'
+          backgroundColor: 'background.paper'
         }}>
           <Button 
             onClick={() => setFormDialog({ open: false, vehicle: null })}
