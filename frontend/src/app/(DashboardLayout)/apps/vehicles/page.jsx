@@ -103,13 +103,14 @@ export default function VehiclesPage() {
     setForm(prev => {
       const newCompartments = [];
       for (let i = 0; i < count; i++) {
-        newCompartments.push(prev.compartments[i] || { slot_number: i + 1, capacity: 0 });
+        newCompartments.push(prev.compartments[i] || { slot_number: i + 1, capacity: "" });
       }
       return { ...prev, compartments: newCompartments };
     });
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setFormLoading(true);
     try {
       const vehicleData = {
@@ -196,7 +197,7 @@ export default function VehiclesPage() {
         license_plate: "",
         vehicle_type: "1",
         barem_deadline: "",
-        compartments: [{ slot_number: 1, capacity: 0 }]
+        compartments: [{ slot_number: 1, capacity: "" }]
       });
       setCompartmentCount(1);
     }
@@ -335,16 +336,17 @@ export default function VehiclesPage() {
           }
         }}
       >
-        <DialogTitle sx={{ 
-          borderBottom: '1px solid #e0e0e0', 
-          pb: 2,
-          backgroundColor: '#f8f9fa',
-          fontSize: '1.5rem',
-          fontWeight: 600
-        }}>
-          {formDialog.vehicle ? "Cập nhật phương tiện" : "Thêm phương tiện mới"}
-        </DialogTitle>
-        <DialogContent sx={{ pt: 3, pb: 2 }}>
+        <form onSubmit={handleSubmit}>
+          <DialogTitle sx={{ 
+            borderBottom: '1px solid #e0e0e0', 
+            pb: 2,
+            backgroundColor: '#f8f9fa',
+            fontSize: '1.5rem',
+            fontWeight: 600
+          }}>
+            {formDialog.vehicle ? "Cập nhật phương tiện" : "Thêm phương tiện mới"}
+          </DialogTitle>
+          <DialogContent sx={{ pt: 3, pb: 2 }}>
           <Box sx={{ mb: 3, mt: 2 }}>
             <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
               Thông tin phương tiện
@@ -476,11 +478,16 @@ export default function VehiclesPage() {
                           <TextField
                             label="Dung tích (lít)"
                             type="number"
-                            value={compartment.capacity || 0}
+                            value={compartment.capacity || ""}
                             onChange={(e) => handleCompartmentChange(index, 'capacity', e.target.value)}
+                            required
                             fullWidth
                             size="small"
                             variant="outlined"
+                            inputProps={{ 
+                              min: 0.01, 
+                              step: 0.01
+                            }}
                             sx={{
                               '& .MuiOutlinedInput-root': {
                                 borderRadius: 1.5,
@@ -514,9 +521,9 @@ export default function VehiclesPage() {
             Hủy
           </Button>
           <Button
-            onClick={handleSubmit}
+            type="submit"
             variant="contained"
-            disabled={formLoading || !form.license_plate || !form.vehicle_type}
+            disabled={formLoading}
             sx={{ 
               borderRadius: 2,
               px: 3,
@@ -527,6 +534,7 @@ export default function VehiclesPage() {
             {formLoading ? <CircularProgress size={20} /> : (formDialog.vehicle ? "Cập nhật" : "Tạo")}
           </Button>
         </DialogActions>
+        </form>
       </Dialog>
 
       <Snackbar
