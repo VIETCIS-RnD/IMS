@@ -33,23 +33,23 @@ class WorkShiftPumpDetailResponse(BaseModel):
     class Config:
         from_attributes = True
 
-    @field_validator('pump_code', mode='before')
+    @field_validator("pump_code", mode="before")
     @classmethod
     def get_pump_code(cls, v, info):
-        if v is None and hasattr(info.data, 'pump') and info.data.pump:
+        if v is None and hasattr(info.data, "pump") and info.data.pump:
             return info.data.pump.pump_code
         return v
 
-    @field_validator('pump_name', mode='before')
+    @field_validator("pump_name", mode="before")
     @classmethod
     def get_pump_name(cls, v, info):
-        if v is None and hasattr(info.data, 'pump') and info.data.pump:
+        if v is None and hasattr(info.data, "pump") and info.data.pump:
             return info.data.pump.pump_name
         return v
 
     def model_post_init(self, __context) -> None:
         """Post init để set pump_code và pump_name từ relationship"""
-        if hasattr(self, 'pump') and self.pump:
+        if hasattr(self, "pump") and self.pump:
             if not self.pump_code:
                 self.pump_code = self.pump.pump_code
             if not self.pump_name:
@@ -106,23 +106,23 @@ class WorkShiftTankDetailResponse(BaseModel):
     class Config:
         from_attributes = True
 
-    @field_validator('tank_code', mode='before')
+    @field_validator("tank_code", mode="before")
     @classmethod
     def get_tank_code(cls, v, info):
-        if v is None and hasattr(info.data, 'tank') and info.data.tank:
+        if v is None and hasattr(info.data, "tank") and info.data.tank:
             return info.data.tank.tank_code
         return v
 
-    @field_validator('tank_name', mode='before')
+    @field_validator("tank_name", mode="before")
     @classmethod
     def get_tank_name(cls, v, info):
-        if v is None and hasattr(info.data, 'tank') and info.data.tank:
+        if v is None and hasattr(info.data, "tank") and info.data.tank:
             return info.data.tank.tank_name
         return v
 
     def model_post_init(self, __context) -> None:
         """Post init để set tank_code và tank_name từ relationship"""
-        if hasattr(self, 'tank') and self.tank:
+        if hasattr(self, "tank") and self.tank:
             if not self.tank_code:
                 self.tank_code = self.tank.tank_code
             if not self.tank_name:

@@ -13,6 +13,7 @@ class TenantCreate(BaseModel):
     expiration_date: Optional[datetime] = None
     is_active: Optional[bool] = True
 
+
 class TenantUpdate(BaseModel):
     name: Optional[str] = None
     tenant_code: Optional[str] = None
@@ -20,6 +21,7 @@ class TenantUpdate(BaseModel):
     subdomain: Optional[str] = None
     is_active: Optional[bool] = None
     expiration_date: Optional[datetime] = None
+
 
 class TenantResponse(BaseModel):
     id: int
@@ -34,6 +36,7 @@ class TenantResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
 
 class PaginatedTenantResponse(BaseModel):
     data: List[TenantResponse]

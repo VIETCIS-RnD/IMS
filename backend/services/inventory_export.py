@@ -1,92 +1,131 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from database.models import InventoryExport, Vehicle, VehicleCompartment, WorkShift, Branch, ExportDetail, MagneticCard
-from schemas import InventoryExportCreate, InventoryExportUpdate, PaginatedInventoryExportResponse, InventoryExportResponse, InventoryExportUpdateResponse
+from database.models import (
+    InventoryExport,
+    Vehicle,
+    WorkShift,
+    Branch,
+    ExportDetail,
+    MagneticCard,
+)
+from schemas import (
+    InventoryExportCreate,
+    InventoryExportUpdate,
+    PaginatedInventoryExportResponse,
+    InventoryExportResponse,
+    InventoryExportUpdateResponse,
+)
 from typing import Optional, List
-from services import RBACService
 from .rbac_helper import ensure_permission_global
-from datetime import datetime
 
 
 class InventoryExportService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_all_inventory_exports_list(self, search: Optional[str] = None, 
-                                            work_shift_id: Optional[int] = None, vehicle_id: Optional[int] = None) -> List[InventoryExportUpdateResponse]:
+    async def get_all_inventory_exports_list(
+        self,
+        search: Optional[str] = None,
+        work_shift_id: Optional[int] = None,
+        vehicle_id: Optional[int] = None,
+    ) -> List[InventoryExportUpdateResponse]:
         """Lấy tất cả inventory exports cho dropdown (không phân trang, có tìm kiếm)"""
         query = select(InventoryExport)
-        
+
         # Thêm filters
         if search:
             like = f"%{search}%"
             query = query.filter(InventoryExport.export_code.ilike(like))
-        
+
         if work_shift_id:
             query = query.filter(InventoryExport.work_shift_id == work_shift_id)
-        
+
         if vehicle_id:
             query = query.filter(InventoryExport.vehicle_id == vehicle_id)
-        
+
         query = query.order_by(InventoryExport.id.desc())
         result = await self.db.execute(query)
         inventory_exports = result.scalars().all()
-        
-        return [InventoryExportUpdateResponse.model_validate(export) for export in inventory_exports]
 
-    async def get_all_inventory_exports(self, page: int = 1, page_size: int = 10, search: Optional[str] = None, 
-                                       work_shift_id: Optional[int] = None, vehicle_id: Optional[int] = None) -> PaginatedInventoryExportResponse:
+        return [
+            InventoryExportUpdateResponse.model_validate(export)
+            for export in inventory_exports
+        ]
+
+    async def get_all_inventory_exports(
+        self,
+        page: int = 1,
+        page_size: int = 10,
+        search: Optional[str] = None,
+        work_shift_id: Optional[int] = None,
+        vehicle_id: Optional[int] = None,
+    ) -> PaginatedInventoryExportResponse:
         """Lấy tất cả inventory exports với phân trang và tìm kiếm"""
         query = select(InventoryExport).options(
-            selectinload(InventoryExport.vehicle).selectinload(Vehicle.vehicle_compartments),
+            selectinload(InventoryExport.vehicle).selectinload(
+                Vehicle.vehicle_compartments
+            ),
             selectinload(InventoryExport.export_details),
             selectinload(InventoryExport.magnetic_card),
-            selectinload(InventoryExport.work_shift)
+            selectinload(InventoryExport.work_shift),
         )
-        
+
         # Thêm filters
         if search:
             like = f"%{search}%"
             query = query.filter(InventoryExport.export_code.ilike(like))
-        
+
         if work_shift_id:
             query = query.filter(InventoryExport.work_shift_id == work_shift_id)
-        
+
         if vehicle_id:
             query = query.filter(InventoryExport.vehicle_id == vehicle_id)
-        
+
         # Get total count
         result = await self.db.execute(query)
         total = len(result.scalars().all())
-        
+
         # Get paginated results with eager loading
-        query = query.order_by(InventoryExport.id.desc()).offset((page - 1) * page_size).limit(page_size)
+        query = (
+            query.order_by(InventoryExport.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        )
         result = await self.db.execute(query)
         inventory_exports = result.scalars().all()
-        
+
         return PaginatedInventoryExportResponse(
-            data=[InventoryExportResponse.model_validate(export) for export in inventory_exports],
+            data=[
+                InventoryExportResponse.model_validate(export)
+                for export in inventory_exports
+            ],
             total=total,
             page=page,
-            page_size=page_size
+            page_size=page_size,
         )
 
-    async def get_inventory_export_by_id(self, export_id: int) -> Optional[InventoryExport]:
+    async def get_inventory_export_by_id(
+        self, export_id: int
+    ) -> Optional[InventoryExport]:
         """Lấy inventory export theo ID với eager loading"""
         result = await self.db.execute(
             select(InventoryExport)
             .options(
-                selectinload(InventoryExport.vehicle).selectinload(Vehicle.vehicle_compartments),
+                selectinload(InventoryExport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
                 selectinload(InventoryExport.export_details),
                 selectinload(InventoryExport.magnetic_card),
-                selectinload(InventoryExport.work_shift)
+                selectinload(InventoryExport.work_shift),
             )
             .filter(InventoryExport.id == export_id)
         )
         return result.scalar_one_or_none()
 
-    async def _update_vehicle_and_card_status(self, vehicle_id: int, magnetic_card_id: int, status: int):
+    async def _update_vehicle_and_card_status(
+        self, vehicle_id: int, magnetic_card_id: int, status: int
+    ):
         """Cập nhật trạng thái của vehicle và magnetic_card"""
         # Cập nhật trạng thái vehicle
         vehicle_result = await self.db.execute(
@@ -95,7 +134,7 @@ class InventoryExportService:
         vehicle = vehicle_result.scalar_one_or_none()
         if vehicle:
             vehicle.status = status
-        
+
         # Cập nhật trạng thái magnetic_card
         magnetic_card_result = await self.db.execute(
             select(MagneticCard).filter(MagneticCard.id == magnetic_card_id)
@@ -105,27 +144,39 @@ class InventoryExportService:
             magnetic_card.status = status
 
     # "For" methods that handle permissions and business logic
-    async def get_all_inventory_exports_for(self, current_user_id: int, page: int = 1, page_size: int = 10, 
-                                           search: Optional[str] = None, work_shift_id: Optional[int] = None, 
-                                           vehicle_id: Optional[int] = None) -> PaginatedInventoryExportResponse:
+    async def get_all_inventory_exports_for(
+        self,
+        current_user_id: int,
+        page: int = 1,
+        page_size: int = 10,
+        search: Optional[str] = None,
+        work_shift_id: Optional[int] = None,
+        vehicle_id: Optional[int] = None,
+    ) -> PaginatedInventoryExportResponse:
         """Get all inventory exports with permission check"""
         await ensure_permission_global(current_user_id, "inventory_export", "view")
-        return await self.get_all_inventory_exports(page, page_size, search, work_shift_id, vehicle_id)
+        return await self.get_all_inventory_exports(
+            page, page_size, search, work_shift_id, vehicle_id
+        )
 
-    async def get_inventory_export_for(self, current_user_id: int, export_id: int) -> InventoryExportResponse:
+    async def get_inventory_export_for(
+        self, current_user_id: int, export_id: int
+    ) -> InventoryExportResponse:
         """Get inventory export with permission check"""
         await ensure_permission_global(current_user_id, "inventory_export", "view")
-        
+
         export = await self.get_inventory_export_by_id(export_id)
         if not export:
             raise ValueError(f"Inventory export with ID {export_id} not found")
-        
+
         return InventoryExportResponse.model_validate(export)
 
-    async def create_inventory_export_for(self, current_user_id: int, export_data: InventoryExportCreate) -> InventoryExportUpdateResponse:
+    async def create_inventory_export_for(
+        self, current_user_id: int, export_data: InventoryExportCreate
+    ) -> InventoryExportUpdateResponse:
         """Create inventory export with permission check"""
         await ensure_permission_global(current_user_id, "inventory_export", "create")
-        
+
         # Kiểm tra xe có tồn tại không
         vehicle_result = await self.db.execute(
             select(Vehicle).filter(Vehicle.id == export_data.vehicle_id)
@@ -133,15 +184,17 @@ class InventoryExportService:
         vehicle = vehicle_result.scalar_one_or_none()
         if not vehicle:
             raise ValueError(f"Vehicle with ID {export_data.vehicle_id} not found")
-        
+
         # Kiểm tra work shift có tồn tại không
         work_shift_result = await self.db.execute(
             select(WorkShift).filter(WorkShift.id == export_data.work_shift_id)
         )
         work_shift = work_shift_result.scalar_one_or_none()
         if not work_shift:
-            raise ValueError(f"Work shift with ID {export_data.work_shift_id} not found")
-        
+            raise ValueError(
+                f"Work shift with ID {export_data.work_shift_id} not found"
+            )
+
         # Kiểm tra branch có tồn tại không
         branch_result = await self.db.execute(
             select(Branch).filter(Branch.id == export_data.branch_id)
@@ -149,21 +202,27 @@ class InventoryExportService:
         branch = branch_result.scalar_one_or_none()
         if not branch:
             raise ValueError(f"Branch with ID {export_data.branch_id} not found")
-        
+
         # Kiểm tra magnetic card có tồn tại không
         magnetic_card_result = await self.db.execute(
             select(MagneticCard).filter(MagneticCard.id == export_data.magnetic_card_id)
         )
         magnetic_card = magnetic_card_result.scalar_one_or_none()
         if not magnetic_card:
-            raise ValueError(f"Magnetic card with ID {export_data.magnetic_card_id} not found")
-        
+            raise ValueError(
+                f"Magnetic card with ID {export_data.magnetic_card_id} not found"
+            )
+
         # Kiểm tra trạng thái của vehicle và magnetic_card
         if vehicle.status == 0:
-            raise ValueError(f"Vehicle with ID {export_data.vehicle_id} is already in use")
+            raise ValueError(
+                f"Vehicle with ID {export_data.vehicle_id} is already in use"
+            )
         if magnetic_card.status == 0:
-            raise ValueError(f"Magnetic card with ID {export_data.magnetic_card_id} is already in use")
-        
+            raise ValueError(
+                f"Magnetic card with ID {export_data.magnetic_card_id} is already in use"
+            )
+
         new_export = InventoryExport(
             work_shift_id=export_data.work_shift_id,
             branch_id=export_data.branch_id,
@@ -171,17 +230,19 @@ class InventoryExportService:
             magnetic_card_id=export_data.magnetic_card_id,
             export_date=export_data.export_date,
             export_code=export_data.export_code,
-            trans_type=export_data.trans_type
+            trans_type=export_data.trans_type,
         )
         self.db.add(new_export)
         await self.db.commit()
         await self.db.refresh(new_export)
-        
+
         # Cập nhật trạng thái vehicle và magnetic_card thành "đang sử dụng" (0)
-        await self._update_vehicle_and_card_status(export_data.vehicle_id, export_data.magnetic_card_id, 0)
-        
+        await self._update_vehicle_and_card_status(
+            export_data.vehicle_id, export_data.magnetic_card_id, 0
+        )
+
         # Tạo export details nếu có
-        if hasattr(export_data, 'export_details') and export_data.export_details:
+        if hasattr(export_data, "export_details") and export_data.export_details:
             for detail_data in export_data.export_details:
                 new_detail = ExportDetail(
                     inventory_export_id=new_export.id,
@@ -196,32 +257,36 @@ class InventoryExportService:
                     acc_after=detail_data.acc_after,
                     seal=detail_data.seal,
                     seal_sample=detail_data.seal_sample,
-                    status=1  # Mặc định là "mới tạo"
+                    status=1,  # Mặc định là "mới tạo"
                 )
                 self.db.add(new_detail)
-            
+
             await self.db.commit()
-        
+
         # Load related data với eager loading
         result = await self.db.execute(
             select(InventoryExport)
             .options(
-                selectinload(InventoryExport.vehicle).selectinload(Vehicle.vehicle_compartments),
-                selectinload(InventoryExport.export_details)
+                selectinload(InventoryExport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryExport.export_details),
             )
             .filter(InventoryExport.id == new_export.id)
         )
         export_with_relations = result.scalar_one_or_none()
-        
+
         if export_with_relations:
             return InventoryExportUpdateResponse.model_validate(export_with_relations)
         else:
             return InventoryExportUpdateResponse.model_validate(new_export)
 
-    async def update_inventory_export_for(self, current_user_id: int, export_id: int, export_data: InventoryExportUpdate) -> InventoryExportUpdateResponse:
+    async def update_inventory_export_for(
+        self, current_user_id: int, export_id: int, export_data: InventoryExportUpdate
+    ) -> InventoryExportUpdateResponse:
         """Update inventory export with permission check"""
         await ensure_permission_global(current_user_id, "inventory_export", "update")
-        
+
         # Lấy export trong cùng session
         result = await self.db.execute(
             select(InventoryExport).filter(InventoryExport.id == export_id)
@@ -229,11 +294,11 @@ class InventoryExportService:
         export = result.scalar_one_or_none()
         if not export:
             raise ValueError(f"Inventory export with ID {export_id} not found")
-        
+
         # Lưu lại vehicle_id và magnetic_card_id cũ để cập nhật trạng thái
         old_vehicle_id = export.vehicle_id
         old_magnetic_card_id = export.magnetic_card_id
-        
+
         # Cập nhật các trường
         if export_data.work_shift_id is not None:
             export.work_shift_id = export_data.work_shift_id
@@ -249,42 +314,62 @@ class InventoryExportService:
             export.export_code = export_data.export_code
         if export_data.trans_type is not None:
             export.trans_type = export_data.trans_type
-        
+
         await self.db.commit()
         await self.db.refresh(export)
-        
+
         # Nếu có thay đổi vehicle hoặc magnetic_card, cập nhật trạng thái
-        if (export_data.vehicle_id is not None and export_data.vehicle_id != old_vehicle_id) or \
-           (export_data.magnetic_card_id is not None and export_data.magnetic_card_id != old_magnetic_card_id):
-            
+        if (
+            export_data.vehicle_id is not None
+            and export_data.vehicle_id != old_vehicle_id
+        ) or (
+            export_data.magnetic_card_id is not None
+            and export_data.magnetic_card_id != old_magnetic_card_id
+        ):
             # Đặt trạng thái cũ về "rảnh" (1)
-            await self._update_vehicle_and_card_status(old_vehicle_id, old_magnetic_card_id, 1)
-            
+            await self._update_vehicle_and_card_status(
+                old_vehicle_id, old_magnetic_card_id, 1
+            )
+
             # Đặt trạng thái mới thành "đang sử dụng" (0)
-            new_vehicle_id = export_data.vehicle_id if export_data.vehicle_id is not None else old_vehicle_id
-            new_magnetic_card_id = export_data.magnetic_card_id if export_data.magnetic_card_id is not None else old_magnetic_card_id
-            await self._update_vehicle_and_card_status(new_vehicle_id, new_magnetic_card_id, 0)
-        
+            new_vehicle_id = (
+                export_data.vehicle_id
+                if export_data.vehicle_id is not None
+                else old_vehicle_id
+            )
+            new_magnetic_card_id = (
+                export_data.magnetic_card_id
+                if export_data.magnetic_card_id is not None
+                else old_magnetic_card_id
+            )
+            await self._update_vehicle_and_card_status(
+                new_vehicle_id, new_magnetic_card_id, 0
+            )
+
         # Load related data với eager loading
         result = await self.db.execute(
             select(InventoryExport)
             .options(
-                selectinload(InventoryExport.vehicle).selectinload(Vehicle.vehicle_compartments),
-                selectinload(InventoryExport.export_details)
+                selectinload(InventoryExport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryExport.export_details),
             )
             .filter(InventoryExport.id == export.id)
         )
         export_with_relations = result.scalar_one_or_none()
-        
+
         if export_with_relations:
             return InventoryExportUpdateResponse.model_validate(export_with_relations)
         else:
             return InventoryExportUpdateResponse.model_validate(export)
 
-    async def delete_inventory_export_for(self, current_user_id: int, export_id: int) -> bool:
+    async def delete_inventory_export_for(
+        self, current_user_id: int, export_id: int
+    ) -> bool:
         """Delete inventory export with permission check"""
         await ensure_permission_global(current_user_id, "inventory_export", "delete")
-        
+
         # Lấy export trong cùng session
         result = await self.db.execute(
             select(InventoryExport)
@@ -308,8 +393,8 @@ class InventoryExportService:
         # Sau đó xóa inventory_export
         await self.db.delete(export)
         await self.db.commit()
-        
+
         # Cập nhật trạng thái vehicle và magnetic_card về "rảnh" (1)
         await self._update_vehicle_and_card_status(vehicle_id, magnetic_card_id, 1)
-        
+
         return True

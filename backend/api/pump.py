@@ -10,7 +10,7 @@ from schemas.pump import (
     PumpUpdate,
     PumpResponse,
     PumpUpdateResponse,
-    PaginatedPumpResponse
+    PaginatedPumpResponse,
 )
 
 router = APIRouter(prefix="/pumps", tags=["pumps"])
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/pumps", tags=["pumps"])
 async def create_pump(
     pump_data: PumpCreate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Tạo mới một pump"""
     try:
@@ -33,8 +33,7 @@ async def create_pump(
 
 @router.get("/list", response_model=list[PumpResponse])
 async def get_pumps_list(
-    search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả pumps cho select dropdown"""
     try:
@@ -50,12 +49,14 @@ async def get_pumps(
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy danh sách pumps với phân trang và tìm kiếm"""
     try:
         service = PumpService(db)
-        result = await service.get_all_pumps_for(current_user.id, page=page, page_size=page_size, search=search)
+        result = await service.get_all_pumps_for(
+            current_user.id, page=page, page_size=page_size, search=search
+        )
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -65,7 +66,7 @@ async def get_pumps(
 async def get_pump(
     pump_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy thông tin một pump theo ID"""
     try:
@@ -85,7 +86,7 @@ async def update_pump(
     pump_id: int,
     pump_data: PumpUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật thông tin pump"""
     try:
@@ -104,7 +105,7 @@ async def update_pump(
 async def delete_pump(
     pump_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Xóa pump"""
     try:

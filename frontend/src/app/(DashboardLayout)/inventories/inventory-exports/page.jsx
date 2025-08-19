@@ -34,7 +34,13 @@ import {
   Autocomplete,
   Chip,
 } from "@mui/material";
-import { IconEdit, IconTrash, IconPlus, IconMinus, IconEye } from "@tabler/icons-react";
+import {
+  IconEdit,
+  IconTrash,
+  IconPlus,
+  IconMinus,
+  IconEye,
+} from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
 import {
   getFetcher,
@@ -43,18 +49,19 @@ import {
   deleteFetcher,
 } from "@/app/api/globalFetcher";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
 
 // API functions
 const fetchInventoryExports = async (page, pageSize, search) => {
-  const url = `/api/inventory-exports?page=${page + 1}&page_size=${pageSize}&search=${
-    search || ""
-  }`;
+  const url = `/api/inventory-exports?page=${
+    page + 1
+  }&page_size=${pageSize}&search=${search || ""}`;
   const data = await getFetcher(url);
-  if (!data) throw new Error("Lỗi khi tải danh sách xuất kho hoặc chưa đăng nhập");
+  if (!data)
+    throw new Error("Lỗi khi tải danh sách xuất kho hoặc chưa đăng nhập");
   return data;
 };
 
@@ -144,7 +151,10 @@ export default function InventoryExportManagementPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [formDialog, setFormDialog] = useState({ open: false, export: null });
-  const [detailDialog, setDetailDialog] = useState({ open: false, export: null });
+  const [detailDialog, setDetailDialog] = useState({
+    open: false,
+    export: null,
+  });
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -169,7 +179,7 @@ export default function InventoryExportManagementPage() {
     export_date: new Date().toISOString().slice(0, 16),
     export_code: "",
     trans_type: 1,
-    export_details: []
+    export_details: [],
   });
 
   const [selectedVehicle, setSelectedVehicle] = useState(null);
@@ -196,11 +206,12 @@ export default function InventoryExportManagementPage() {
   const handleAdd = () => {
     // Tìm ca làm việc mới nhất (có ID lớn nhất)
     const sortedWorkShifts = [...workShifts].sort((a, b) => b.id - a.id);
-    const latestWorkShift = sortedWorkShifts.length > 0 ? sortedWorkShifts[0] : null;
-    
+    const latestWorkShift =
+      sortedWorkShifts.length > 0 ? sortedWorkShifts[0] : null;
+
     // Tìm chi nhánh đầu tiên
     const firstBranch = branches.length > 0 ? branches[0] : null;
-    
+
     setForm({
       work_shift_id: latestWorkShift ? latestWorkShift.id.toString() : "",
       branch_id: firstBranch ? firstBranch.id.toString() : "",
@@ -209,7 +220,7 @@ export default function InventoryExportManagementPage() {
       export_date: new Date().toISOString().slice(0, 16),
       export_code: "",
       trans_type: 1,
-      export_details: []
+      export_details: [],
     });
     setSelectedVehicle(null);
     setFormDialog({ open: true, export: null });
@@ -226,7 +237,7 @@ export default function InventoryExportManagementPage() {
         export_date: detail.export_date.slice(0, 16),
         export_code: detail.export_code,
         trans_type: detail.trans_type,
-        export_details: detail.export_details || []
+        export_details: detail.export_details || [],
       });
       setSelectedVehicle(detail.vehicle);
       setFormDialog({ open: true, export: detail });
@@ -295,14 +306,22 @@ export default function InventoryExportManagementPage() {
 
   const loadMasterData = async () => {
     try {
-      const [vehiclesData, workShiftsData, branchesData, productsData, customersData, pumpsData, magneticCardsData] = await Promise.all([
+      const [
+        vehiclesData,
+        workShiftsData,
+        branchesData,
+        productsData,
+        customersData,
+        pumpsData,
+        magneticCardsData,
+      ] = await Promise.all([
         fetchVehicles(),
         fetchWorkShifts(),
         fetchBranches(),
         fetchProducts(),
         fetchCustomers(),
         fetchPumps(),
-        fetchMagneticCards()
+        fetchMagneticCards(),
       ]);
 
       setVehicles(vehiclesData.data || []);
@@ -319,82 +338,90 @@ export default function InventoryExportManagementPage() {
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
 
     // Khi chọn xe, load thông tin xe và reset export details
     if (name === "vehicle_id" && value) {
       // Tìm vehicle trong danh sách đầy đủ (không filter)
-      const vehicle = vehicles.find(v => v.id === parseInt(value));
+      const vehicle = vehicles.find((v) => v.id === parseInt(value));
       if (vehicle) {
         setSelectedVehicle(vehicle);
         // Reset export details khi chọn xe mới
-        setForm(prev => ({ ...prev, export_details: [] }));
+        setForm((prev) => ({ ...prev, export_details: [] }));
       }
     }
   };
 
   const handleDetailChange = (index, field, value) => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      export_details: prev.export_details.map((detail, i) => 
+      export_details: prev.export_details.map((detail, i) =>
         i === index ? { ...detail, [field]: value } : detail
-      )
+      ),
     }));
   };
 
   const addDetail = () => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-        export_details: [...prev.export_details, {
-        product_id: "",
-        compartment_id: "",
-        quantity: 0,
-        quantity_actual: 0,
-        temperature: 0,
-        acc_before: 0,
-        acc_after: 0,
-        seal: "",
-        seal_sample: ""
-      }]
-    }));
-  };
-
-  const handleCompartmentToggle = (compartment, checked) => {
-    if (checked) {
-      // Thêm ngăn xe vào export details
-      setForm(prev => {
-        const newExportDetails = [...prev.export_details, {
+      export_details: [
+        ...prev.export_details,
+        {
           product_id: "",
-          compartment_id: compartment.id,
+          compartment_id: "",
           quantity: 0,
           quantity_actual: 0,
           temperature: 0,
           acc_before: 0,
           acc_after: 0,
           seal: "",
-          seal_sample: ""
-        }];
+          seal_sample: "",
+        },
+      ],
+    }));
+  };
+
+  const handleCompartmentToggle = (compartment, checked) => {
+    if (checked) {
+      // Thêm ngăn xe vào export details
+      setForm((prev) => {
+        const newExportDetails = [
+          ...prev.export_details,
+          {
+            product_id: "",
+            compartment_id: compartment.id,
+            quantity: 0,
+            quantity_actual: 0,
+            temperature: 0,
+            acc_before: 0,
+            acc_after: 0,
+            seal: "",
+            seal_sample: "",
+          },
+        ];
         return {
           ...prev,
-          export_details: newExportDetails
+          export_details: newExportDetails,
         };
       });
     } else {
       // Xóa ngăn xe khỏi export details
-      setForm(prev => {
-        const newExportDetails = prev.export_details.filter(detail => detail.compartment_id !== compartment.id);
+      setForm((prev) => {
+        const newExportDetails = prev.export_details.filter(
+          (detail) => detail.compartment_id !== compartment.id
+        );
         return {
           ...prev,
-          export_details: newExportDetails
+          export_details: newExportDetails,
         };
       });
     }
   };
 
   const removeDetail = (index) => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      export_details: prev.export_details.filter((_, i) => i !== index)
+      export_details: prev.export_details.filter((_, i) => i !== index),
     }));
   };
 
@@ -403,25 +430,24 @@ export default function InventoryExportManagementPage() {
     setFormLoading(true);
 
     try {
-
       const submitData = {
         ...form,
         work_shift_id: parseInt(form.work_shift_id),
         branch_id: parseInt(form.branch_id),
         vehicle_id: parseInt(form.vehicle_id),
         trans_type: parseInt(form.trans_type),
-                 export_details: form.export_details.map(detail => ({
-           ...detail,
-           product_id: parseInt(detail.product_id),
-           compartment_id: parseInt(detail.compartment_id),
-           quantity: parseFloat(detail.quantity),
-           quantity_actual: parseFloat(detail.quantity_actual) || null,
-           temperature: parseFloat(detail.temperature) || null,
-           acc_before: parseFloat(detail.acc_before) || null,
-           acc_after: parseFloat(detail.acc_after) || null,
-           seal: detail.seal || null,
-           seal_sample: detail.seal_sample || null
-         }))
+        export_details: form.export_details.map((detail) => ({
+          ...detail,
+          product_id: parseInt(detail.product_id),
+          compartment_id: parseInt(detail.compartment_id),
+          quantity: parseFloat(detail.quantity),
+          quantity_actual: parseFloat(detail.quantity_actual) || null,
+          temperature: parseFloat(detail.temperature) || null,
+          acc_before: parseFloat(detail.acc_before) || null,
+          acc_after: parseFloat(detail.acc_after) || null,
+          seal: detail.seal || null,
+          seal_sample: detail.seal_sample || null,
+        })),
       };
 
       if (isEditMode) {
@@ -529,13 +555,16 @@ export default function InventoryExportManagementPage() {
                   <TableCell>{formatDateTime(row.export_date)}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>
-                    {row.work_shift ? 
-                      `Ca ${row.work_shift.shift_number} - ${new Date(row.work_shift.shift_date).toLocaleDateString('vi-VN')}` : 
-                      `Ca ${row.work_shift_id}`
-                    }
+                    {row.work_shift
+                      ? `Ca ${row.work_shift.shift_number} - ${new Date(
+                          row.work_shift.shift_date
+                        ).toLocaleDateString("vi-VN")}`
+                      : `Ca ${row.work_shift_id}`}
                   </TableCell>
                   <TableCell>Chi nhánh {row.branch_id}</TableCell>
-                  <TableCell>{row.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}</TableCell>
+                  <TableCell>
+                    {row.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}
+                  </TableCell>
                   <TableCell>
                     <IconButton
                       size="small"
@@ -603,496 +632,605 @@ export default function InventoryExportManagementPage() {
         </Menu>
       </Box>
 
-            {/* Form Dialog */}
-      <Dialog 
-        open={formDialog.open} 
-        onClose={() => handleFormClose()} 
+      {/* Form Dialog */}
+      <Dialog
+        open={formDialog.open}
+        onClose={() => handleFormClose()}
         maxWidth="lg"
         fullWidth
         PaperProps={{
           sx: {
             borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
-          }
+            boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+          },
         }}
       >
         <form onSubmit={handleFormSubmit}>
-          <DialogTitle sx={{ 
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            pb: 2,
-            backgroundColor: 'background.paper',
-            fontSize: '1.5rem',
-            fontWeight: 600
-          }}>
+          <DialogTitle
+            sx={{
+              borderBottom: "1px solid",
+              borderColor: "divider",
+              pb: 2,
+              backgroundColor: "background.paper",
+              fontSize: "1.5rem",
+              fontWeight: 600,
+            }}
+          >
             {isEditMode ? "Cập nhật xuất kho" : "Tạo xuất kho mới"}
           </DialogTitle>
           <DialogContent sx={{ pt: 3, pb: 2 }}>
-          <Box sx={{ mb: 3, mt: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
-              Thông tin chung
-            </Typography>
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  name="export_code"
-                  label="Mã xuất kho"
-                  value={form.export_code}
-                  onChange={handleFormChange}
-                  required
-                  disabled={formLoading}
-                  fullWidth
-                  variant="outlined"
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                    },
-                    minWidth: '200px'
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    label="Ngày xuất kho"
-                    format="DD/MM/YYYY"
-                    value={form.export_date ? dayjs(form.export_date) : null}
-                    onChange={(date) => {
-                      setForm(prev => ({
+            <Box sx={{ mb: 3, mt: 2 }}>
+              <Typography
+                variant="h6"
+                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+              >
+                Thông tin chung
+              </Typography>
+              <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="export_code"
+                    label="Mã xuất kho"
+                    value={form.export_code}
+                    onChange={handleFormChange}
+                    required
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Ngày xuất kho"
+                      format="DD/MM/YYYY"
+                      value={form.export_date ? dayjs(form.export_date) : null}
+                      onChange={(date) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          export_date: date ? date.toISOString() : "",
+                        }));
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          required: true,
+                          disabled: formLoading,
+                          variant: "outlined",
+                          sx: {
+                            "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                            minWidth: "200px",
+                          },
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required variant="outlined">
+                    <InputLabel>Ca làm việc</InputLabel>
+                    <Select
+                      name="work_shift_id"
+                      value={form.work_shift_id}
+                      onChange={handleFormChange}
+                      disabled={formLoading}
+                      label="Ca làm việc"
+                      sx={{
+                        borderRadius: 2,
+                        minWidth: "200px",
+                      }}
+                    >
+                      {workShifts.map((shift) => (
+                        <MenuItem key={shift.id} value={shift.id}>
+                          Ca {shift.shift_number} -{" "}
+                          {new Date(
+                            shift.shift_start_time
+                          ).toLocaleDateString()}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required variant="outlined">
+                    <InputLabel>Chi nhánh</InputLabel>
+                    <Select
+                      name="branch_id"
+                      value={form.branch_id}
+                      onChange={handleFormChange}
+                      disabled={formLoading}
+                      label="Chi nhánh"
+                      sx={{
+                        borderRadius: 2,
+                        minWidth: "200px",
+                      }}
+                    >
+                      {branches.map((branch) => (
+                        <MenuItem key={branch.id} value={branch.id}>
+                          {branch.branch_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required variant="outlined">
+                    <InputLabel>Loại giao dịch</InputLabel>
+                    <Select
+                      name="trans_type"
+                      value={form.trans_type}
+                      onChange={handleFormChange}
+                      disabled={formLoading}
+                      label="Loại giao dịch"
+                      sx={{
+                        borderRadius: 2,
+                        minWidth: "200px",
+                      }}
+                    >
+                      <MenuItem value={1}>Xuất bộ</MenuItem>
+                      <MenuItem value={2}>Xuất thủy</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Autocomplete
+                    options={magneticCards.filter((card) => {
+                      // Khi edit, hiển thị thẻ rảnh + thẻ đang được sử dụng bởi record này
+                      // Khi tạo mới, chỉ hiển thị thẻ rảnh
+                      if (isEditMode) {
+                        return (
+                          card.status === 1 ||
+                          card.id == formDialog.export?.magnetic_card_id
+                        );
+                      } else {
+                        return card.status === 1; // Chỉ hiển thị thẻ rảnh
+                      }
+                    })}
+                    getOptionLabel={(option) => `${option.card_code}`}
+                    value={
+                      magneticCards.find(
+                        (card) => card.id == form.magnetic_card_id
+                      ) || null
+                    }
+                    onChange={(event, newValue) => {
+                      setForm((prev) => ({
                         ...prev,
-                        export_date: date ? date.toISOString() : ""
+                        magnetic_card_id: newValue
+                          ? newValue.id.toString()
+                          : "",
                       }));
                     }}
-                    slotProps={{ textField: { 
-                      fullWidth: true, 
-                      required: true,
-                      disabled: formLoading,
-                      variant: "outlined", 
-                      sx: { 
-                        '& .MuiOutlinedInput-root': { borderRadius: 2 }, 
-                        minWidth: '200px' 
-                      } 
-                    } }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Thẻ từ"
+                        required
+                        variant="outlined"
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: 2,
+                          },
+                        }}
+                      />
+                    )}
+                    disabled={formLoading}
+                    sx={{ minWidth: "300px" }}
                   />
-                </LocalizationProvider>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth required variant="outlined">
-                  <InputLabel>Ca làm việc</InputLabel>
-                  <Select
-                    name="work_shift_id"
-                    value={form.work_shift_id}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    label="Ca làm việc"
-                    sx={{
-                      borderRadius: 2,
-                      minWidth: '200px'
-                    }}
-                  >
-                    {workShifts.map((shift) => (
-                      <MenuItem key={shift.id} value={shift.id}>
-                        Ca {shift.shift_number} - {new Date(shift.shift_start_time).toLocaleDateString()}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth required variant="outlined">
-                  <InputLabel>Chi nhánh</InputLabel>
-                  <Select
-                    name="branch_id"
-                    value={form.branch_id}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    label="Chi nhánh"
-                    sx={{
-                      borderRadius: 2,
-                      minWidth: '200px'
-                    }}
-                  >
-                    {branches.map((branch) => (
-                      <MenuItem key={branch.id} value={branch.id}>
-                        {branch.branch_name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth required variant="outlined">
-                  <InputLabel>Loại giao dịch</InputLabel>
-                  <Select
-                    name="trans_type"
-                    value={form.trans_type}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    label="Loại giao dịch"
-                    sx={{
-                      borderRadius: 2,
-                      minWidth: '200px'
-                    }}
-                  >
-                    <MenuItem value={1}>Xuất bộ</MenuItem>
-                    <MenuItem value={2}>Xuất thủy</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Autocomplete
-                  options={magneticCards.filter(card => {
-                    // Khi edit, hiển thị thẻ rảnh + thẻ đang được sử dụng bởi record này
-                    // Khi tạo mới, chỉ hiển thị thẻ rảnh
-                    if (isEditMode) {
-                      return card.status === 1 || card.id == formDialog.export?.magnetic_card_id;
-                    } else {
-                      return card.status === 1; // Chỉ hiển thị thẻ rảnh
+                </Grid>
+                <Grid item xs={12}>
+                  <Autocomplete
+                    options={vehicles.filter((vehicle) => {
+                      // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
+                      // Khi tạo mới, chỉ hiển thị xe rảnh
+                      if (isEditMode) {
+                        return (
+                          vehicle.status === 1 ||
+                          vehicle.id == formDialog.export?.vehicle_id
+                        );
+                      } else {
+                        return vehicle.status === 1; // Chỉ hiển thị xe rảnh
+                      }
+                    })}
+                    getOptionLabel={(option) => `${option.license_plate}`}
+                    value={
+                      vehicles.find(
+                        (vehicle) => vehicle.id == form.vehicle_id
+                      ) || null
                     }
-                  })}
-                  getOptionLabel={(option) => `${option.card_code}`}
-                  value={magneticCards.find(card => card.id == form.magnetic_card_id) || null}
-                  onChange={(event, newValue) => {
-                    setForm(prev => ({
-                      ...prev,
-                      magnetic_card_id: newValue ? newValue.id.toString() : ""
-                    }));
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Thẻ từ"
-                      required
-                      variant="outlined"
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 2,
-                        }
-                      }}
-                    />
-                  )}
-                  disabled={formLoading}
-                  sx={{ minWidth: '300px' }}
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <Autocomplete
-                  options={vehicles.filter(vehicle => {
-                    // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
-                    // Khi tạo mới, chỉ hiển thị xe rảnh
-                    if (isEditMode) {
-                      return vehicle.status === 1 || vehicle.id == formDialog.export?.vehicle_id;
-                    } else {
-                      return vehicle.status === 1; // Chỉ hiển thị xe rảnh
-                    }
-                  })}
-                  getOptionLabel={(option) => `${option.license_plate}`}
-                  value={vehicles.find(vehicle => vehicle.id == form.vehicle_id) || null}
-                  onChange={(event, newValue) => {
-                    setForm(prev => ({
-                      ...prev,
-                      vehicle_id: newValue ? newValue.id.toString() : ""
-                    }));
-                    
-                    // Khi chọn xe, load thông tin xe và reset export details
-                    if (newValue) {
-                      setSelectedVehicle(newValue);
-                      setForm(prev => ({ ...prev, export_details: [] }));
-                    } else {
-                      setSelectedVehicle(null);
-                    }
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Phương tiện"
-                      required
-                      variant="outlined"
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 2,
-                        }
-                      }}
-                    />
-                  )}
-                  disabled={formLoading}
-                  sx={{ minWidth: '300px' }}
-                />
-              </Grid>
-            </Grid>
-          </Box>
-              
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
-              Chọn ngăn xe để xuất kho
-            </Typography>
-            {selectedVehicle && selectedVehicle.vehicle_compartments ? (
-              <Grid container spacing={2}>
-                {selectedVehicle.vehicle_compartments.map((compartment) => {
-                  const isSelected = form.export_details.some(detail => detail.compartment_id === compartment.id);
-                  return (
-                    <Grid item xs={12} sm={6} md={4} key={compartment.id}>
-                      <Card 
-                        variant="outlined" 
-                        sx={{ 
-                          borderRadius: 2,
-                          border: isSelected ? '2px solid #1976d2' : '1px solid #e3f2fd',
-                          backgroundColor: isSelected ? '#e3f2fd' : '#fafbfc',
-                          cursor: 'pointer',
-                          '&:hover': {
-                            borderColor: '#1976d2',
-                            backgroundColor: isSelected ? '#bbdefb' : '#f8f9fa'
-                          }
-                        }}
-                        onClick={(e) => {
-                          // Ngăn event propagation khi click vào checkbox
-                          if (e.target.type === 'checkbox') return;
-                          handleCompartmentToggle(compartment, !isSelected);
-                        }}
-                      >
-                        <CardContent sx={{ p: 2 }}>
-                          <FormControlLabel
-                            control={
-                              <Checkbox
-                                checked={isSelected}
-                                onChange={(e) => {
-                                  e.stopPropagation();
-                                  handleCompartmentToggle(compartment, e.target.checked);
-                                }}
-                                disabled={formLoading}
-                                color="primary"
-                              />
-                            }
-                            label={
-                              <Box>
-                                <Typography variant="subtitle1" fontWeight="bold" color="primary">
-                                  Ngăn {compartment.slot_number}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                  Dung tích: {compartment.capacity}L
-                                </Typography>
-                              </Box>
-                            }
-                            onClick={(e) => e.stopPropagation()}
-                            sx={{ 
-                              width: '100%', 
-                              m: 0,
-                              '& .MuiFormControlLabel-label': {
-                                width: '100%'
-                              }
-                            }}
-                          />
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  );
-                })}
-              </Grid>
-            ) : (
-              <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-                Vui lòng chọn phương tiện để hiển thị các ngăn xe
-              </Typography>
-            )}
-          </Box>
+                    onChange={(event, newValue) => {
+                      setForm((prev) => ({
+                        ...prev,
+                        vehicle_id: newValue ? newValue.id.toString() : "",
+                      }));
 
-          {/* Chi tiết xuất kho */}
-          {form.export_details.length > 0 && (
+                      // Khi chọn xe, load thông tin xe và reset export details
+                      if (newValue) {
+                        setSelectedVehicle(newValue);
+                        setForm((prev) => ({ ...prev, export_details: [] }));
+                      } else {
+                        setSelectedVehicle(null);
+                      }
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Phương tiện"
+                        required
+                        variant="outlined"
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: 2,
+                          },
+                        }}
+                      />
+                    )}
+                    disabled={formLoading}
+                    sx={{ minWidth: "300px" }}
+                  />
+                </Grid>
+              </Grid>
+            </Box>
+
             <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
-                Chi tiết xuất kho
+              <Typography
+                variant="h6"
+                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+              >
+                Chọn ngăn xe để xuất kho
               </Typography>
-              <TableContainer component={Paper} sx={{ 
-                maxHeight: '300px', 
-                overflow: 'auto',
-                borderRadius: 2,
-                border: '1px solid #e0e0e0'
-              }}>
-                <Table size="small" stickyHeader>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '60px' }}>STT</TableCell>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Ngăn xe</TableCell>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '200px' }}>Sản phẩm</TableCell>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '150px' }}>Số lượng</TableCell>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Niêm phong</TableCell>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '120px' }}>Niêm mẫu</TableCell>
-                      <TableCell sx={{ fontWeight: 600, minWidth: '100px' }}>Thao tác</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {form.export_details.map((detail, index) => (
-                      <TableRow key={index}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell sx={{ minWidth: '120px' }}>
-                          <TextField
-                            size="small"
-                            value={selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
-                            disabled
-                            variant="outlined"
-                            fullWidth
-                            sx={{
-                              '& .MuiOutlinedInput-root': {
-                                borderRadius: 1.5,
+              {selectedVehicle && selectedVehicle.vehicle_compartments ? (
+                <Grid container spacing={2}>
+                  {selectedVehicle.vehicle_compartments.map((compartment) => {
+                    const isSelected = form.export_details.some(
+                      (detail) => detail.compartment_id === compartment.id
+                    );
+                    return (
+                      <Grid item xs={12} sm={6} md={4} key={compartment.id}>
+                        <Card
+                          variant="outlined"
+                          sx={{
+                            borderRadius: 2,
+                            border: isSelected
+                              ? "2px solid #1976d2"
+                              : "1px solid #e3f2fd",
+                            backgroundColor: isSelected ? "#e3f2fd" : "#fafbfc",
+                            cursor: "pointer",
+                            "&:hover": {
+                              borderColor: "#1976d2",
+                              backgroundColor: isSelected
+                                ? "#bbdefb"
+                                : "#f8f9fa",
+                            },
+                          }}
+                          onClick={(e) => {
+                            // Ngăn event propagation khi click vào checkbox
+                            if (e.target.type === "checkbox") return;
+                            handleCompartmentToggle(compartment, !isSelected);
+                          }}
+                        >
+                          <CardContent sx={{ p: 2 }}>
+                            <FormControlLabel
+                              control={
+                                <Checkbox
+                                  checked={isSelected}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleCompartmentToggle(
+                                      compartment,
+                                      e.target.checked
+                                    );
+                                  }}
+                                  disabled={formLoading}
+                                  color="primary"
+                                />
                               }
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ minWidth: '200px' }}>
-                          <FormControl 
-                            fullWidth 
-                            size="small" 
-                            required 
-                            variant="outlined"
-                          >
-                            <InputLabel>Sản phẩm</InputLabel>
-                            <Select
-                              value={detail.product_id}
-                              onChange={(e) => handleDetailChange(index, "product_id", e.target.value)}
-                              disabled={formLoading}
-                              label="Sản phẩm"
+                              label={
+                                <Box>
+                                  <Typography
+                                    variant="subtitle1"
+                                    fontWeight="bold"
+                                    color="primary"
+                                  >
+                                    Ngăn {compartment.slot_number}
+                                  </Typography>
+                                  <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                  >
+                                    Dung tích: {compartment.capacity}L
+                                  </Typography>
+                                </Box>
+                              }
+                              onClick={(e) => e.stopPropagation()}
                               sx={{
-                                borderRadius: 1.5,
+                                width: "100%",
+                                m: 0,
+                                "& .MuiFormControlLabel-label": {
+                                  width: "100%",
+                                },
                               }}
-                            >
-                              {products.map((product) => (
-                                <MenuItem key={product.id} value={product.id}>
-                                  {product.product_name}
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          </FormControl>
-                        </TableCell>
-                        <TableCell sx={{ minWidth: '150px' }}>
-                                                    <TextField
-                            size="small"
-                            type="number"
-                            value={detail.quantity}
-                            onChange={(e) => handleDetailChange(index, "quantity", e.target.value)}
-                            required
-                            disabled={formLoading}
-                            variant="outlined"
-                            fullWidth
-                            inputProps={{ 
-                              min: 0.01, 
-                              step: 0.01,
-                              max: selectedVehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.capacity || 999999
-                            }}
+                            />
+                          </CardContent>
+                        </Card>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+              ) : (
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ fontStyle: "italic" }}
+                >
+                  Vui lòng chọn phương tiện để hiển thị các ngăn xe
+                </Typography>
+              )}
+            </Box>
 
-                            sx={{
-                              '& .MuiOutlinedInput-root': {
-                                borderRadius: 1.5,
-                              }
-                            }}
-                          />
+            {/* Chi tiết xuất kho */}
+            {form.export_details.length > 0 && (
+              <Box sx={{ mb: 3 }}>
+                <Typography
+                  variant="h6"
+                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                >
+                  Chi tiết xuất kho
+                </Typography>
+                <TableContainer
+                  component={Paper}
+                  sx={{
+                    maxHeight: "300px",
+                    overflow: "auto",
+                    borderRadius: 2,
+                    border: "1px solid #e0e0e0",
+                  }}
+                >
+                  <Table size="small" stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "60px" }}>
+                          STT
                         </TableCell>
-                        <TableCell sx={{ minWidth: '120px' }}>
-                          <TextField
-                            size="small"
-                            value={detail.seal || ""}
-                            onChange={(e) => handleDetailChange(index, "seal", e.target.value)}
-                            disabled={formLoading}
-                            variant="outlined"
-                            fullWidth
-                            placeholder="Nhập niêm phong"
-                            inputProps={{ maxLength: 30 }}
-                            sx={{
-                              '& .MuiOutlinedInput-root': {
-                                borderRadius: 1.5,
-                              }
-                            }}
-                          />
+                        <TableCell sx={{ fontWeight: 600, minWidth: "120px" }}>
+                          Ngăn xe
                         </TableCell>
-                        <TableCell sx={{ minWidth: '120px' }}>
-                          <TextField
-                            size="small"
-                            value={detail.seal_sample || ""}
-                            onChange={(e) => handleDetailChange(index, "seal_sample", e.target.value)}
-                            disabled={formLoading}
-                            variant="outlined"
-                            fullWidth
-                            placeholder="Nhập niêm mẫu"
-                            inputProps={{ maxLength: 30 }}
-                            sx={{
-                              '& .MuiOutlinedInput-root': {
-                                borderRadius: 1.5,
-                              }
-                            }}
-                          />
+                        <TableCell sx={{ fontWeight: 600, minWidth: "200px" }}>
+                          Sản phẩm
                         </TableCell>
-                        <TableCell>
-                          <IconButton
-                            size="small"
-                            onClick={() => removeDetail(index)}
-                            disabled={formLoading}
-                            color="error"
-                          >
-                            <IconMinus size={16} />
-                          </IconButton>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "150px" }}>
+                          Số lượng
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "120px" }}>
+                          Niêm phong
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "120px" }}>
+                          Niêm mẫu
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          Thao tác
                         </TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ 
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          pt: 2, 
-          px: 3,
-          backgroundColor: 'background.paper'
-        }}>
-          <Button 
-            onClick={() => handleFormClose()}
-            variant="outlined"
-            sx={{ 
-              borderRadius: 2,
+                    </TableHead>
+                    <TableBody>
+                      {form.export_details.map((detail, index) => (
+                        <TableRow key={index}>
+                          <TableCell>{index + 1}</TableCell>
+                          <TableCell sx={{ minWidth: "120px" }}>
+                            <TextField
+                              size="small"
+                              value={
+                                selectedVehicle?.vehicle_compartments?.find(
+                                  (c) => c.id === detail.compartment_id
+                                )?.slot_number || detail.compartment_id
+                              }
+                              disabled
+                              variant="outlined"
+                              fullWidth
+                              sx={{
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: 1.5,
+                                },
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell sx={{ minWidth: "200px" }}>
+                            <FormControl
+                              fullWidth
+                              size="small"
+                              required
+                              variant="outlined"
+                            >
+                              <InputLabel>Sản phẩm</InputLabel>
+                              <Select
+                                value={detail.product_id}
+                                onChange={(e) =>
+                                  handleDetailChange(
+                                    index,
+                                    "product_id",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={formLoading}
+                                label="Sản phẩm"
+                                sx={{
+                                  borderRadius: 1.5,
+                                }}
+                              >
+                                {products.map((product) => (
+                                  <MenuItem key={product.id} value={product.id}>
+                                    {product.product_name}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </FormControl>
+                          </TableCell>
+                          <TableCell sx={{ minWidth: "150px" }}>
+                            <TextField
+                              size="small"
+                              type="number"
+                              value={detail.quantity}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "quantity",
+                                  e.target.value
+                                )
+                              }
+                              required
+                              disabled={formLoading}
+                              variant="outlined"
+                              fullWidth
+                              inputProps={{
+                                min: 0.01,
+                                step: 0.01,
+                                max:
+                                  selectedVehicle?.vehicle_compartments?.find(
+                                    (c) => c.id === detail.compartment_id
+                                  )?.capacity || 999999,
+                              }}
+                              sx={{
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: 1.5,
+                                },
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell sx={{ minWidth: "120px" }}>
+                            <TextField
+                              size="small"
+                              value={detail.seal || ""}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "seal",
+                                  e.target.value
+                                )
+                              }
+                              disabled={formLoading}
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Nhập niêm phong"
+                              inputProps={{ maxLength: 30 }}
+                              sx={{
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: 1.5,
+                                },
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell sx={{ minWidth: "120px" }}>
+                            <TextField
+                              size="small"
+                              value={detail.seal_sample || ""}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "seal_sample",
+                                  e.target.value
+                                )
+                              }
+                              disabled={formLoading}
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Nhập niêm mẫu"
+                              inputProps={{ maxLength: 30 }}
+                              sx={{
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: 1.5,
+                                },
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <IconButton
+                              size="small"
+                              onClick={() => removeDetail(index)}
+                              disabled={formLoading}
+                              color="error"
+                            >
+                              <IconMinus size={16} />
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Box>
+            )}
+          </DialogContent>
+          <DialogActions
+            sx={{
+              borderTop: "1px solid",
+              borderColor: "divider",
+              pt: 2,
               px: 3,
-              py: 1
+              backgroundColor: "background.paper",
             }}
           >
-            Hủy
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={formLoading}
-            sx={{ 
-              borderRadius: 2,
-              px: 3,
-              py: 1,
-              boxShadow: '0 2px 8px rgba(25, 118, 210, 0.3)'
-            }}
-          >
-            {formLoading ? <CircularProgress size={20} /> : (isEditMode ? "Cập nhật" : "Tạo mới")}
-          </Button>
-        </DialogActions>
+            <Button
+              onClick={() => handleFormClose()}
+              variant="outlined"
+              sx={{
+                borderRadius: 2,
+                px: 3,
+                py: 1,
+              }}
+            >
+              Hủy
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={formLoading}
+              sx={{
+                borderRadius: 2,
+                px: 3,
+                py: 1,
+                boxShadow: "0 2px 8px rgba(25, 118, 210, 0.3)",
+              }}
+            >
+              {formLoading ? (
+                <CircularProgress size={20} />
+              ) : isEditMode ? (
+                "Cập nhật"
+              ) : (
+                "Tạo mới"
+              )}
+            </Button>
+          </DialogActions>
         </form>
       </Dialog>
 
       {/* Detail Dialog */}
-      <Dialog 
-        open={detailDialog.open} 
-        onClose={() => setDetailDialog({ open: false, export: null })} 
+      <Dialog
+        open={detailDialog.open}
+        onClose={() => setDetailDialog({ open: false, export: null })}
         maxWidth="lg"
         fullWidth
         PaperProps={{
           sx: {
             borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
-          }
+            boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+          },
         }}
       >
-        <DialogTitle sx={{ 
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          pb: 2,
-          backgroundColor: 'background.paper',
-          fontSize: '1.5rem',
-          fontWeight: 600
-        }}>
+        <DialogTitle
+          sx={{
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            pb: 2,
+            backgroundColor: "background.paper",
+            fontSize: "1.5rem",
+            fontWeight: 600,
+          }}
+        >
           Chi tiết xuất kho
         </DialogTitle>
         <DialogContent sx={{ pt: 3, pb: 2 }}>
@@ -1100,152 +1238,232 @@ export default function InventoryExportManagementPage() {
             <>
               {/* Thông tin chung */}
               <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                <Typography
+                  variant="h6"
+                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                >
                   Thông tin chung
                 </Typography>
                 <Grid container spacing={3}>
                   <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Mã xuất kho:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Mã xuất kho:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
                       {detailDialog.export.export_code}
                     </Typography>
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Ngày xuất kho:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Ngày xuất kho:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
                       {formatDateTime(detailDialog.export.export_date)}
                     </Typography>
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Ca làm việc:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Ca làm việc:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
-                      {detailDialog.export.work_shift ? 
-                        `Ca ${detailDialog.export.work_shift.shift_number} - ${new Date(detailDialog.export.work_shift.shift_date).toLocaleDateString('vi-VN')}` : 
-                        `Ca ${detailDialog.export.work_shift_id}`
-                      }
+                      {detailDialog.export.work_shift
+                        ? `Ca ${
+                            detailDialog.export.work_shift.shift_number
+                          } - ${new Date(
+                            detailDialog.export.work_shift.shift_date
+                          ).toLocaleDateString("vi-VN")}`
+                        : `Ca ${detailDialog.export.work_shift_id}`}
                     </Typography>
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Chi nhánh:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Chi nhánh:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
                       Chi nhánh {detailDialog.export.branch_id}
                     </Typography>
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Loại giao dịch:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Loại giao dịch:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
-                      {detailDialog.export.trans_type == 1 ? "Xuất bộ" : "Xuất thủy"}
+                      {detailDialog.export.trans_type == 1
+                        ? "Xuất bộ"
+                        : "Xuất thủy"}
                     </Typography>
                   </Grid>
                   <Grid item xs={12}>
-                    <Typography variant="subtitle2" color="text.secondary">Thẻ từ:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Thẻ từ:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
-                      {detailDialog.export.magnetic_card?.card_code || `Card${detailDialog.export.magnetic_card_id}`}
+                      {detailDialog.export.magnetic_card?.card_code ||
+                        `Card${detailDialog.export.magnetic_card_id}`}
                     </Typography>
                   </Grid>
                   <Grid item xs={12}>
-                    <Typography variant="subtitle2" color="text.secondary">Phương tiện:</Typography>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Phương tiện:
+                    </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
-                      {detailDialog.export.vehicle?.license_plate} - {detailDialog.export.vehicle?.driver_name || "Không có tài xế"}
+                      {detailDialog.export.vehicle?.license_plate} -{" "}
+                      {detailDialog.export.vehicle?.driver_name ||
+                        "Không có tài xế"}
                     </Typography>
                   </Grid>
                 </Grid>
               </Box>
 
               {/* Chi tiết xuất kho */}
-              {detailDialog.export.export_details && detailDialog.export.export_details.length > 0 && (
-                <Box sx={{ mb: 3 }}>
-                  <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
-                    Chi tiết xuất kho
-                  </Typography>
-                  <TableContainer component={Paper} sx={{ 
-                    borderRadius: 2,
-                    border: '1px solid #e0e0e0'
-                  }}>
-                    <Table size="small">
-                      <TableHead>
-                        <TableRow>
-                          <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Ngăn xe</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Sản phẩm</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Trạng thái</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Số lượng</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Số lượng thực tế</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Nhiệt độ</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>ACC trước</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>ACC sau</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Niêm phong</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>Niêm mẫu</TableCell>
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {detailDialog.export.export_details.map((detail, index) => {
-                          const getStatusText = (status) => {
-                            switch (status) {
-                              case 1: return "Mới tạo";
-                              case 2: return "Đang tiến hành";
-                              case 3: return "Đã hoàn thành";
-                              default: return "Không xác định";
-                            }
-                          };
+              {detailDialog.export.export_details &&
+                detailDialog.export.export_details.length > 0 && (
+                  <Box sx={{ mb: 3 }}>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Chi tiết xuất kho
+                    </Typography>
+                    <TableContainer
+                      component={Paper}
+                      sx={{
+                        borderRadius: 2,
+                        border: "1px solid #e0e0e0",
+                      }}
+                    >
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Ngăn xe
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Sản phẩm
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Trạng thái
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Số lượng
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Số lượng thực tế
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Nhiệt độ
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              ACC trước
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              ACC sau
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Niêm phong
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Niêm mẫu
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {detailDialog.export.export_details.map(
+                            (detail, index) => {
+                              const getStatusText = (status) => {
+                                switch (status) {
+                                  case 1:
+                                    return "Mới tạo";
+                                  case 2:
+                                    return "Đang tiến hành";
+                                  case 3:
+                                    return "Đã hoàn thành";
+                                  default:
+                                    return "Không xác định";
+                                }
+                              };
 
-                          const getStatusColor = (status) => {
-                            switch (status) {
-                              case 1: return "default";
-                              case 2: return "warning";
-                              case 3: return "success";
-                              default: return "default";
-                            }
-                          };
+                              const getStatusColor = (status) => {
+                                switch (status) {
+                                  case 1:
+                                    return "default";
+                                  case 2:
+                                    return "warning";
+                                  case 3:
+                                    return "success";
+                                  default:
+                                    return "default";
+                                }
+                              };
 
-                          return (
-                            <TableRow key={index}>
-                              <TableCell>{index + 1}</TableCell>
-                              <TableCell>
-                                Ngăn {detailDialog.export.vehicle?.vehicle_compartments?.find(c => c.id === detail.compartment_id)?.slot_number || detail.compartment_id}
-                              </TableCell>
-                              <TableCell>
-                                {products.find(p => p.id === detail.product_id)?.product_name || `Sản phẩm ${detail.product_id}`}
-                              </TableCell>
-                              <TableCell>
-                                <Chip 
-                                  label={getStatusText(detail.status)} 
-                                  color={getStatusColor(detail.status)}
-                                  size="small"
-                                />
-                              </TableCell>
-                              <TableCell>{detail.quantity}</TableCell>
-                              <TableCell>{detail.quantity_actual || "-"}</TableCell>
-                              <TableCell>{detail.temperature || "-"}</TableCell>
-                              <TableCell>{detail.acc_before || "-"}</TableCell>
-                              <TableCell>{detail.acc_after || "-"}</TableCell>
-                              <TableCell>{detail.seal || "-"}</TableCell>
-                              <TableCell>{detail.seal_sample || "-"}</TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
-                </Box>
-              )}
+                              return (
+                                <TableRow key={index}>
+                                  <TableCell>{index + 1}</TableCell>
+                                  <TableCell>
+                                    Ngăn{" "}
+                                    {detailDialog.export.vehicle?.vehicle_compartments?.find(
+                                      (c) => c.id === detail.compartment_id
+                                    )?.slot_number || detail.compartment_id}
+                                  </TableCell>
+                                  <TableCell>
+                                    {products.find(
+                                      (p) => p.id === detail.product_id
+                                    )?.product_name ||
+                                      `Sản phẩm ${detail.product_id}`}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Chip
+                                      label={getStatusText(detail.status)}
+                                      color={getStatusColor(detail.status)}
+                                      size="small"
+                                    />
+                                  </TableCell>
+                                  <TableCell>{detail.quantity}</TableCell>
+                                  <TableCell>
+                                    {detail.quantity_actual || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {detail.temperature || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {detail.acc_before || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {detail.acc_after || "-"}
+                                  </TableCell>
+                                  <TableCell>{detail.seal || "-"}</TableCell>
+                                  <TableCell>
+                                    {detail.seal_sample || "-"}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            }
+                          )}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                )}
             </>
           )}
         </DialogContent>
-        <DialogActions sx={{ 
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          pt: 2, 
-          px: 3,
-          backgroundColor: 'background.paper'
-        }}>
-          <Button 
+        <DialogActions
+          sx={{
+            borderTop: "1px solid",
+            borderColor: "divider",
+            pt: 2,
+            px: 3,
+            backgroundColor: "background.paper",
+          }}
+        >
+          <Button
             onClick={() => setDetailDialog({ open: false, export: null })}
             variant="outlined"
-            sx={{ 
+            sx={{
               borderRadius: 2,
               px: 3,
-              py: 1
+              py: 1,
             }}
           >
             Đóng

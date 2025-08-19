@@ -1,0 +1,459 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from database.models import (
+    InventoryImport,
+    Vehicle,
+    WorkShift,
+    Branch,
+    Supplier,
+    ImportDetail,
+    ImportDetailCompartment,
+)
+from schemas import (
+    InventoryImportCreate,
+    InventoryImportUpdate,
+    PaginatedInventoryImportResponse,
+    InventoryImportResponse,
+    InventoryImportUpdateResponse,
+)
+from typing import Optional, List
+from .rbac_helper import ensure_permission_global
+
+
+class InventoryImportService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def get_all_inventory_imports_list(
+        self,
+        search: Optional[str] = None,
+        work_shift_id: Optional[int] = None,
+        vehicle_id: Optional[int] = None,
+    ) -> List[InventoryImportUpdateResponse]:
+        """Lấy tất cả inventory imports cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(InventoryImport)
+
+        # Thêm filters
+        if search:
+            like = f"%{search}%"
+            query = query.filter(InventoryImport.import_no.ilike(like))
+
+        if work_shift_id:
+            query = query.filter(InventoryImport.work_shift_id == work_shift_id)
+
+        if vehicle_id:
+            query = query.filter(InventoryImport.vehicle_id == vehicle_id)
+
+        query = query.order_by(InventoryImport.id.desc())
+        result = await self.db.execute(query)
+        inventory_imports = result.scalars().all()
+
+        return [
+            InventoryImportUpdateResponse.model_validate(import_item)
+            for import_item in inventory_imports
+        ]
+
+    async def get_all_inventory_imports(
+        self,
+        page: int = 1,
+        page_size: int = 10,
+        search: Optional[str] = None,
+        work_shift_id: Optional[int] = None,
+        vehicle_id: Optional[int] = None,
+    ) -> PaginatedInventoryImportResponse:
+        """Lấy tất cả inventory imports với phân trang và tìm kiếm"""
+        query = select(InventoryImport)
+
+        # Thêm filters
+        if search:
+            like = f"%{search}%"
+            query = query.filter(InventoryImport.import_no.ilike(like))
+
+        if work_shift_id:
+            query = query.filter(InventoryImport.work_shift_id == work_shift_id)
+
+        if vehicle_id:
+            query = query.filter(InventoryImport.vehicle_id == vehicle_id)
+
+        # Get total count
+        result = await self.db.execute(query)
+        total = len(result.scalars().all())
+
+        # Get paginated results with eager loading
+        query = (
+            query.order_by(InventoryImport.id.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        )
+        result = await self.db.execute(query)
+        inventory_imports = result.scalars().all()
+
+        return PaginatedInventoryImportResponse(
+            data=[
+                InventoryImportResponse.model_validate(import_item)
+                for import_item in inventory_imports
+            ],
+            total=total,
+            page=page,
+            page_size=page_size,
+        )
+
+    async def get_inventory_import_by_id(
+        self, import_id: int
+    ) -> Optional[InventoryImport]:
+        """Lấy inventory import theo ID với eager loading"""
+        result = await self.db.execute(
+            select(InventoryImport)
+            .options(
+                selectinload(InventoryImport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.supplier),
+                selectinload(InventoryImport.work_shift),
+            )
+            .filter(InventoryImport.id == import_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def _update_vehicle_status(self, vehicle_id: int, status: int):
+        """Cập nhật trạng thái của vehicle"""
+        vehicle_result = await self.db.execute(
+            select(Vehicle).filter(Vehicle.id == vehicle_id)
+        )
+        vehicle = vehicle_result.scalar_one_or_none()
+        if vehicle:
+            vehicle.status = status
+
+    # "For" methods that handle permissions and business logic
+    async def get_all_inventory_imports_for(
+        self,
+        current_user_id: int,
+        page: int = 1,
+        page_size: int = 10,
+        search: Optional[str] = None,
+        work_shift_id: Optional[int] = None,
+        vehicle_id: Optional[int] = None,
+    ) -> PaginatedInventoryImportResponse:
+        """Get all inventory imports with permission check"""
+        await ensure_permission_global(current_user_id, "inventory_import", "view")
+        return await self.get_all_inventory_imports(
+            page, page_size, search, work_shift_id, vehicle_id
+        )
+
+    async def get_inventory_import_for(
+        self, current_user_id: int, import_id: int
+    ) -> InventoryImportResponse:
+        """Get inventory import with permission check"""
+        await ensure_permission_global(current_user_id, "inventory_import", "view")
+
+        import_item = await self.get_inventory_import_by_id(import_id)
+        if not import_item:
+            raise ValueError(f"Inventory import with ID {import_id} not found")
+
+        return InventoryImportResponse.model_validate(import_item)
+
+    async def create_inventory_import_for(
+        self, current_user_id: int, import_data: InventoryImportCreate
+    ) -> InventoryImportUpdateResponse:
+        """Create inventory import with permission check"""
+        await ensure_permission_global(current_user_id, "inventory_import", "create")
+
+        # Kiểm tra xe có tồn tại không
+        vehicle_result = await self.db.execute(
+            select(Vehicle).filter(Vehicle.id == import_data.vehicle_id)
+        )
+        vehicle = vehicle_result.scalar_one_or_none()
+        if not vehicle:
+            raise ValueError(f"Vehicle with ID {import_data.vehicle_id} not found")
+
+        # Kiểm tra work shift có tồn tại không
+        work_shift_result = await self.db.execute(
+            select(WorkShift).filter(WorkShift.id == import_data.work_shift_id)
+        )
+        work_shift = work_shift_result.scalar_one_or_none()
+        if not work_shift:
+            raise ValueError(
+                f"Work shift with ID {import_data.work_shift_id} not found"
+            )
+
+        # Kiểm tra branch có tồn tại không
+        branch_result = await self.db.execute(
+            select(Branch).filter(Branch.id == import_data.branch_id)
+        )
+        branch = branch_result.scalar_one_or_none()
+        if not branch:
+            raise ValueError(f"Branch with ID {import_data.branch_id} not found")
+
+        # Kiểm tra supplier có tồn tại không
+        supplier_result = await self.db.execute(
+            select(Supplier).filter(Supplier.id == import_data.supplier_id)
+        )
+        supplier = supplier_result.scalar_one_or_none()
+        if not supplier:
+            raise ValueError(f"Supplier with ID {import_data.supplier_id} not found")
+
+        # Kiểm tra trạng thái của vehicle
+        if vehicle.status == 0:
+            raise ValueError(
+                f"Vehicle with ID {import_data.vehicle_id} is already in use"
+            )
+
+        new_import = InventoryImport(
+            voucher_date=import_data.voucher_date,
+            trans_type=import_data.trans_type,
+            work_shift_id=import_data.work_shift_id,
+            supplier_id=import_data.supplier_id,
+            branch_id=import_data.branch_id,
+            files=import_data.files,
+            vehicle_id=import_data.vehicle_id,
+            note=import_data.note,
+            import_no=import_data.import_no,
+            import_date=import_data.import_date,
+            source_product=import_data.source_product,
+        )
+        self.db.add(new_import)
+        await self.db.commit()
+        await self.db.refresh(new_import)
+
+        # Cập nhật trạng thái vehicle thành "đang sử dụng" (0)
+        await self._update_vehicle_status(import_data.vehicle_id, 0)
+
+        # Tạo import details nếu có
+        if hasattr(import_data, "import_details") and import_data.import_details:
+            for detail_data in import_data.import_details:
+                new_detail = ImportDetail(
+                    inventory_import_id=new_import.id,
+                    product_id=detail_data.product_id,
+                    temperature=detail_data.temperature,
+                    density=detail_data.density,
+                    vcf=detail_data.vcf,
+                    wcf=detail_data.wcf,
+                    quantity=detail_data.quantity,
+                    ltt=detail_data.ltt,
+                    l15=detail_data.l15,
+                    kilogram=detail_data.kilogram,
+                    appraisal_date=detail_data.appraisal_date,
+                    ltt_appraisal=detail_data.ltt_appraisal,
+                    l15_appraisal=detail_data.l15_appraisal,
+                    kilogram_appraisal=detail_data.kilogram_appraisal,
+                )
+                self.db.add(new_detail)
+
+        # Tạo import detail compartments nếu có
+        if (
+            hasattr(import_data, "import_detail_compartments")
+            and import_data.import_detail_compartments
+        ):
+            for compartment_data in import_data.import_detail_compartments:
+                new_compartment_detail = ImportDetailCompartment(
+                    compartment_id=compartment_data.compartment_id,
+                    vehicle_id=compartment_data.vehicle_id,
+                    quantity=compartment_data.quantity,
+                )
+                self.db.add(new_compartment_detail)
+
+            await self.db.commit()
+
+        # Load related data với eager loading
+        result = await self.db.execute(
+            select(InventoryImport)
+            .options(
+                selectinload(InventoryImport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_detail_compartments),
+            )
+            .filter(InventoryImport.id == new_import.id)
+        )
+        import_with_relations = result.scalar_one_or_none()
+
+        if import_with_relations:
+            return InventoryImportUpdateResponse.model_validate(import_with_relations)
+        else:
+            return InventoryImportUpdateResponse.model_validate(new_import)
+
+    async def update_inventory_import_for(
+        self, current_user_id: int, import_id: int, import_data: InventoryImportUpdate
+    ) -> InventoryImportUpdateResponse:
+        """Update inventory import with permission check"""
+        await ensure_permission_global(current_user_id, "inventory_import", "update")
+
+        # Lấy import trong cùng session
+        result = await self.db.execute(
+            select(InventoryImport).filter(InventoryImport.id == import_id)
+        )
+        import_item = result.scalar_one_or_none()
+        if not import_item:
+            raise ValueError(f"Inventory import with ID {import_id} not found")
+
+        # Lưu lại vehicle_id cũ để cập nhật trạng thái
+        old_vehicle_id = import_item.vehicle_id
+
+        # Cập nhật các trường
+        if import_data.voucher_date is not None:
+            import_item.voucher_date = import_data.voucher_date
+        if import_data.trans_type is not None:
+            import_item.trans_type = import_data.trans_type
+        if import_data.work_shift_id is not None:
+            import_item.work_shift_id = import_data.work_shift_id
+        if import_data.supplier_id is not None:
+            import_item.supplier_id = import_data.supplier_id
+        if import_data.branch_id is not None:
+            import_item.branch_id = import_data.branch_id
+        if import_data.files is not None:
+            import_item.files = import_data.files
+        if import_data.vehicle_id is not None:
+            import_item.vehicle_id = import_data.vehicle_id
+        if import_data.note is not None:
+            import_item.note = import_data.note
+        if import_data.import_no is not None:
+            import_item.import_no = import_data.import_no
+        if import_data.import_date is not None:
+            import_item.import_date = import_data.import_date
+        if import_data.source_product is not None:
+            import_item.source_product = import_data.source_product
+
+        await self.db.commit()
+        await self.db.refresh(import_item)
+
+        # Nếu có thay đổi vehicle, cập nhật trạng thái
+        if (
+            import_data.vehicle_id is not None
+            and import_data.vehicle_id != old_vehicle_id
+        ):
+            # Đặt trạng thái cũ về "rảnh" (1)
+            await self._update_vehicle_status(old_vehicle_id, 1)
+
+            # Đặt trạng thái mới thành "đang sử dụng" (0)
+            await self._update_vehicle_status(import_data.vehicle_id, 0)
+
+        # Cập nhật import details nếu có
+        if import_data.import_details is not None:
+            # Xóa import details cũ
+            await self.db.execute(
+                select(ImportDetail).filter(
+                    ImportDetail.inventory_import_id == import_id
+                )
+            )
+            result = await self.db.execute(
+                select(ImportDetail).filter(
+                    ImportDetail.inventory_import_id == import_id
+                )
+            )
+            old_details = result.scalars().all()
+            for detail in old_details:
+                await self.db.delete(detail)
+
+            # Tạo import details mới
+            for detail_data in import_data.import_details:
+                new_detail = ImportDetail(
+                    inventory_import_id=import_id,
+                    product_id=detail_data.product_id,
+                    temperature=detail_data.temperature,
+                    density=detail_data.density,
+                    vcf=detail_data.vcf,
+                    wcf=detail_data.wcf,
+                    quantity=detail_data.quantity,
+                    ltt=detail_data.ltt,
+                    l15=detail_data.l15,
+                    kilogram=detail_data.kilogram,
+                    appraisal_date=detail_data.appraisal_date,
+                    ltt_appraisal=detail_data.ltt_appraisal,
+                    l15_appraisal=detail_data.l15_appraisal,
+                    kilogram_appraisal=detail_data.kilogram_appraisal,
+                )
+                self.db.add(new_detail)
+
+        # Cập nhật import detail compartments nếu có
+        if import_data.import_detail_compartments is not None:
+            # Xóa import detail compartments cũ
+            await self.db.execute(
+                select(ImportDetailCompartment).filter(
+                    ImportDetailCompartment.vehicle_id == import_item.vehicle_id
+                )
+            )
+            result = await self.db.execute(
+                select(ImportDetailCompartment).filter(
+                    ImportDetailCompartment.vehicle_id == import_item.vehicle_id
+                )
+            )
+            old_compartment_details = result.scalars().all()
+            for compartment_detail in old_compartment_details:
+                await self.db.delete(compartment_detail)
+
+            # Tạo import detail compartments mới
+            for compartment_data in import_data.import_detail_compartments:
+                new_compartment_detail = ImportDetailCompartment(
+                    compartment_id=compartment_data.compartment_id,
+                    vehicle_id=compartment_data.vehicle_id,
+                    quantity=compartment_data.quantity,
+                )
+                self.db.add(new_compartment_detail)
+
+        await self.db.commit()
+
+        # Load related data với eager loading
+        result = await self.db.execute(
+            select(InventoryImport)
+            .options(
+                selectinload(InventoryImport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_detail_compartments),
+            )
+            .filter(InventoryImport.id == import_item.id)
+        )
+        import_with_relations = result.scalar_one_or_none()
+
+        if import_with_relations:
+            return InventoryImportUpdateResponse.model_validate(import_with_relations)
+        else:
+            return InventoryImportUpdateResponse.model_validate(import_item)
+
+    async def delete_inventory_import_for(
+        self, current_user_id: int, import_id: int
+    ) -> bool:
+        """Delete inventory import with permission check"""
+        await ensure_permission_global(current_user_id, "inventory_import", "delete")
+
+        # Lấy import trong cùng session
+        result = await self.db.execute(
+            select(InventoryImport)
+            .options(
+                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_detail_compartments),
+            )
+            .filter(InventoryImport.id == import_id)
+        )
+        import_item = result.scalar_one_or_none()
+        if not import_item:
+            return False
+
+        # Lưu lại vehicle_id để cập nhật trạng thái
+        vehicle_id = import_item.vehicle_id
+
+        # Xóa các import_details trước để tránh lỗi FK/NOT NULL
+        if import_item.import_details:
+            for detail in list(import_item.import_details):
+                await self.db.delete(detail)
+            await self.db.flush()
+
+        # Xóa các import_detail_compartments
+        if import_item.import_detail_compartments:
+            for compartment_detail in list(import_item.import_detail_compartments):
+                await self.db.delete(compartment_detail)
+            await self.db.flush()
+
+        # Sau đó xóa inventory_import
+        await self.db.delete(import_item)
+        await self.db.commit()
+
+        # Cập nhật trạng thái vehicle về "rảnh" (1)
+        await self._update_vehicle_status(vehicle_id, 1)
+
+        return True

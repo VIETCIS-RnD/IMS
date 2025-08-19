@@ -3,12 +3,9 @@ from jose import jwt, JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database.models import User, UserRole, Role, Tenant
-from services.rbac import RBACService
 from config.settings import settings
 from passlib.context import CryptContext
 
-from typing import Optional
-from schemas import UserCreate, UserResponse
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -17,7 +14,9 @@ class AuthService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def authenticate_user(self, username: str, password: str, tenant_code: str) -> tuple[User, Tenant]:
+    async def authenticate_user(
+        self, username: str, password: str, tenant_code: str
+    ) -> tuple[User, Tenant]:
         # Tìm tenant theo tenant_code
         tenant_result = await self.db.execute(
             select(Tenant).filter(Tenant.tenant_code == tenant_code)
@@ -25,40 +24,49 @@ class AuthService:
         tenant = tenant_result.scalar_one_or_none()
         if not tenant:
             raise ValueError(f"Tenant with code '{tenant_code}' not found")
-        
+
         # Kiểm tra tenant có active không
         if not tenant.is_active:
             raise ValueError(f"Tenant '{tenant_code}' is deactivated")
-        
+
         # Kiểm tra tenant có hết hạn không
-        if tenant.expiration_date and tenant.expiration_date < datetime.now(timezone.utc):
+        if tenant.expiration_date and tenant.expiration_date < datetime.now(
+            timezone.utc
+        ):
             raise ValueError(f"Tenant '{tenant_code}' has expired")
-        
+
         # Tìm user với username (không filter theo tenant để root có thể login vào bất kỳ tenant nào)
-        result = await self.db.execute(
-            select(User).filter(User.username == username)
-        )
-        
+        result = await self.db.execute(select(User).filter(User.username == username))
+
         user = result.scalar_one_or_none()
         if not user:
             raise ValueError(f"User '{username}' not found")
-        
+
         # Kiểm tra password
         if not pwd_context.verify(password, str(user.hashed_password)):
             raise ValueError("Incorrect password")
-        
+
         # Kiểm tra xem user có quyền truy cập tenant này không
         # Root user (tenant_id = NULL) có thể truy cập bất kỳ tenant nào
         if not user.is_root_user and user.tenant_id != tenant.id:
-            raise ValueError(f"User '{username}' does not have permission to access tenant '{tenant_code}'")
-        
+            raise ValueError(
+                f"User '{username}' does not have permission to access tenant '{tenant_code}'"
+            )
+
         return user, tenant
 
-    async def create_access_token(self, user: User, tenant: Tenant = None, expires_delta: timedelta = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)) -> str:
+    async def create_access_token(
+        self,
+        user: User,
+        tenant: Tenant = None,
+        expires_delta: timedelta = timedelta(
+            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+        ),
+    ) -> str:
         # Get user's primary role from user_roles table
         result = await self.db.execute(select(UserRole).filter_by(user_id=user.id))
         user_roles = result.scalars().all()
-        
+
         # Get role names
         role_names = []
         if user_roles:
@@ -66,28 +74,37 @@ class AuthService:
             result = await self.db.execute(select(Role).filter(Role.id.in_(role_ids)))
             roles = result.scalars().all()
             role_names = [r.name for r in roles]
-        
+
         # Use first role as primary role, or "user" as default
         primary_role = role_names[0] if role_names else "user"
-        
+
         # Nếu có tenant được truyền vào (cho root user), sử dụng tenant đó
         # Ngược lại sử dụng tenant_id của user
         current_tenant_id = tenant.id if tenant else user.tenant_id
-        
+
         expire = datetime.now(timezone.utc) + expires_delta
         payload = {
             "sub": str(user.id),
             "role": primary_role,
             "tenant_id": str(current_tenant_id) if current_tenant_id else None,
-            "exp": int(expire.timestamp())  # exp phải là integer, không phải string!
+            "exp": int(expire.timestamp()),  # exp phải là integer, không phải string!
         }
-        return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+        return jwt.encode(
+            payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
+        )
 
-    async def create_refresh_token(self, user: User, tenant: Tenant = None, expires_delta: timedelta = timedelta(minutes=settings.REFRESH_TOKEN_EXPIRE_MINUTES)) -> str:
+    async def create_refresh_token(
+        self,
+        user: User,
+        tenant: Tenant = None,
+        expires_delta: timedelta = timedelta(
+            minutes=settings.REFRESH_TOKEN_EXPIRE_MINUTES
+        ),
+    ) -> str:
         # Get user's primary role from user_roles table
         result = await self.db.execute(select(UserRole).filter_by(user_id=user.id))
         user_roles = result.scalars().all()
-        
+
         # Get role names
         role_names = []
         if user_roles:
@@ -95,24 +112,28 @@ class AuthService:
             result = await self.db.execute(select(Role).filter(Role.id.in_(role_ids)))
             roles = result.scalars().all()
             role_names = [r.name for r in roles]
-        
+
         # Use first role as primary role, or "user" as default
         primary_role = role_names[0] if role_names else "user"
-        
+
         # Nếu có tenant được truyền vào (cho root user), sử dụng tenant đó
         # Ngược lại sử dụng tenant_id của user
         current_tenant_id = tenant.id if tenant else user.tenant_id
-        
+
         expire = datetime.now(timezone.utc) + expires_delta
         payload = {
             "sub": str(user.id),
             "role": primary_role,
             "tenant_id": str(current_tenant_id) if current_tenant_id else None,
-            "exp": int(expire.timestamp())  # exp phải là integer, không phải string!
+            "exp": int(expire.timestamp()),  # exp phải là integer, không phải string!
         }
-        return jwt.encode(payload, settings.JWT_REFRESH_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+        return jwt.encode(
+            payload, settings.JWT_REFRESH_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
+        )
 
-    async def change_password(self, user: User, current_password: str, new_password: str) -> bool:
+    async def change_password(
+        self, user: User, current_password: str, new_password: str
+    ) -> bool:
         """Đổi mật khẩu cho user hiện tại"""
         # Verify current password
         if not pwd_context.verify(current_password, str(user.hashed_password)):
@@ -120,7 +141,7 @@ class AuthService:
 
         # Hash new password
         hashed_new_password = pwd_context.hash(new_password)
-        
+
         # Use async update
         stmt = select(User).filter(User.id == user.id)
         result = await self.db.execute(stmt)
@@ -130,47 +151,50 @@ class AuthService:
             await self.db.commit()
             await self.db.refresh(user_to_update)
         return True
-    
-    
+
     def create_reset_token(self, user: User) -> str:
         """Tạo token để reset password (có thời hạn ngắn)"""
         expire = datetime.now(timezone.utc) + timedelta(minutes=15)
         payload = {
-            "sub": str(user.id), 
+            "sub": str(user.id),
             "type": "password_reset",
-            "exp": int(expire.timestamp())  # exp phải là integer, không phải string!  # Token có hiệu lực 15 phút
+            "exp": int(
+                expire.timestamp()
+            ),  # exp phải là integer, không phải string!  # Token có hiệu lực 15 phút
         }
-        encoded_jwt = jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+        encoded_jwt = jwt.encode(
+            payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
+        )
         return encoded_jwt
-    
 
     async def verify_reset_token(self, token: str) -> User:
         """Verify reset password token và trả về user"""
         try:
-            payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+            payload = jwt.decode(
+                token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM]
+            )
             user_id = payload.get("sub")
             token_type = payload.get("type")
-            
+
             if user_id is None or token_type != "password_reset":
                 raise ValueError("Invalid token")
-                
+
             result = await self.db.execute(select(User).filter(User.id == int(user_id)))
             user = result.scalar_one_or_none()
             if not user:
                 raise ValueError("User not found")
-                
+
             return user
         except JWTError:
             raise ValueError("Invalid or expired reset token")
-    
-    
+
     async def reset_password(self, token: str, new_password: str) -> bool:
         """Reset password bằng token"""
         user = await self.verify_reset_token(token)
-        
+
         # Hash new password
         hashed_new_password = pwd_context.hash(new_password)
-        
+
         # Update password in database
         stmt = select(User).filter(User.id == user.id)
         result = await self.db.execute(stmt)
@@ -179,13 +203,17 @@ class AuthService:
             user_to_update.hashed_password = hashed_new_password
             await self.db.commit()
             await self.db.refresh(user_to_update)
-        
+
         return True
-    
+
     async def refresh_tokens(self, refresh_token: str) -> tuple[str, str]:
         """Tạo cặp access/refresh token mới từ refresh token hợp lệ"""
         try:
-            payload = jwt.decode(refresh_token, settings.JWT_REFRESH_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+            payload = jwt.decode(
+                refresh_token,
+                settings.JWT_REFRESH_SECRET_KEY,
+                algorithms=[settings.JWT_ALGORITHM],
+            )
             user_id = payload.get("sub")
             tenant_id = payload.get("tenant_id")
             if user_id is None:
@@ -202,18 +230,22 @@ class AuthService:
         tenant = None
         if tenant_id:
             from database.models import Tenant
-            result = await self.db.execute(select(Tenant).filter(Tenant.id == int(tenant_id)))
+
+            result = await self.db.execute(
+                select(Tenant).filter(Tenant.id == int(tenant_id))
+            )
             tenant = result.scalar_one_or_none()
 
         new_access_token = await self.create_access_token(user, tenant)
         new_refresh_token = await self.create_refresh_token(user, tenant)
         return new_access_token, new_refresh_token
-            
+
     async def get_user_info_dict(self, user: User) -> dict:
         """Trả về dict user kèm roles, permissions, loại bỏ trường nhạy cảm"""
         from services.rbac import RBACService
         from database.models.auth_models import UserRole, Role
         from sqlalchemy import select
+
         role_service = RBACService(self.db)
         user_dict = user.__dict__.copy()
         perms = await role_service.get_user_permissions(user.id)
@@ -230,11 +262,15 @@ class AuthService:
         user_dict.pop("hashed_password", None)
         user_dict.pop("_sa_instance_state", None)
         return user_dict
-    
+
     async def get_user_from_refresh_token(self, refresh_token: str) -> User:
         """Giải mã refresh token và trả về user tương ứng"""
         try:
-            payload = jwt.decode(refresh_token, settings.JWT_REFRESH_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+            payload = jwt.decode(
+                refresh_token,
+                settings.JWT_REFRESH_SECRET_KEY,
+                algorithms=[settings.JWT_ALGORITHM],
+            )
             user_id = payload.get("sub")
             if user_id is None:
                 raise ValueError("Invalid token payload")
@@ -247,7 +283,6 @@ class AuthService:
             raise ValueError("User not found")
         return user
 
-    
     async def get_user_by_email(self, email: str) -> User:
         """Lấy user theo email"""
         result = await self.db.execute(select(User).filter(User.email == email))
@@ -255,18 +290,17 @@ class AuthService:
         if not user:
             raise ValueError("User with this email not found")
         return user
-    
-    
+
     async def simple_reset_password(self, username: str, new_password: str) -> bool:
         """Reset password đơn giản chỉ với username và new_password"""
         result = await self.db.execute(select(User).filter(User.username == username))
         user = result.scalar_one_or_none()
         if not user:
             raise ValueError("User not found")
-        
+
         # Hash new password
         hashed_new_password = pwd_context.hash(new_password)
-        
+
         # Update password in database
         stmt = select(User).filter(User.id == user.id)
         result = await self.db.execute(stmt)
@@ -275,5 +309,5 @@ class AuthService:
             user_to_update.hashed_password = hashed_new_password
             await self.db.commit()
             await self.db.refresh(user_to_update)
-        
+
         return True

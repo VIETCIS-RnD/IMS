@@ -5,7 +5,13 @@ from database.database import get_async_db
 from dependencies.auth import get_current_user
 from database.models import User
 from services import VehicleService
-from schemas import VehicleCreate, VehicleUpdate, VehicleResponse, VehicleUpdateResponse, PaginatedVehicleResponse
+from schemas import (
+    VehicleCreate,
+    VehicleUpdate,
+    VehicleResponse,
+    VehicleUpdateResponse,
+    PaginatedVehicleResponse,
+)
 
 router = APIRouter(prefix="/vehicles", tags=["vehicles"])
 
@@ -16,12 +22,14 @@ async def get_vehicles(
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy danh sách vehicles với phân trang và tìm kiếm"""
     try:
         service = VehicleService(db)
-        result = await service.get_all_vehicles_for(current_user.id, page=page, page_size=page_size, search=search)
+        result = await service.get_all_vehicles_for(
+            current_user.id, page=page, page_size=page_size, search=search
+        )
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -29,8 +37,7 @@ async def get_vehicles(
 
 @router.get("/list", response_model=list[VehicleResponse])
 async def get_vehicles_list(
-    search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả vehicles cho select dropdown"""
     try:
@@ -44,7 +51,7 @@ async def get_vehicles_list(
 async def get_vehicle(
     vehicle_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy thông tin vehicle theo ID"""
     try:
@@ -63,7 +70,7 @@ async def get_vehicle(
 async def create_vehicle(
     vehicle_data: VehicleCreate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Tạo vehicle mới"""
     try:
@@ -79,12 +86,14 @@ async def update_vehicle(
     vehicle_id: int,
     vehicle_data: VehicleUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật vehicle"""
     try:
         service = VehicleService(db)
-        vehicle = await service.update_vehicle_for(current_user.id, vehicle_id, vehicle_data)
+        vehicle = await service.update_vehicle_for(
+            current_user.id, vehicle_id, vehicle_data
+        )
         if not vehicle:
             raise HTTPException(status_code=404, detail="Vehicle không tồn tại")
         return VehicleUpdateResponse.model_validate(vehicle)
@@ -98,7 +107,7 @@ async def update_vehicle(
 async def delete_vehicle(
     vehicle_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Xóa vehicle"""
     try:

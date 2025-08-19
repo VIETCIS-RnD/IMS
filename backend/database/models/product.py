@@ -11,14 +11,19 @@ if TYPE_CHECKING:
 
 class Product(BaseModel):
     """Model cho bảng Product - Lưu trữ thông tin về các sản phẩm"""
+
     __tablename__ = "products"
-    
+
     product_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     product_name: Mapped[str] = mapped_column(String(300))
     description: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     color: Mapped[str] = mapped_column(String(20))
-    
+
     # Relationships
     tanks: Mapped[List["Tank"]] = relationship("Tank", back_populates="product")
-    import_details: Mapped[List["ImportDetail"]] = relationship("ImportDetail", back_populates="product")
-    export_details: Mapped[List["ExportDetail"]] = relationship("ExportDetail", back_populates="product")
+    import_details: Mapped[List["ImportDetail"]] = relationship(
+        "ImportDetail", back_populates="product"
+    )
+    export_details: Mapped[List["ExportDetail"]] = relationship(
+        "ExportDetail", back_populates="product"
+    )

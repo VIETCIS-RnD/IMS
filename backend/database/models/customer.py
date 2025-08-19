@@ -9,12 +9,15 @@ if TYPE_CHECKING:
 
 class Customer(BaseModel):
     """Model cho bảng Customer - Lưu trữ thông tin về khách hàng"""
+
     __tablename__ = "customers"
-    
+
     customer_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     customer_name: Mapped[str] = mapped_column(String(300))
     address: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     taxcode: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
-    
+
     # Relationships
-    export_details: Mapped[List["ExportDetail"]] = relationship("ExportDetail", back_populates="customer")
+    export_details: Mapped[List["ExportDetail"]] = relationship(
+        "ExportDetail", back_populates="customer"
+    )

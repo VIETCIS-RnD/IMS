@@ -18,18 +18,21 @@ import {
   FormControl,
   InputLabel,
   Select,
-  IconButton,
   Grid,
   Card,
   CardContent,
-  TablePagination,
 } from "@mui/material";
-import { IconPlus, IconDotsVertical, IconEdit, IconTrash, IconSearch } from "@tabler/icons-react";
+import { IconPlus, IconEdit, IconTrash } from "@tabler/icons-react";
 import VehicleThemeTable from "./VehicleThemeTable";
-import { fetchVehicles, createVehicle, updateVehicle, deleteVehicle } from "@/app/api/vehicles";
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import {
+  fetchVehicles,
+  createVehicle,
+  updateVehicle,
+  deleteVehicle,
+} from "@/app/api/vehicles";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 import dayjs from "dayjs";
 
@@ -40,14 +43,18 @@ export default function VehiclesPage() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
-  const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
   const [formDialog, setFormDialog] = useState({ open: false, vehicle: null });
-  const [form, setForm] = useState({ 
-    driver_name: "", 
-    license_plate: "", 
-    vehicle_type: "1", 
+  const [form, setForm] = useState({
+    driver_name: "",
+    license_plate: "",
+    vehicle_type: "1",
     barem_deadline: "",
-    compartments: []
+    compartments: [],
   });
   const [formLoading, setFormLoading] = useState(false);
   const [compartmentCount, setCompartmentCount] = useState(1);
@@ -84,11 +91,11 @@ export default function VehiclesPage() {
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleCompartmentChange = (index, field, value) => {
-    setForm(prev => {
+    setForm((prev) => {
       const newCompartments = [...prev.compartments];
       newCompartments[index] = { ...newCompartments[index], [field]: value };
       return { ...prev, compartments: newCompartments };
@@ -98,12 +105,14 @@ export default function VehiclesPage() {
   const handleCompartmentCountChange = (e) => {
     const count = parseInt(e.target.value);
     setCompartmentCount(count);
-    
+
     // Cập nhật compartments array
-    setForm(prev => {
+    setForm((prev) => {
       const newCompartments = [];
       for (let i = 0; i < count; i++) {
-        newCompartments.push(prev.compartments[i] || { slot_number: i + 1, capacity: "" });
+        newCompartments.push(
+          prev.compartments[i] || { slot_number: i + 1, capacity: "" }
+        );
       }
       return { ...prev, compartments: newCompartments };
     });
@@ -117,23 +126,37 @@ export default function VehiclesPage() {
         ...form,
         vehicle_type: parseInt(form.vehicle_type),
         barem_deadline: form.barem_deadline || null,
-        compartments: form.compartments.map(c => ({
+        compartments: form.compartments.map((c) => ({
           ...c,
           slot_number: parseInt(c.slot_number),
-          capacity: parseFloat(c.capacity)
-        }))
+          capacity: parseFloat(c.capacity),
+        })),
       };
 
       if (formDialog.vehicle) {
         await updateVehicle(formDialog.vehicle.id, vehicleData);
-        setSnackbar({ open: true, message: "Cập nhật phương tiện thành công", severity: "success" });
+        setSnackbar({
+          open: true,
+          message: "Cập nhật phương tiện thành công",
+          severity: "success",
+        });
       } else {
         await createVehicle(vehicleData);
-        setSnackbar({ open: true, message: "Tạo phương tiện thành công", severity: "success" });
+        setSnackbar({
+          open: true,
+          message: "Tạo phương tiện thành công",
+          severity: "success",
+        });
       }
-      
+
       setFormDialog({ open: false, vehicle: null });
-      setForm({ driver_name: "", license_plate: "", vehicle_type: "", barem_deadline: "", compartments: [] });
+      setForm({
+        driver_name: "",
+        license_plate: "",
+        vehicle_type: "",
+        barem_deadline: "",
+        compartments: [],
+      });
       setCompartmentCount(1);
       loadData();
     } catch (e) {
@@ -169,7 +192,11 @@ export default function VehiclesPage() {
   const handleDelete = async () => {
     try {
       await deleteVehicle(deleteId);
-      setSnackbar({ open: true, message: "Xóa phương tiện thành công", severity: "success" });
+      setSnackbar({
+        open: true,
+        message: "Xóa phương tiện thành công",
+        severity: "success",
+      });
       loadData();
     } catch (e) {
       setSnackbar({ open: true, message: e.message, severity: "error" });
@@ -184,11 +211,14 @@ export default function VehiclesPage() {
         driver_name: vehicle.driver_name || "",
         license_plate: vehicle.license_plate || "",
         vehicle_type: vehicle.vehicle_type?.toString() || "",
-        barem_deadline: vehicle.barem_deadline ? vehicle.barem_deadline.split('T')[0] : "",
-        compartments: vehicle.vehicle_compartments?.map(c => ({
-          slot_number: c.slot_number,
-          capacity: c.capacity
-        })) || []
+        barem_deadline: vehicle.barem_deadline
+          ? vehicle.barem_deadline.split("T")[0]
+          : "",
+        compartments:
+          vehicle.vehicle_compartments?.map((c) => ({
+            slot_number: c.slot_number,
+            capacity: c.capacity,
+          })) || [],
       });
       setCompartmentCount(vehicle.vehicle_compartments?.length || 1);
     } else {
@@ -197,7 +227,7 @@ export default function VehiclesPage() {
         license_plate: "",
         vehicle_type: "1",
         barem_deadline: "",
-        compartments: [{ slot_number: 1, capacity: "" }]
+        compartments: [{ slot_number: 1, capacity: "" }],
       });
       setCompartmentCount(1);
     }
@@ -288,7 +318,11 @@ export default function VehiclesPage() {
           <Typography>Tổng: {rowCount}</Typography>
         </Stack>
         {/* Menu for actions */}
-        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+        <Menu
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={handleMenuClose}
+        >
           <MenuItem
             onClick={() => {
               handleMenuClose();
@@ -299,243 +333,294 @@ export default function VehiclesPage() {
             <IconEdit width={18} style={{ marginRight: 8 }} />
             Sửa
           </MenuItem>
-                     <MenuItem
-             onClick={() => {
-               handleMenuClose();
-               handleDeleteClick(selectedRow);
-             }}
-             disabled={!hasDeletePermission || (selectedRow && selectedRow.status === 0)}
-           >
-             <IconTrash width={18} style={{ marginRight: 8 }} color="red" />
-             Xoá
-           </MenuItem>
-                 </Menu>
+          <MenuItem
+            onClick={() => {
+              handleMenuClose();
+              handleDeleteClick(selectedRow);
+            }}
+            disabled={
+              !hasDeletePermission || (selectedRow && selectedRow.status === 0)
+            }
+          >
+            <IconTrash width={18} style={{ marginRight: 8 }} color="red" />
+            Xoá
+          </MenuItem>
+        </Menu>
         {/* Confirm delete dialog */}
         <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
           <DialogTitle>Xác nhận xoá</DialogTitle>
-          <DialogContent>Bạn có chắc chắn muốn xoá phương tiện này?</DialogContent>
+          <DialogContent>
+            Bạn có chắc chắn muốn xoá phương tiện này?
+          </DialogContent>
           <DialogActions>
             <Button onClick={() => setConfirmOpen(false)}>Huỷ</Button>
-            <Button color="error" onClick={handleDelete} disabled={!hasDeletePermission}>
+            <Button
+              color="error"
+              onClick={handleDelete}
+              disabled={!hasDeletePermission}
+            >
               Xoá
             </Button>
           </DialogActions>
         </Dialog>
-       </Box>
+      </Box>
 
-        {/* Form Dialog */}
-      <Dialog 
-        open={formDialog.open} 
-        onClose={() => setFormDialog({ open: false, vehicle: null })} 
+      {/* Form Dialog */}
+      <Dialog
+        open={formDialog.open}
+        onClose={() => setFormDialog({ open: false, vehicle: null })}
         maxWidth="lg"
         fullWidth
         PaperProps={{
           sx: {
             borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
-          }
+            boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+          },
         }}
       >
         <form onSubmit={handleSubmit}>
-          <DialogTitle sx={{ 
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            pb: 2,
-            backgroundColor: 'background.paper',
-            fontSize: '1.5rem',
-            fontWeight: 600
-          }}>
-            {formDialog.vehicle ? "Cập nhật phương tiện" : "Thêm phương tiện mới"}
+          <DialogTitle
+            sx={{
+              borderBottom: "1px solid",
+              borderColor: "divider",
+              pb: 2,
+              backgroundColor: "background.paper",
+              fontSize: "1.5rem",
+              fontWeight: 600,
+            }}
+          >
+            {formDialog.vehicle
+              ? "Cập nhật phương tiện"
+              : "Thêm phương tiện mới"}
           </DialogTitle>
           <DialogContent sx={{ pt: 3, pb: 2 }}>
-          <Box sx={{ mb: 3, mt: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
-              Thông tin phương tiện
-            </Typography>
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  name="driver_name"
-                  label="Tên tài xế"
-                  value={form.driver_name}
-                  onChange={handleFormChange}
-                  fullWidth
-                  variant="outlined"
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                    }
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  name="license_plate"
-                  label="Biển số xe"
-                  value={form.license_plate}
-                  onChange={handleFormChange}
-                  required
-                  fullWidth
-                  variant="outlined"
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 2,
-                    }
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth required variant="outlined">
-                  <InputLabel>Loại phương tiện</InputLabel>
-                  <Select
-                    name="vehicle_type"
-                    value={form.vehicle_type}
-                    onChange={handleFormChange}
-                    label="Loại phương tiện"
-                    sx={{
-                      borderRadius: 2,
-                    }}
-                  >
-                    <MenuItem value={1}>🚛 Xe bồn</MenuItem>
-                    <MenuItem value={2}>🚢 Tàu thủy</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    label="Hạn định barem"
-                    format="DD/MM/YYYY"
-                    value={form.barem_deadline ? dayjs(form.barem_deadline) : null}
-                    onChange={(date) => {
-                      setForm(prev => ({
-                        ...prev,
-                        barem_deadline: date ? date.toISOString() : ""
-                      }));
-                    }}
-                    slotProps={{ textField: { fullWidth: true, variant: "outlined", sx: { '& .MuiOutlinedInput-root': { borderRadius: 2 } } } }}
-                  />
-                </LocalizationProvider>
-              </Grid>
-            </Grid>
-          </Box>
-
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
-              Cấu hình ngăn
-            </Typography>
-            <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
-              <InputLabel>Số lượng Ngăn</InputLabel>
-              <Select
-                value={compartmentCount}
-                onChange={handleCompartmentCountChange}
-                label="Số lượng Ngăn"
-                sx={{
-                  borderRadius: 2,
-                }}
+            <Box sx={{ mb: 3, mt: 2 }}>
+              <Typography
+                variant="h6"
+                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
               >
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
-                  <MenuItem key={num} value={num}>{num}{" ngăn"}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            
-            {/* Compartments */}
-            <Grid container justifyContent={"space-between"} spacing={2}>
-              {form.compartments.map((compartment, index) => (
-                <Grid item xs={12} sm={6} key={index}>
-                  <Card 
-                    variant="outlined" 
-                    sx={{ 
-                      borderRadius: 2,
-                      border: '1px solid #e3f2fd',
-                      backgroundColor: '#fafbfc',
-                      '&:hover': {
-                        borderColor: '#1976d2',
-                        backgroundColor: '#f8f9fa'
-                      }
+                Thông tin phương tiện
+              </Typography>
+              <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="driver_name"
+                    label="Tên tài xế"
+                    value={form.driver_name}
+                    onChange={handleFormChange}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
                     }}
-                  >
-                    <CardContent sx={{ p: 2 }}>
-                      <Grid container spacing={2}>
-                        <Grid item xs={6} >
-                          <TextField
-                            label="Ngăn số"
-                            type="number"
-                            value={compartment.slot_number || index + 1}
-                            onChange={(e) => handleCompartmentChange(index, 'slot_number', e.target.value)}
-                            fullWidth
-                            size="small"
-                            variant="outlined"
-                            disabled
-                            sx={{
-                              '& .MuiOutlinedInput-root': {
-                                borderRadius: 1.5,
-                              }
-                            }}
-                          />
-                        </Grid>
-                        <Grid item xs={6}>
-                          <TextField
-                            label="Dung tích (lít)"
-                            type="number"
-                            value={compartment.capacity || ""}
-                            onChange={(e) => handleCompartmentChange(index, 'capacity', e.target.value)}
-                            required
-                            fullWidth
-                            size="small"
-                            variant="outlined"
-                            inputProps={{ 
-                              min: 0.01, 
-                              step: 0.01
-                            }}
-                            sx={{
-                              '& .MuiOutlinedInput-root': {
-                                borderRadius: 1.5,
-                              }
-                            }}
-                          />
-                        </Grid>
-                      </Grid>
-                    </CardContent>
-                  </Card>
+                  />
                 </Grid>
-              ))}
-            </Grid>
-          </Box>
-        </DialogContent>
-        <DialogActions sx={{ 
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          pt: 2, 
-          px: 3,
-          backgroundColor: 'background.paper'
-        }}>
-          <Button 
-            onClick={() => setFormDialog({ open: false, vehicle: null })}
-            variant="outlined"
-            sx={{ 
-              borderRadius: 2,
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="license_plate"
+                    label="Biển số xe"
+                    value={form.license_plate}
+                    onChange={handleFormChange}
+                    required
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required variant="outlined">
+                    <InputLabel>Loại phương tiện</InputLabel>
+                    <Select
+                      name="vehicle_type"
+                      value={form.vehicle_type}
+                      onChange={handleFormChange}
+                      label="Loại phương tiện"
+                      sx={{
+                        borderRadius: 2,
+                      }}
+                    >
+                      <MenuItem value={1}>🚛 Xe bồn</MenuItem>
+                      <MenuItem value={2}>🚢 Tàu thủy</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Hạn định barem"
+                      format="DD/MM/YYYY"
+                      value={
+                        form.barem_deadline ? dayjs(form.barem_deadline) : null
+                      }
+                      onChange={(date) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          barem_deadline: date ? date.toISOString() : "",
+                        }));
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          variant: "outlined",
+                          sx: {
+                            "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                          },
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Grid>
+              </Grid>
+            </Box>
+
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                variant="h6"
+                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+              >
+                Cấu hình ngăn
+              </Typography>
+              <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
+                <InputLabel>Số lượng Ngăn</InputLabel>
+                <Select
+                  value={compartmentCount}
+                  onChange={handleCompartmentCountChange}
+                  label="Số lượng Ngăn"
+                  sx={{
+                    borderRadius: 2,
+                  }}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                    <MenuItem key={num} value={num}>
+                      {num}
+                      {" ngăn"}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              {/* Compartments */}
+              <Grid container justifyContent={"space-between"} spacing={2}>
+                {form.compartments.map((compartment, index) => (
+                  <Grid item xs={12} sm={6} key={index}>
+                    <Card
+                      variant="outlined"
+                      sx={{
+                        borderRadius: 2,
+                        border: "1px solid #e3f2fd",
+                        backgroundColor: "#fafbfc",
+                        "&:hover": {
+                          borderColor: "#1976d2",
+                          backgroundColor: "#f8f9fa",
+                        },
+                      }}
+                    >
+                      <CardContent sx={{ p: 2 }}>
+                        <Grid container spacing={2}>
+                          <Grid item xs={6}>
+                            <TextField
+                              label="Ngăn số"
+                              type="number"
+                              value={compartment.slot_number || index + 1}
+                              onChange={(e) =>
+                                handleCompartmentChange(
+                                  index,
+                                  "slot_number",
+                                  e.target.value
+                                )
+                              }
+                              fullWidth
+                              size="small"
+                              variant="outlined"
+                              disabled
+                              sx={{
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: 1.5,
+                                },
+                              }}
+                            />
+                          </Grid>
+                          <Grid item xs={6}>
+                            <TextField
+                              label="Dung tích (lít)"
+                              type="number"
+                              value={compartment.capacity || ""}
+                              onChange={(e) =>
+                                handleCompartmentChange(
+                                  index,
+                                  "capacity",
+                                  e.target.value
+                                )
+                              }
+                              required
+                              fullWidth
+                              size="small"
+                              variant="outlined"
+                              inputProps={{
+                                min: 0.01,
+                                step: 0.01,
+                              }}
+                              sx={{
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: 1.5,
+                                },
+                              }}
+                            />
+                          </Grid>
+                        </Grid>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          </DialogContent>
+          <DialogActions
+            sx={{
+              borderTop: "1px solid",
+              borderColor: "divider",
+              pt: 2,
               px: 3,
-              py: 1
+              backgroundColor: "background.paper",
             }}
           >
-            Hủy
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={formLoading}
-            sx={{ 
-              borderRadius: 2,
-              px: 3,
-              py: 1,
-              boxShadow: '0 2px 8px rgba(25, 118, 210, 0.3)'
-            }}
-          >
-            {formLoading ? <CircularProgress size={20} /> : (formDialog.vehicle ? "Cập nhật" : "Tạo")}
-          </Button>
-        </DialogActions>
+            <Button
+              onClick={() => setFormDialog({ open: false, vehicle: null })}
+              variant="outlined"
+              sx={{
+                borderRadius: 2,
+                px: 3,
+                py: 1,
+              }}
+            >
+              Hủy
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={formLoading}
+              sx={{
+                borderRadius: 2,
+                px: 3,
+                py: 1,
+                boxShadow: "0 2px 8px rgba(25, 118, 210, 0.3)",
+              }}
+            >
+              {formLoading ? (
+                <CircularProgress size={20} />
+              ) : formDialog.vehicle ? (
+                "Cập nhật"
+              ) : (
+                "Tạo"
+              )}
+            </Button>
+          </DialogActions>
         </form>
       </Dialog>
 
@@ -544,7 +629,10 @@ export default function VehiclesPage() {
         autoHideDuration={6000}
         onClose={() => setSnackbar({ ...snackbar, open: false })}
       >
-        <Alert severity={snackbar.severity} onClose={() => setSnackbar({ ...snackbar, open: false })}>
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+        >
           {snackbar.message}
         </Alert>
       </Snackbar>

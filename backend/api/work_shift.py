@@ -7,13 +7,12 @@ from database.database import get_async_db
 from dependencies.auth import get_current_user
 from services.work_shift import WorkShiftService
 from schemas.work_shift import (
-    WorkShiftCreate,
     WorkShiftUpdate,
     WorkShiftResponse,
     WorkShiftSimpleResponse,
     PaginatedWorkShiftResponse,
     WorkShiftPumpDetailUpdate,
-    WorkShiftTankDetailUpdate
+    WorkShiftTankDetailUpdate,
 )
 
 router = APIRouter(prefix="/work-shifts", tags=["work-shifts"])
@@ -22,7 +21,7 @@ router = APIRouter(prefix="/work-shifts", tags=["work-shifts"])
 @router.post("/", response_model=WorkShiftResponse, status_code=201)
 async def create_work_shift(
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Tạo mới một ca làm việc"""
     try:
@@ -35,8 +34,7 @@ async def create_work_shift(
 
 @router.get("/list", response_model=list[WorkShiftSimpleResponse])
 async def get_work_shifts_list(
-    search_date: Optional[date] = Query(None),
-    db: AsyncSession = Depends(get_async_db)
+    search_date: Optional[date] = Query(None), db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả work shifts cho select dropdown"""
     try:
@@ -52,12 +50,14 @@ async def get_work_shifts(
     page_size: int = Query(10, ge=1, le=100),
     search_date: Optional[date] = Query(None),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy danh sách ca làm việc với phân trang"""
     try:
         service = WorkShiftService(db)
-        return await service.get_all_work_shifts_for(current_user.id, page, page_size, search_date)
+        return await service.get_all_work_shifts_for(
+            current_user.id, page, page_size, search_date
+        )
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -66,7 +66,7 @@ async def get_work_shifts(
 async def get_work_shift(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy chi tiết ca làm việc theo ID"""
     try:
@@ -84,12 +84,14 @@ async def update_work_shift(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
     work_shift_data: WorkShiftUpdate = None,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật thông tin ca làm việc"""
     try:
         service = WorkShiftService(db)
-        work_shift = await service.update_work_shift_for(current_user.id, work_shift_id, work_shift_data)
+        work_shift = await service.update_work_shift_for(
+            current_user.id, work_shift_id, work_shift_data
+        )
         return work_shift
     except HTTPException:
         raise
@@ -103,12 +105,14 @@ async def update_pump_detail(
     pump_id: int = Path(..., description="ID của pump"),
     pump_data: WorkShiftPumpDetailUpdate = None,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật chi tiết pump trong ca làm việc"""
     try:
         service = WorkShiftService(db)
-        work_shift = await service.update_pump_detail_for(current_user.id, work_shift_id, pump_id, pump_data)
+        work_shift = await service.update_pump_detail_for(
+            current_user.id, work_shift_id, pump_id, pump_data
+        )
         return work_shift
     except HTTPException:
         raise
@@ -122,12 +126,14 @@ async def update_tank_detail(
     tank_id: int = Path(..., description="ID của tank"),
     tank_data: WorkShiftTankDetailUpdate = None,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật chi tiết tank trong ca làm việc"""
     try:
         service = WorkShiftService(db)
-        work_shift = await service.update_tank_detail_for(current_user.id, work_shift_id, tank_id, tank_data)
+        work_shift = await service.update_tank_detail_for(
+            current_user.id, work_shift_id, tank_id, tank_data
+        )
         return work_shift
     except HTTPException:
         raise
@@ -139,7 +145,7 @@ async def update_tank_detail(
 async def delete_work_shift(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Xóa ca làm việc"""
     try:
@@ -154,12 +160,15 @@ async def delete_work_shift(
 @router.post("/update-legacy-data", status_code=200)
 async def update_legacy_data(
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật data cũ để có pump_code và tank_code"""
     try:
         service = WorkShiftService(db)
         updated_count = await service.update_legacy_data()
-        return {"message": f"Updated {updated_count} records", "updated_count": updated_count}
+        return {
+            "message": f"Updated {updated_count} records",
+            "updated_count": updated_count,
+        }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

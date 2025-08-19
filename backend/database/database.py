@@ -1,4 +1,4 @@
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from config.settings import settings
 from .tenant_session import TenantSession
@@ -10,25 +10,27 @@ if DATABASE_URL.startswith("postgresql://"):
 
 # Create the async database engine
 engine = create_async_engine(
-    DATABASE_URL, 
-    echo=False, 
+    DATABASE_URL,
+    echo=False,
     future=True,
     pool_pre_ping=False,  # Tắt pool_pre_ping để tránh lỗi MissingGreenlet
     pool_recycle=300,
     pool_size=10,
-    max_overflow=20
+    max_overflow=20,
 )
 
 # Create async session factory với TenantSession
 AsyncSessionLocal = async_sessionmaker(
-    engine, 
+    engine,
     class_=TenantSession,  # Sử dụng TenantSession thay vì AsyncSession
-    expire_on_commit=False
+    expire_on_commit=False,
 )
+
 
 # Base class for models
 class Base(DeclarativeBase):
     pass
+
 
 # Dependency to get async database session
 async def get_async_db():

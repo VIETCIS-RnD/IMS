@@ -9,12 +9,15 @@ if TYPE_CHECKING:
 
 class Supplier(BaseModel):
     """Model cho bảng Supplier - Lưu trữ thông tin về nhà cung cấp"""
+
     __tablename__ = "suppliers"
-    
+
     supplier_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     supplier_name: Mapped[str] = mapped_column(String(300))
     tax_code: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
     address: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
-    
+
     # Relationships
-    inventory_imports: Mapped[List["InventoryImport"]] = relationship("InventoryImport", back_populates="supplier")
+    inventory_imports: Mapped[List["InventoryImport"]] = relationship(
+        "InventoryImport", back_populates="supplier"
+    )

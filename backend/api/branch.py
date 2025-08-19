@@ -11,8 +11,7 @@ router = APIRouter(prefix="/branches", tags=["Branches"])
 
 @router.get("/list", response_model=list[BranchResponse])
 async def get_branches_list(
-    search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả branches cho select dropdown"""
     try:
@@ -28,20 +27,23 @@ async def get_branches(
     page_size: int = Query(10, ge=1, le=100),
     search: str = Query("", alias="search"),
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Lấy danh sách tất cả branches (có tìm kiếm)"""
     branch_service = BranchService(db)
     try:
-        return await branch_service.get_all_branches_for(current_user.id, page, page_size, search or None)
+        return await branch_service.get_all_branches_for(
+            current_user.id, page, page_size, search or None
+        )
     except PermissionError as e:
         raise HTTPException(status_code=403, detail=str(e))
+
 
 @router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 async def create_branch(
     branch_data: BranchCreate,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Tạo branch mới"""
     branch_service = BranchService(db)
@@ -56,12 +58,14 @@ async def update_branch(
     branch_id: int,
     branch_data: BranchUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Cập nhật branch"""
     branch_service = BranchService(db)
     try:
-        return await branch_service.update_branch_for(current_user.id, branch_id, branch_data)
+        return await branch_service.update_branch_for(
+            current_user.id, branch_id, branch_data
+        )
     except PermissionError as e:
         raise HTTPException(status_code=403, detail=str(e))
 
@@ -70,7 +74,7 @@ async def update_branch(
 async def delete_branch(
     branch_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Xóa branch"""
     branch_service = BranchService(db)
@@ -84,7 +88,7 @@ async def delete_branch(
 async def get_branch(
     branch_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Lấy chi tiết branch"""
     branch_service = BranchService(db)

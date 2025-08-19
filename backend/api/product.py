@@ -6,10 +6,10 @@ from database.database import get_async_db
 from dependencies.auth import get_current_user
 from services.product import ProductService
 from schemas.product import (
-    ProductCreate, 
-    ProductUpdate, 
-    ProductResponse, 
-    PaginatedProductResponse
+    ProductCreate,
+    ProductUpdate,
+    ProductResponse,
+    PaginatedProductResponse,
 )
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -17,8 +17,7 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 @router.get("/list", response_model=list[ProductResponse])
 async def get_products_list(
-    search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả products cho select dropdown"""
     try:
@@ -32,7 +31,7 @@ async def get_products_list(
 async def create_product(
     product_data: ProductCreate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Tạo mới một product"""
     try:
@@ -49,12 +48,14 @@ async def get_products(
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy danh sách products với phân trang và tìm kiếm"""
     try:
         service = ProductService(db)
-        result = await service.get_all_products_for(current_user.id, page=page, page_size=page_size, search=search)
+        result = await service.get_all_products_for(
+            current_user.id, page=page, page_size=page_size, search=search
+        )
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -64,7 +65,7 @@ async def get_products(
 async def get_product(
     product_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy thông tin một product theo ID"""
     try:
@@ -84,12 +85,14 @@ async def update_product(
     product_id: int,
     product_data: ProductUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật thông tin product"""
     try:
         service = ProductService(db)
-        product = await service.update_product_for(current_user.id, product_id, product_data)
+        product = await service.update_product_for(
+            current_user.id, product_id, product_data
+        )
         if not product:
             raise HTTPException(status_code=404, detail="Product not found")
         return product
@@ -103,7 +106,7 @@ async def update_product(
 async def delete_product(
     product_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Xóa product"""
     try:

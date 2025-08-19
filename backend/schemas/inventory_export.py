@@ -8,6 +8,7 @@ from .work_shift import WorkShiftSimpleResponse
 
 class ExportDetailBase(BaseModel):
     """Base schema cho ExportDetail"""
+
     product_id: int = Field(..., description="ID của sản phẩm")
     customer_id: Optional[int] = Field(None, description="ID của khách hàng")
     pump_id: Optional[int] = Field(None, description="ID của pump")
@@ -19,16 +20,20 @@ class ExportDetailBase(BaseModel):
     temperature: Optional[float] = Field(None, description="Nhiệt độ")
     acc_before: Optional[float] = Field(None, description="Số đếm trước")
     acc_after: Optional[float] = Field(None, description="Số đếm sau")
-    status: int = Field(..., description="Trạng thái: 1-mới tạo, 2-đang tiến hành, 3-đã hoàn thành")
+    status: int = Field(
+        ..., description="Trạng thái: 1-mới tạo, 2-đang tiến hành, 3-đã hoàn thành"
+    )
 
 
 class ExportDetailCreate(ExportDetailBase):
     """Schema để tạo ExportDetail mới"""
+
     pass
 
 
 class ExportDetailUpdate(BaseModel):
     """Schema để cập nhật ExportDetail"""
+
     product_id: Optional[int] = Field(None, description="ID của sản phẩm")
     customer_id: Optional[int] = Field(None, description="ID của khách hàng")
     pump_id: Optional[int] = Field(None, description="ID của pump")
@@ -40,11 +45,14 @@ class ExportDetailUpdate(BaseModel):
     acc_after: Optional[float] = Field(None, description="Số đếm sau")
     seal: Optional[str] = Field(None, max_length=30, description="Niêm phong")
     seal_sample: Optional[str] = Field(None, max_length=30, description="Niêm mẫu")
-    status: Optional[int] = Field(None, description="Trạng thái: 1-mới tạo, 2-đang tiến hành, 3-đã hoàn thành")
+    status: Optional[int] = Field(
+        None, description="Trạng thái: 1-mới tạo, 2-đang tiến hành, 3-đã hoàn thành"
+    )
 
 
 class ExportDetailResponse(ExportDetailBase):
     """Schema response cho ExportDetail"""
+
     id: int
     inventory_export_id: int
     tenant_id: Optional[int] = None
@@ -57,6 +65,7 @@ class ExportDetailResponse(ExportDetailBase):
 
 class InventoryExportBase(BaseModel):
     """Base schema cho InventoryExport"""
+
     work_shift_id: int = Field(..., description="ID của ca làm việc")
     branch_id: int = Field(..., description="ID của chi nhánh")
     vehicle_id: int = Field(..., description="ID của xe")
@@ -68,11 +77,13 @@ class InventoryExportBase(BaseModel):
 
 class InventoryExportCreate(InventoryExportBase):
     """Schema để tạo InventoryExport mới"""
+
     export_details: List[ExportDetailCreate] = []
 
 
 class InventoryExportUpdate(BaseModel):
     """Schema để cập nhật InventoryExport"""
+
     work_shift_id: Optional[int] = Field(None, description="ID của ca làm việc")
     branch_id: Optional[int] = Field(None, description="ID của chi nhánh")
     vehicle_id: Optional[int] = Field(None, description="ID của xe")
@@ -85,6 +96,7 @@ class InventoryExportUpdate(BaseModel):
 
 class InventoryExportResponse(InventoryExportBase):
     """Schema response cho InventoryExport"""
+
     id: int
     tenant_id: Optional[int] = None
     created_at: datetime
@@ -100,6 +112,7 @@ class InventoryExportResponse(InventoryExportBase):
 
 class InventoryExportUpdateResponse(BaseModel):
     """Schema response cho InventoryExport khi update"""
+
     id: int
     work_shift_id: int
     branch_id: int
@@ -118,10 +131,8 @@ class InventoryExportUpdateResponse(BaseModel):
 
 class PaginatedInventoryExportResponse(BaseModel):
     """Schema response phân trang cho InventoryExport"""
+
     data: List[InventoryExportResponse]
     total: int
     page: int
     page_size: int
-
-
-

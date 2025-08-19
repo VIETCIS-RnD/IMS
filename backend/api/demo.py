@@ -15,20 +15,23 @@ async def get_demos(
     page_size: int = Query(10, ge=1, le=100),
     search: str = Query("", alias="search"),
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Lấy danh sách tất cả demos (có tìm kiếm)"""
     demo_service = DemoService(db)
     try:
-        return await demo_service.get_all_demos_for(current_user.id, page, page_size, search or None)
+        return await demo_service.get_all_demos_for(
+            current_user.id, page, page_size, search or None
+        )
     except PermissionError as e:
         raise HTTPException(status_code=403, detail=str(e))
+
 
 @router.post("/", response_model=DemoResponse, status_code=status.HTTP_201_CREATED)
 async def create_demo(
     demo_data: DemoCreate,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Tạo demo mới"""
     demo_service = DemoService(db)
@@ -43,7 +46,7 @@ async def update_demo(
     demo_id: int,
     demo_data: DemoUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Cập nhật demo"""
     demo_service = DemoService(db)
@@ -57,7 +60,7 @@ async def update_demo(
 async def delete_demo(
     demo_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Xóa demo"""
     demo_service = DemoService(db)
@@ -71,7 +74,7 @@ async def delete_demo(
 async def get_demo(
     demo_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """Lấy chi tiết demo"""
     demo_service = DemoService(db)

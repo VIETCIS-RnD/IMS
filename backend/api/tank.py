@@ -10,7 +10,7 @@ from schemas.tank import (
     TankUpdate,
     TankResponse,
     TankUpdateResponse,
-    PaginatedTankResponse
+    PaginatedTankResponse,
 )
 
 router = APIRouter(prefix="/tanks", tags=["tanks"])
@@ -18,8 +18,7 @@ router = APIRouter(prefix="/tanks", tags=["tanks"])
 
 @router.get("/list", response_model=list[TankUpdateResponse])
 async def get_tanks_list(
-    search: str = Query("", alias="search"),
-    db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
 ):
     """Lấy danh sách tất cả tanks cho select dropdown"""
     try:
@@ -33,7 +32,7 @@ async def get_tanks_list(
 async def create_tank(
     tank_data: TankCreate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Tạo mới một tank"""
     try:
@@ -50,12 +49,14 @@ async def get_tanks(
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy danh sách tanks với phân trang và tìm kiếm"""
     try:
         service = TankService(db)
-        result = await service.get_all_tanks_for(current_user.id, page=page, page_size=page_size, search=search)
+        result = await service.get_all_tanks_for(
+            current_user.id, page=page, page_size=page_size, search=search
+        )
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -65,7 +66,7 @@ async def get_tanks(
 async def get_tank(
     tank_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy thông tin một tank theo ID"""
     try:
@@ -85,7 +86,7 @@ async def update_tank(
     tank_id: int,
     tank_data: TankUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Cập nhật thông tin tank"""
     try:
@@ -104,7 +105,7 @@ async def update_tank(
 async def delete_tank(
     tank_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """Xóa tank"""
     try:

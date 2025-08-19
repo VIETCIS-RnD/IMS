@@ -1,8 +1,8 @@
-
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
 from typing import List
+
 
 class UserShortInfo(BaseModel):
     id: int
@@ -11,6 +11,7 @@ class UserShortInfo(BaseModel):
 
     class Config:
         from_attributes = True
+
 
 class AuditLogOut(BaseModel):
     id: int
@@ -25,6 +26,7 @@ class AuditLogOut(BaseModel):
 
     class Config:
         from_attributes = True
+
 
 class PaginatedAuditLogResponse(BaseModel):
     data: List[AuditLogOut]

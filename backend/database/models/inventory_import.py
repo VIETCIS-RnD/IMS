@@ -14,23 +14,42 @@ if TYPE_CHECKING:
 
 class InventoryImport(BaseModel):
     """Model cho bảng InventoryImport - Thông tin tổng quan về một lần nhập kho"""
+
     __tablename__ = "inventory_imports"
-    
+
     voucher_date: Mapped[datetime] = mapped_column(DateTime)
     trans_type: Mapped[int] = mapped_column(Integer)
-    work_shift_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("work_shifts.id"), index=True)
-    supplier_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("suppliers.id"), index=True)
-    branch_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("branches.id"), index=True)
+    work_shift_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("work_shifts.id"), index=True
+    )
+    supplier_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("suppliers.id"), index=True
+    )
+    branch_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("branches.id"), index=True
+    )
     files: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
-    vehicle_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("vehicles.id"), index=True)
+    vehicle_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("vehicles.id"), index=True
+    )
     note: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     import_no: Mapped[int] = mapped_column(Integer)
     import_date: Mapped[datetime] = mapped_column(DateTime)
     source_product: Mapped[int] = mapped_column(Integer)
-    
+
     # Relationships
-    work_shift: Mapped["WorkShift"] = relationship("WorkShift", back_populates="inventory_imports")
-    supplier: Mapped["Supplier"] = relationship("Supplier", back_populates="inventory_imports")
-    branch: Mapped["Branch"] = relationship("Branch", back_populates="inventory_imports")
-    vehicle: Mapped["Vehicle"] = relationship("Vehicle", back_populates="inventory_imports")
-    import_details: Mapped[List["ImportDetail"]] = relationship("ImportDetail", back_populates="inventory_import")
+    work_shift: Mapped["WorkShift"] = relationship(
+        "WorkShift", back_populates="inventory_imports"
+    )
+    supplier: Mapped["Supplier"] = relationship(
+        "Supplier", back_populates="inventory_imports"
+    )
+    branch: Mapped["Branch"] = relationship(
+        "Branch", back_populates="inventory_imports"
+    )
+    vehicle: Mapped["Vehicle"] = relationship(
+        "Vehicle", back_populates="inventory_imports"
+    )
+    import_details: Mapped[List["ImportDetail"]] = relationship(
+        "ImportDetail", back_populates="inventory_import"
+    )

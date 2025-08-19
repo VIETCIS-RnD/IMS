@@ -9,10 +9,13 @@ if TYPE_CHECKING:
 
 class MagneticCard(BaseModel):
     """Model cho bảng MagneticCard - Lưu trữ thông tin về các thẻ từ"""
+
     __tablename__ = "magnetic_cards"
-    
+
     card_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     status: Mapped[int] = mapped_column(Integer)
-    
+
     # Relationships
-    inventory_exports: Mapped[List["InventoryExport"]] = relationship("InventoryExport", back_populates="magnetic_card")
+    inventory_exports: Mapped[List["InventoryExport"]] = relationship(
+        "InventoryExport", back_populates="magnetic_card"
+    )

@@ -4,7 +4,25 @@ from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from database.database import engine, AsyncSessionLocal
 from database.models.base import Base
-from api import (auth, rbac, demo, user, audit_log, tenant, branch, customer, product, supplier, tank, pump, vehicle, magnetic_card, work_shift, inventory_export)
+from api import (
+    auth,
+    rbac,
+    demo,
+    user,
+    audit_log,
+    tenant,
+    branch,
+    customer,
+    product,
+    supplier,
+    tank,
+    pump,
+    vehicle,
+    magnetic_card,
+    work_shift,
+    inventory_export,
+    inventory_import,
+)
 from database.audit_event import register_audit_events  # Đăng ký audit event listener
 
 
@@ -13,18 +31,20 @@ async def lifespan(app: FastAPI):
     # Create tables if they don't exist
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    
+
     # Đăng ký audit event listener cho tất cả các bảng
     register_audit_events()
-    
+
     # Auto seed RBAC (roles, modules, permissions)
     async with AsyncSessionLocal() as db:
         try:
             from database.seeds.auto_seed_data import auto_seed_all
+
             await auto_seed_all(db)
         except Exception as e:
             print(f"Error during seeding: {e}")
     yield
+
 
 app = FastAPI(
     title="FastAPI User Management Base Project",
@@ -74,7 +94,7 @@ app = FastAPI(
     - Xem tại: `/api/audit-logs`
     """,
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
@@ -82,6 +102,7 @@ app = FastAPI(
 @app.get("/")
 async def root():
     return {"message": "Welcome to the API"}
+
 
 # --- API Router with prefix /api ---
 api_router = APIRouter(prefix="/api")
@@ -103,6 +124,7 @@ api_router.include_router(vehicle.router)
 api_router.include_router(magnetic_card.router)
 api_router.include_router(work_shift.router)
 api_router.include_router(inventory_export.router)
+api_router.include_router(inventory_import.router)
 app.include_router(api_router)
 
 

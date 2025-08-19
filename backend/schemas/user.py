@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import List, Optional
 
+
 # Pydantic schemas for user operations
 class UserCreate(BaseModel):
     username: str
@@ -11,6 +12,7 @@ class UserCreate(BaseModel):
     is_active: int = 1
     role: Optional[str] = None
 
+
 class UserUpdate(BaseModel):
     username: Optional[str] = None
     email: Optional[str] = None
@@ -18,6 +20,7 @@ class UserUpdate(BaseModel):
     phone: Optional[str] = None
     is_active: int | None = None
     role: Optional[str] = None
+
 
 class UserResponse(BaseModel):
     id: int
@@ -28,8 +31,10 @@ class UserResponse(BaseModel):
     is_active: int
     roles: list[str] = []
     permissions: dict[str, list[str]] = {}
+
     class Config:
         from_attributes = True
+
 
 class PaginatedUserResponse(BaseModel):
     data: List[UserResponse]
