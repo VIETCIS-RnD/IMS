@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from database.models import AuditLog
 from schemas import PaginatedAuditLogResponse, AuditLogOut
 from typing import Optional
@@ -31,7 +32,7 @@ class AuditLogService:
 
     async def get_all_audit_logs(self, page: int = 1, page_size: int = 10, search: Optional[str] = None) -> PaginatedAuditLogResponse:
         """Lấy tất cả audit logs với phân trang và tìm kiếm"""
-        query = select(AuditLog)
+        query = select(AuditLog).options(selectinload(AuditLog.user))
         if search:
             like = f"%{search}%"
             query = query.filter(
