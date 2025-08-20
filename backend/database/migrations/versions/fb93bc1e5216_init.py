@@ -1,8 +1,8 @@
 """init
 
-Revision ID: acf68061db15
+Revision ID: fb93bc1e5216
 Revises: 
-Create Date: 2025-08-20 16:06:46.741356
+Create Date: 2025-08-20 19:24:09.480283
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'acf68061db15'
+revision: str = 'fb93bc1e5216'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -274,7 +274,6 @@ def upgrade() -> None:
     sa.Column('work_shift_id', sa.BigInteger(), nullable=False),
     sa.Column('supplier_id', sa.BigInteger(), nullable=False),
     sa.Column('branch_id', sa.BigInteger(), nullable=False),
-    sa.Column('files', sa.String(length=1000), nullable=True),
     sa.Column('vehicle_id', sa.BigInteger(), nullable=False),
     sa.Column('note', sa.String(length=300), nullable=True),
     sa.Column('import_no', sa.Integer(), nullable=False),
@@ -363,6 +362,21 @@ def upgrade() -> None:
     op.create_index(op.f('ix_arms_id'), 'arms', ['id'], unique=False)
     op.create_index(op.f('ix_arms_tank_id'), 'arms', ['tank_id'], unique=False)
     op.create_index(op.f('ix_arms_tenant_id'), 'arms', ['tenant_id'], unique=False)
+    op.create_table('files',
+    sa.Column('file_name', sa.String(length=255), nullable=False),
+    sa.Column('file_path', sa.String(length=500), nullable=False),
+    sa.Column('inventory_import_id', sa.BigInteger(), nullable=False),
+    sa.Column('id', sa.BigInteger(), nullable=False),
+    sa.Column('tenant_id', sa.BigInteger(), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.ForeignKeyConstraint(['inventory_import_id'], ['inventory_imports.id'], ),
+    sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_files_id'), 'files', ['id'], unique=False)
+    op.create_index(op.f('ix_files_inventory_import_id'), 'files', ['inventory_import_id'], unique=False)
+    op.create_index(op.f('ix_files_tenant_id'), 'files', ['tenant_id'], unique=False)
     op.create_table('import_detail_compartments',
     sa.Column('inventory_import_id', sa.BigInteger(), nullable=False),
     sa.Column('compartment_id', sa.BigInteger(), nullable=False),
@@ -529,6 +543,10 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_import_detail_compartments_id'), table_name='import_detail_compartments')
     op.drop_index(op.f('ix_import_detail_compartments_compartment_id'), table_name='import_detail_compartments')
     op.drop_table('import_detail_compartments')
+    op.drop_index(op.f('ix_files_tenant_id'), table_name='files')
+    op.drop_index(op.f('ix_files_inventory_import_id'), table_name='files')
+    op.drop_index(op.f('ix_files_id'), table_name='files')
+    op.drop_table('files')
     op.drop_index(op.f('ix_arms_tenant_id'), table_name='arms')
     op.drop_index(op.f('ix_arms_tank_id'), table_name='arms')
     op.drop_index(op.f('ix_arms_id'), table_name='arms')

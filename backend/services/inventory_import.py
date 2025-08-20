@@ -10,6 +10,7 @@ from database.models import (
     Supplier,
     ImportDetail,
     ImportDetailCompartment,
+    File,
 )
 from schemas import (
     InventoryImportCreate,
@@ -54,6 +55,7 @@ class InventoryImportService:
                 ImportDetail.product
             ),
             selectinload(InventoryImport.import_detail_compartments),
+            selectinload(InventoryImport.files),
             selectinload(InventoryImport.supplier),
             selectinload(InventoryImport.work_shift),
             selectinload(InventoryImport.branch),
@@ -105,6 +107,7 @@ class InventoryImportService:
                     ImportDetail.product
                 ),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.files),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
                 selectinload(InventoryImport.branch),
@@ -137,6 +140,7 @@ class InventoryImportService:
                     ImportDetail.product
                 ),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.files),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
                 selectinload(InventoryImport.branch),
@@ -224,7 +228,6 @@ class InventoryImportService:
             work_shift_id=import_data.work_shift_id,
             supplier_id=import_data.supplier_id,
             branch_id=import_data.branch_id,
-            files=import_data.files,
             vehicle_id=import_data.vehicle_id,
             note=import_data.note,
             import_no=import_no,
@@ -271,30 +274,48 @@ class InventoryImportService:
                 )
                 self.db.add(new_compartment_detail)
 
-            await self.db.commit()
+        # Tạo files nếu có
+        if import_data.files_list and len(import_data.files_list) > 0:
+            for i, file_name in enumerate(import_data.files_list):
+                new_file = File(
+                    inventory_import_id=new_import.id,
+                    file_name=file_name,
+                    file_path=f"uploads/files/{new_import.id}_{i}",  # Placeholder path
+                )
+                self.db.add(new_file)
+
+        await self.db.commit()
 
         # Load related data với eager loading
-        result = await self.db.execute(
-            select(InventoryImport)
-            .options(
-                selectinload(InventoryImport.vehicle).selectinload(
-                    Vehicle.vehicle_compartments
-                ),
-                selectinload(InventoryImport.import_details).selectinload(
-                    ImportDetail.product
-                ),
-                selectinload(InventoryImport.import_detail_compartments),
-                selectinload(InventoryImport.supplier),
-                selectinload(InventoryImport.work_shift),
-                selectinload(InventoryImport.branch),
+        try:
+            result = await self.db.execute(
+                select(InventoryImport)
+                .options(
+                    selectinload(InventoryImport.vehicle).selectinload(
+                        Vehicle.vehicle_compartments
+                    ),
+                    selectinload(InventoryImport.import_details).selectinload(
+                        ImportDetail.product
+                    ),
+                    selectinload(InventoryImport.import_detail_compartments),
+                    selectinload(InventoryImport.files),
+                    selectinload(InventoryImport.supplier),
+                    selectinload(InventoryImport.work_shift),
+                    selectinload(InventoryImport.branch),
+                )
+                .filter(InventoryImport.id == new_import.id)
             )
-            .filter(InventoryImport.id == new_import.id)
-        )
-        import_with_relations = result.scalar_one_or_none()
+            import_with_relations = result.scalar_one_or_none()
 
-        if import_with_relations:
-            return InventoryImportUpdateResponse.model_validate(import_with_relations)
-        else:
+            if import_with_relations:
+                return InventoryImportUpdateResponse.model_validate(
+                    import_with_relations
+                )
+            else:
+                return InventoryImportUpdateResponse.model_validate(new_import)
+        except Exception as e:
+            # Fallback nếu có lỗi với eager loading
+            print(f"Error with eager loading: {e}")
             return InventoryImportUpdateResponse.model_validate(new_import)
 
     async def update_inventory_import_for(
@@ -322,8 +343,6 @@ class InventoryImportService:
             import_item.supplier_id = import_data.supplier_id
         if import_data.branch_id is not None:
             import_item.branch_id = import_data.branch_id
-        if import_data.files is not None:
-            import_item.files = import_data.files
         if import_data.vehicle_id is not None:
             import_item.vehicle_id = import_data.vehicle_id
         if import_data.note is not None:
@@ -401,6 +420,25 @@ class InventoryImportService:
                 )
                 self.db.add(new_compartment_detail)
 
+        # Cập nhật files nếu có
+        if import_data.files_list is not None:
+            # Xóa files cũ
+            result = await self.db.execute(
+                select(File).filter(File.inventory_import_id == import_id)
+            )
+            old_files = result.scalars().all()
+            for file_item in old_files:
+                await self.db.delete(file_item)
+
+            # Tạo files mới
+            for i, file_name in enumerate(import_data.files_list):
+                new_file = File(
+                    inventory_import_id=import_id,
+                    file_name=file_name,
+                    file_path=f"uploads/files/{import_id}_{i}",  # Placeholder path
+                )
+                self.db.add(new_file)
+
         await self.db.commit()
 
         # Load related data với eager loading
@@ -414,6 +452,7 @@ class InventoryImportService:
                     ImportDetail.product
                 ),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.files),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
                 selectinload(InventoryImport.branch),
@@ -444,6 +483,7 @@ class InventoryImportService:
                     ImportDetail.product
                 ),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.files),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
                 selectinload(InventoryImport.branch),
@@ -464,6 +504,18 @@ class InventoryImportService:
         if import_item.import_detail_compartments:
             for compartment_detail in list(import_item.import_detail_compartments):
                 await self.db.delete(compartment_detail)
+            await self.db.flush()
+
+        # Xóa các files
+        if import_item.files:
+            from utils.file_handler import FileHandler
+
+            for file_item in list(import_item.files):
+                # Xóa file thực tế từ hệ thống
+                if FileHandler.file_exists(file_item.file_path):
+                    FileHandler.delete_file(file_item.file_path)
+                # Xóa record từ database
+                await self.db.delete(file_item)
             await self.db.flush()
 
         # Sau đó xóa inventory_import

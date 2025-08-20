@@ -19,5 +19,6 @@ from .magnetic_card import *
 from .inventory_import import *
 from .import_detail import *
 from .import_detail_compartment import *
+from .file import *
 from .inventory_export import *
 from .export_detail import *

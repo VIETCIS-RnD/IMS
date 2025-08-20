@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .vehicle import Vehicle
     from .import_detail import ImportDetail
     from .import_detail_compartment import ImportDetailCompartment
+    from .file import File
 
 
 class InventoryImport(BaseModel):
@@ -29,7 +30,6 @@ class InventoryImport(BaseModel):
     branch_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("branches.id"), index=True
     )
-    files: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
     vehicle_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("vehicles.id"), index=True
     )
@@ -57,4 +57,7 @@ class InventoryImport(BaseModel):
     )
     import_detail_compartments: Mapped[List["ImportDetailCompartment"]] = relationship(
         "ImportDetailCompartment", back_populates="inventory_import"
+    )
+    files: Mapped[List["File"]] = relationship(
+        "File", back_populates="inventory_import"
     )

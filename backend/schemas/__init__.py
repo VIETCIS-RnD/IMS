@@ -1,16 +1,17 @@
-from schemas.user import *
-from schemas.demo import *
-from schemas.auth import *
-from schemas.rbac import *
-from schemas.audit_log import *
-from schemas.branch import *
-from schemas.customer import *
-from schemas.product import *
-from schemas.supplier import *
-from schemas.tank import *
-from schemas.arm import *
-from schemas.vehicle import *
-from schemas.work_shift import *
-from schemas.magnetic_card import *
-from schemas.inventory_export import *
-from schemas.inventory_import import *
+from schemas.user import *  # noqa: F403
+from schemas.demo import *  # noqa: F403
+from schemas.auth import *  # noqa: F403
+from schemas.rbac import *  # noqa: F403
+from schemas.audit_log import *  # noqa: F403
+from schemas.branch import *  # noqa: F403
+from schemas.customer import *  # noqa: F403
+from schemas.product import *  # noqa: F403
+from schemas.supplier import *  # noqa: F403
+from schemas.tank import *  # noqa: F403
+from schemas.arm import *  # noqa: F403
+from schemas.vehicle import *  # noqa: F403
+from schemas.work_shift import *  # noqa: F403
+from schemas.magnetic_card import *  # noqa: F403
+from schemas.inventory_export import *  # noqa: F403
+from schemas.inventory_import import *  # noqa: F403
+from schemas.file import *  # noqa: F403

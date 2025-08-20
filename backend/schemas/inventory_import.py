@@ -6,6 +6,7 @@ from .supplier import SupplierResponse
 from .work_shift import WorkShiftSimpleResponse
 from .branch import BranchResponse
 from .product import ProductResponse
+from .file import FileResponse
 
 
 class ImportDetailBase(BaseModel):
@@ -100,7 +101,6 @@ class InventoryImportBase(BaseModel):
     work_shift_id: int = Field(..., description="ID của ca làm việc")
     supplier_id: int = Field(..., description="ID của nhà cung cấp")
     branch_id: int = Field(..., description="ID của chi nhánh")
-    files: Optional[str] = Field(None, max_length=1000, description="File đính kèm")
     vehicle_id: int = Field(..., description="ID của xe")
     note: Optional[str] = Field(None, max_length=300, description="Ghi chú")
     import_no: Optional[int] = Field(None, description="Số nhập kho")
@@ -114,6 +114,7 @@ class InventoryImportCreate(InventoryImportBase):
 
     import_details: List[ImportDetailCreate] = []
     import_detail_compartments: List[ImportDetailCompartmentCreate] = []
+    files_list: List[str] = []  # List of file names
 
 
 class InventoryImportUpdate(BaseModel):
@@ -124,7 +125,6 @@ class InventoryImportUpdate(BaseModel):
     work_shift_id: Optional[int] = Field(None, description="ID của ca làm việc")
     supplier_id: Optional[int] = Field(None, description="ID của nhà cung cấp")
     branch_id: Optional[int] = Field(None, description="ID của chi nhánh")
-    files: Optional[str] = Field(None, max_length=1000, description="File đính kèm")
     vehicle_id: Optional[int] = Field(None, description="ID của xe")
     note: Optional[str] = Field(None, max_length=300, description="Ghi chú")
     import_no: Optional[int] = Field(None, description="Số nhập kho")
@@ -133,6 +133,7 @@ class InventoryImportUpdate(BaseModel):
     source_product: Optional[int] = Field(None, description="Nguồn sản phẩm")
     import_details: Optional[List[ImportDetailCreate]] = None
     import_detail_compartments: Optional[List[ImportDetailCompartmentCreate]] = None
+    files_list: Optional[List[str]] = None  # List of file names for files table
 
 
 class InventoryImportResponse(InventoryImportBase):
@@ -141,6 +142,7 @@ class InventoryImportResponse(InventoryImportBase):
     id: int
     import_details: List[ImportDetailResponse] = []
     import_detail_compartments: List[ImportDetailCompartmentResponse] = []
+    files: List[FileResponse] = []
     vehicle: Optional[VehicleResponse] = None
     supplier: Optional[SupplierResponse] = None
     work_shift: Optional[WorkShiftSimpleResponse] = None
@@ -156,6 +158,7 @@ class InventoryImportUpdateResponse(InventoryImportBase):
     id: int
     import_details: List[ImportDetailResponse] = []
     import_detail_compartments: List[ImportDetailCompartmentResponse] = []
+    files: List[FileResponse] = []
     vehicle: Optional[VehicleResponse] = None
     supplier: Optional[SupplierResponse] = None
     work_shift: Optional[WorkShiftSimpleResponse] = None

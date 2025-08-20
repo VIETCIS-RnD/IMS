@@ -133,6 +133,23 @@ const getNextImportNumber = async (importDate) => {
   return data.next_import;
 };
 
+// File API functions
+const getFilesByInventoryImport = async (inventoryImportId) => {
+  const url = `/api/file-upload/inventory-import/${inventoryImportId}`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách file");
+  return data;
+};
+
+const deleteFile = async (fileId) => {
+  await deleteFetcher(`/api/file-upload/${fileId}`);
+  return true;
+};
+
+const downloadFile = (fileId) => {
+  window.open(`/api/file-upload/download/${fileId}`, "_blank");
+};
+
 export default function InventoryImportManagementPage() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -176,14 +193,18 @@ export default function InventoryImportManagementPage() {
     trans_type: 1,
     source_product: 1,
     note: "",
-    files: "",
     import_details: [],
     import_detail_compartments: [],
+    files_list: [], // List of file names
   });
 
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+
+  // File state
+  const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [selectedFiles, setSelectedFiles] = useState([]);
 
   // Quyền
   const canCreate = useHasPermission("inventory_import", "create");
@@ -289,6 +310,14 @@ export default function InventoryImportManagementPage() {
       // Reload master data để cập nhật trạng thái vehicle
       loadMasterData();
     }
+    // Reset file states
+    setUploadedFiles([]);
+    setSelectedFiles([]);
+    setActiveTab(0);
+    setForm((prev) => ({
+      ...prev,
+      files_list: [],
+    }));
   };
 
   const handleDeleteClick = (importItem) => {
@@ -373,6 +402,61 @@ export default function InventoryImportManagementPage() {
           import_detail_compartments: [],
         }));
       }
+    }
+  };
+
+  // File upload handlers
+  const handleFileSelect = (event) => {
+    const files = Array.from(event.target.files);
+    setSelectedFiles(files);
+
+    // Add file names to form state
+    const fileNames = files.map((file) => file.name);
+    setForm((prev) => ({
+      ...prev,
+      files_list: [...(prev.files_list || []), ...fileNames],
+    }));
+  };
+
+  const handleFileRemove = (index) => {
+    setSelectedFiles(selectedFiles.filter((_, i) => i !== index));
+    setForm((prev) => ({
+      ...prev,
+      files_list: (prev.files_list || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleFileDelete = async (fileId) => {
+    try {
+      await deleteFile(fileId);
+      setSnackbar({
+        open: true,
+        message: "Xóa file thành công",
+        severity: "success",
+      });
+      await loadFiles();
+    } catch (error) {
+      setSnackbar({
+        open: true,
+        message: error.message,
+        severity: "error",
+      });
+    }
+  };
+
+  const handleFileDownload = (fileId) => {
+    downloadFile(fileId);
+  };
+
+  const loadFiles = async () => {
+    if (!formDialog.import?.id) return;
+
+    try {
+      const result = await getFilesByInventoryImport(formDialog.import.id);
+      setUploadedFiles(result.files || []);
+    } catch (error) {
+      console.error("Error loading files:", error);
+      setUploadedFiles([]);
     }
   };
 
@@ -485,10 +569,11 @@ export default function InventoryImportManagementPage() {
             quantity: parseFloat(compartment.quantity) || 0,
           })
         ),
+        files_list: form.files_list, // Include files in submit data
       };
 
       if (isEditMode) {
-        // Khi edit, không gửi import_no (chỉ hiển thị, không cho sửa)
+        // Khi edit, không cần thay đổi gì vì đã dùng files_list
         await updateInventoryImport(formDialog.import.id, submitData);
         handleFormClose(true, "Cập nhật nhập kho thành công");
       } else {
@@ -517,6 +602,13 @@ export default function InventoryImportManagementPage() {
   useEffect(() => {
     loadMasterData();
   }, []);
+
+  // Load files when editing
+  useEffect(() => {
+    if (formDialog.import?.id) {
+      loadFiles();
+    }
+  }, [formDialog.import?.id]);
 
   const formatDateTime = (dateTimeStr) => {
     if (!dateTimeStr) return "";
@@ -904,22 +996,7 @@ export default function InventoryImportManagementPage() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    name="files"
-                    label="File đính kèm"
-                    value={form.files}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    fullWidth
-                    variant="outlined"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 2,
-                      },
-                    }}
-                  />
-                </Grid>
+
                 <Grid item xs={12}>
                   <TextField
                     name="note"
@@ -957,6 +1034,7 @@ export default function InventoryImportManagementPage() {
                 <Tab label="Sản phẩm" />
                 <Tab label="Kiểm định" />
                 <Tab label="Phương tiện" />
+                <Tab label="Tệp đính kèm" />
               </Tabs>
 
               {/* Tab 1: Chi tiết sản phẩm */}
@@ -1573,6 +1651,132 @@ export default function InventoryImportManagementPage() {
                   )}
                 </Box>
               )}
+
+              {/* Tab 4: Tệp đính kèm */}
+              {activeTab === 3 && (
+                <Box>
+                  <Typography
+                    variant="h6"
+                    sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                  >
+                    Tệp đính kèm
+                  </Typography>
+
+                  {/* File selection section */}
+                  <Box sx={{ mb: 3 }}>
+                    <Stack
+                      direction="row"
+                      spacing={2}
+                      alignItems="center"
+                      mb={2}
+                    >
+                      <input
+                        type="file"
+                        multiple
+                        onChange={handleFileSelect}
+                        style={{ display: "none" }}
+                        id="file-upload"
+                        accept="*/*"
+                      />
+                      <label htmlFor="file-upload">
+                        <Button
+                          variant="outlined"
+                          component="span"
+                          startIcon={<IconPlus size={16} />}
+                        >
+                          Chọn file
+                        </Button>
+                      </label>
+                    </Stack>
+
+                    {selectedFiles.length > 0 && (
+                      <Box sx={{ mb: 2 }}>
+                        <Typography variant="subtitle2" mb={1}>
+                          Files đã chọn ({selectedFiles.length}):
+                        </Typography>
+                        {selectedFiles.map((file, index) => (
+                          <Chip
+                            key={index}
+                            label={file.name}
+                            size="small"
+                            sx={{ mr: 1, mb: 1 }}
+                            onDelete={() => handleFileRemove(index)}
+                          />
+                        ))}
+                      </Box>
+                    )}
+                  </Box>
+
+                  {/* Existing files list (for edit mode) */}
+                  {isEditMode && (
+                    <Box>
+                      <Typography variant="subtitle2" mb={2}>
+                        Files hiện tại:
+                      </Typography>
+                      {uploadedFiles.length > 0 ? (
+                        <TableContainer component={Paper}>
+                          <Table size="small">
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Tên file</TableCell>
+                                <TableCell>Ngày tạo</TableCell>
+                                <TableCell align="right">Thao tác</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {uploadedFiles.map((file) => (
+                                <TableRow key={file.id}>
+                                  <TableCell>{file.file_name}</TableCell>
+                                  <TableCell>
+                                    {formatDateTime(file.created_at)}
+                                  </TableCell>
+                                  <TableCell align="right">
+                                    <Stack
+                                      direction="row"
+                                      spacing={1}
+                                      justifyContent="flex-end"
+                                    >
+                                      <Button
+                                        size="small"
+                                        variant="outlined"
+                                        onClick={() =>
+                                          handleFileDownload(file.id)
+                                        }
+                                        startIcon={<IconEye size={14} />}
+                                      >
+                                        Tải xuống
+                                      </Button>
+                                      <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={() =>
+                                          handleFileDelete(file.id)
+                                        }
+                                        startIcon={<IconTrash size={14} />}
+                                      >
+                                        Xóa
+                                      </Button>
+                                    </Stack>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+                      ) : (
+                        <Typography
+                          color="text.secondary"
+                          textAlign="center"
+                          py={4}
+                        >
+                          Chưa có file nào được upload
+                        </Typography>
+                      )}
+                    </Box>
+                  )}
+                </Box>
+              )}
             </Box>
           </DialogContent>
           <DialogActions
@@ -1832,6 +2036,49 @@ export default function InventoryImportManagementPage() {
                               </TableRow>
                             )
                           )}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                )}
+
+              {detailDialog.import.files &&
+                detailDialog.import.files.length > 0 && (
+                  <Box sx={{ mt: 3 }}>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Tệp đính kèm
+                    </Typography>
+                    <TableContainer component={Paper}>
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            <TableCell>Tên file</TableCell>
+                            <TableCell>Ngày tạo</TableCell>
+                            <TableCell align="right">Thao tác</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {detailDialog.import.files.map((file) => (
+                            <TableRow key={file.id}>
+                              <TableCell>{file.file_name}</TableCell>
+                              <TableCell>
+                                {formatDateTime(file.created_at)}
+                              </TableCell>
+                              <TableCell align="right">
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  onClick={() => downloadFile(file.id)}
+                                  startIcon={<IconEye size={14} />}
+                                >
+                                  Tải xuống
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
                         </TableBody>
                       </Table>
                     </TableContainer>

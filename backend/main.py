@@ -22,6 +22,7 @@ from api import (
     work_shift,
     inventory_export,
     inventory_import,
+    file_upload,
 )
 from database.audit_event import register_audit_events  # Đăng ký audit event listener
 
@@ -125,6 +126,7 @@ api_router.include_router(magnetic_card.router)
 api_router.include_router(work_shift.router)
 api_router.include_router(inventory_export.router)
 api_router.include_router(inventory_import.router)
+api_router.include_router(file_upload.router)
 app.include_router(api_router)
 
 
