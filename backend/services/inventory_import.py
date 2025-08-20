@@ -274,15 +274,9 @@ class InventoryImportService:
                 )
                 self.db.add(new_compartment_detail)
 
-        # Tạo files nếu có
-        if import_data.files_list and len(import_data.files_list) > 0:
-            for i, file_name in enumerate(import_data.files_list):
-                new_file = File(
-                    inventory_import_id=new_import.id,
-                    file_name=file_name,
-                    file_path=f"uploads/files/{new_import.id}_{i}",  # Placeholder path
-                )
-                self.db.add(new_file)
+        # Files sẽ được upload riêng sau khi tạo inventory import
+        # Không tạo File records ở đây
+        # Bỏ xử lý files_list vì không cần nữa
 
         await self.db.commit()
 

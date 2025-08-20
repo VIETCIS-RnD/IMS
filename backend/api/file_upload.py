@@ -5,6 +5,7 @@ from fastapi import (
     UploadFile,
     File as FastAPIFile,
     status,
+    Query,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 from database.database import get_async_db
@@ -102,7 +103,6 @@ async def delete_file(
 async def download_file(
     file_id: int,
     db: AsyncSession = Depends(get_async_db),
-    current_user: User = Depends(get_current_user),
 ):
     """
     Download file theo ID
@@ -162,4 +162,33 @@ async def get_files_by_inventory_import(
             }
             for file in files
         ],
+    }
+
+
+@router.get("/file/{file_id}")
+async def get_file_by_id(
+    file_id: int,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lấy thông tin file theo ID
+    """
+    from sqlalchemy import select
+
+    # Lấy file record từ database
+    result = await db.execute(select(FileModel).filter(FileModel.id == file_id))
+    file_record = result.scalar_one_or_none()
+
+    if not file_record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="File không tồn tại"
+        )
+
+    return {
+        "id": file_record.id,
+        "file_name": file_record.file_name,
+        "file_path": file_record.file_path,
+        "inventory_import_id": file_record.inventory_import_id,
+        "created_at": file_record.created_at,
     }

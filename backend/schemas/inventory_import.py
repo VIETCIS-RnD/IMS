@@ -114,7 +114,7 @@ class InventoryImportCreate(InventoryImportBase):
 
     import_details: List[ImportDetailCreate] = []
     import_detail_compartments: List[ImportDetailCompartmentCreate] = []
-    files_list: List[str] = []  # List of file names
+    # files_list không cần nữa vì sẽ upload file riêng
 
 
 class InventoryImportUpdate(BaseModel):

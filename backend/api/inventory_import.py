@@ -1,4 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+    UploadFile,
+    File as FastAPIFile,
+    Form,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from database.database import get_async_db
@@ -6,6 +15,8 @@ from dependencies.auth import get_current_user
 from dependencies.tenant import get_current_tenant
 from database.models import User, Tenant
 from services.inventory_import import InventoryImportService
+from utils.file_handler import FileHandler
+from database.models import File as FileModel
 from schemas import (
     InventoryImportCreate,
     InventoryImportUpdate,
@@ -96,6 +107,89 @@ async def create_inventory_import(
         import_item = await service.create_inventory_import_for(
             current_user.id, import_data
         )
+        return import_item
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
+
+@router.post(
+    "/with-files",
+    response_model=InventoryImportUpdateResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_inventory_import_with_files(
+    work_shift_id: int = Form(...),
+    branch_id: int = Form(...),
+    vehicle_id: int = Form(...),
+    supplier_id: int = Form(...),
+    trans_type: int = Form(...),
+    source_product: int = Form(...),
+    voucher_date: str = Form(...),
+    import_date: str = Form(...),
+    import_code: str = Form(""),
+    note: str = Form(""),
+    import_details: str = Form("[]"),  # JSON string
+    import_detail_compartments: str = Form("[]"),  # JSON string
+    files: list[UploadFile] = FastAPIFile([]),
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Tạo inventory import mới với file upload"""
+    try:
+        import json
+
+        # Parse JSON strings
+        import_details_data = json.loads(import_details)
+        import_detail_compartments_data = json.loads(import_detail_compartments)
+
+        # Tạo import data
+        import_data = InventoryImportCreate(
+            work_shift_id=work_shift_id,
+            branch_id=branch_id,
+            vehicle_id=vehicle_id,
+            supplier_id=supplier_id,
+            trans_type=trans_type,
+            source_product=source_product,
+            voucher_date=voucher_date,
+            import_date=import_date,
+            import_code=import_code,
+            note=note,
+            import_details=import_details_data,
+            import_detail_compartments=import_detail_compartments_data,
+        )
+
+        # Tạo inventory import
+        service = InventoryImportService(db)
+        import_item = await service.create_inventory_import_for(
+            current_user.id, import_data
+        )
+
+        # Upload files nếu có
+        if files:
+            for file in files:
+                if file.filename:
+                    # Tạo record File trong database
+                    file_record = FileModel(
+                        file_name=file.filename,
+                        file_path="",  # Sẽ cập nhật sau
+                        inventory_import_id=import_item.id,
+                    )
+                    db.add(file_record)
+                    await db.flush()  # Để lấy ID
+
+                    # Lưu file vào hệ thống
+                    original_filename, file_path = FileHandler.save_uploaded_file(
+                        file, file_record.id
+                    )
+
+                    # Cập nhật file_path trong database
+                    file_record.file_path = file_path
+                    await db.commit()
+
         return import_item
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

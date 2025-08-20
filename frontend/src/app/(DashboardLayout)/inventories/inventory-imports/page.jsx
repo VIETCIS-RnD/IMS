@@ -51,6 +51,7 @@ import {
   deleteFetcher,
 } from "@/app/api/globalFetcher";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+import { useAuth } from "@/app/context/AuthContext";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -146,11 +147,21 @@ const deleteFile = async (fileId) => {
   return true;
 };
 
-const downloadFile = (fileId) => {
-  window.open(`/api/file-upload/download/${fileId}`, "_blank");
+const downloadFile = async (fileId) => {
+  try {
+    // Tạo download link đơn giản
+    const downloadUrl = `/api/file-upload/download/${fileId}`;
+
+    // Mở trong tab mới
+    window.open(downloadUrl, "_blank");
+  } catch (error) {
+    console.error("Error downloading file:", error);
+    alert("Lỗi khi tải xuống file: " + error.message);
+  }
 };
 
 export default function InventoryImportManagementPage() {
+  const { getAccessToken } = useAuth();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -444,10 +455,6 @@ export default function InventoryImportManagementPage() {
     }
   };
 
-  const handleFileDownload = (fileId) => {
-    downloadFile(fileId);
-  };
-
   const loadFiles = async () => {
     if (!formDialog.import?.id) return;
 
@@ -537,48 +544,117 @@ export default function InventoryImportManagementPage() {
     setFormLoading(true);
 
     try {
-      const submitData = {
-        ...form,
-        work_shift_id: parseInt(form.work_shift_id),
-        branch_id: parseInt(form.branch_id),
-        vehicle_id: parseInt(form.vehicle_id),
-        supplier_id: parseInt(form.supplier_id),
-        trans_type: parseInt(form.trans_type),
-        source_product: parseInt(form.source_product),
-        import_details: form.import_details.map((detail) => ({
-          ...detail,
-          product_id: parseInt(detail.product_id),
-          temperature: parseFloat(detail.temperature) || null,
-          density: parseFloat(detail.density) || null,
-          vcf: parseFloat(detail.vcf) || null,
-          wcf: parseFloat(detail.wcf) || null,
-          quantity: parseFloat(detail.quantity) || null,
-          ltt: parseFloat(detail.ltt) || null,
-          l15: parseFloat(detail.l15) || null,
-          kilogram: parseFloat(detail.kilogram) || null,
-          appraisal_date: detail.appraisal_date || null,
-          ltt_appraisal: parseFloat(detail.ltt_appraisal) || null,
-          l15_appraisal: parseFloat(detail.l15_appraisal) || null,
-          kilogram_appraisal: parseFloat(detail.kilogram_appraisal) || null,
-        })),
-        import_detail_compartments: form.import_detail_compartments.map(
-          (compartment) => ({
-            ...compartment,
-            compartment_id: parseInt(compartment.compartment_id),
-            vehicle_id: parseInt(compartment.vehicle_id),
-            quantity: parseFloat(compartment.quantity) || 0,
-          })
-        ),
-        files_list: form.files_list, // Include files in submit data
-      };
-
       if (isEditMode) {
-        // Khi edit, không cần thay đổi gì vì đã dùng files_list
+        // Khi edit, gửi data thông thường
+        const submitData = {
+          ...form,
+          work_shift_id: parseInt(form.work_shift_id),
+          branch_id: parseInt(form.branch_id),
+          vehicle_id: parseInt(form.vehicle_id),
+          supplier_id: parseInt(form.supplier_id),
+          trans_type: parseInt(form.trans_type),
+          source_product: parseInt(form.source_product),
+          import_details: form.import_details.map((detail) => ({
+            ...detail,
+            product_id: parseInt(detail.product_id),
+            temperature: parseFloat(detail.temperature) || null,
+            density: parseFloat(detail.density) || null,
+            vcf: parseFloat(detail.vcf) || null,
+            wcf: parseFloat(detail.wcf) || null,
+            quantity: parseFloat(detail.quantity) || null,
+            ltt: parseFloat(detail.ltt) || null,
+            l15: parseFloat(detail.l15) || null,
+            kilogram: parseFloat(detail.kilogram) || null,
+            appraisal_date: detail.appraisal_date || null,
+            ltt_appraisal: parseFloat(detail.ltt_appraisal) || null,
+            l15_appraisal: parseFloat(detail.l15_appraisal) || null,
+            kilogram_appraisal: parseFloat(detail.kilogram_appraisal) || null,
+          })),
+          import_detail_compartments: form.import_detail_compartments.map(
+            (compartment) => ({
+              ...compartment,
+              compartment_id: parseInt(compartment.compartment_id),
+              vehicle_id: parseInt(compartment.vehicle_id),
+              quantity: parseFloat(compartment.quantity) || 0,
+            })
+          ),
+        };
+
         await updateInventoryImport(formDialog.import.id, submitData);
         handleFormClose(true, "Cập nhật nhập kho thành công");
       } else {
-        // Khi tạo mới, không gửi import_no (backend sẽ tự tạo)
-        await createInventoryImport(submitData);
+        // Khi tạo mới, gửi FormData với file
+        const formData = new FormData();
+
+        // Thêm các field cơ bản
+        formData.append("work_shift_id", parseInt(form.work_shift_id));
+        formData.append("branch_id", parseInt(form.branch_id));
+        formData.append("vehicle_id", parseInt(form.vehicle_id));
+        formData.append("supplier_id", parseInt(form.supplier_id));
+        formData.append("trans_type", parseInt(form.trans_type));
+        formData.append("source_product", parseInt(form.source_product));
+        formData.append("voucher_date", form.voucher_date);
+        formData.append("import_date", form.import_date);
+        formData.append("import_code", form.import_code);
+        formData.append("note", form.note || "");
+
+        // Thêm import details
+        formData.append(
+          "import_details",
+          JSON.stringify(
+            form.import_details.map((detail) => ({
+              ...detail,
+              product_id: parseInt(detail.product_id),
+              temperature: parseFloat(detail.temperature) || null,
+              density: parseFloat(detail.density) || null,
+              vcf: parseFloat(detail.vcf) || null,
+              wcf: parseFloat(detail.wcf) || null,
+              quantity: parseFloat(detail.quantity) || null,
+              ltt: parseFloat(detail.ltt) || null,
+              l15: parseFloat(detail.l15) || null,
+              kilogram: parseFloat(detail.kilogram) || null,
+              appraisal_date: detail.appraisal_date || null,
+              ltt_appraisal: parseFloat(detail.ltt_appraisal) || null,
+              l15_appraisal: parseFloat(detail.l15_appraisal) || null,
+              kilogram_appraisal: parseFloat(detail.kilogram_appraisal) || null,
+            }))
+          )
+        );
+
+        // Thêm import detail compartments
+        formData.append(
+          "import_detail_compartments",
+          JSON.stringify(
+            form.import_detail_compartments.map((compartment) => ({
+              ...compartment,
+              compartment_id: parseInt(compartment.compartment_id),
+              vehicle_id: parseInt(compartment.vehicle_id),
+              quantity: parseFloat(compartment.quantity) || 0,
+            }))
+          )
+        );
+
+        // Thêm files
+        selectedFiles.forEach((file) => {
+          formData.append("files", file);
+        });
+
+        // Gọi API tạo inventory import với file
+        const token = getAccessToken();
+        const response = await fetch("/api/inventory-imports/with-files", {
+          method: "POST",
+          headers: {
+            // Không set Content-Type để browser tự set cho FormData
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || "Lỗi khi tạo nhập kho");
+        }
+
         handleFormClose(true, "Tạo nhập kho thành công");
       }
     } catch (error) {
@@ -1739,9 +1815,7 @@ export default function InventoryImportManagementPage() {
                                       <Button
                                         size="small"
                                         variant="outlined"
-                                        onClick={() =>
-                                          handleFileDownload(file.id)
-                                        }
+                                        onClick={() => downloadFile(file.id)}
                                         startIcon={<IconEye size={14} />}
                                       >
                                         Tải xuống
