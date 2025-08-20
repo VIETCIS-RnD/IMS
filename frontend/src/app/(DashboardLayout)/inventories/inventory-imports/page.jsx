@@ -149,13 +149,34 @@ const deleteFile = async (fileId) => {
 
 const downloadFile = async (fileId, token) => {
   try {
-    // Tạo download link với token
-    const downloadUrl = `/api/file-upload/download/${fileId}?token=${encodeURIComponent(
-      token
-    )}`;
+    // Sử dụng fetch với Authorization header
+    const response = await fetch(`/api/file-upload/download/${fileId}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-    // Mở trong tab mới
-    window.open(downloadUrl, "_blank");
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Lấy blob từ response
+    const blob = await response.blob();
+
+    // Tạo URL cho blob
+    const url = window.URL.createObjectURL(blob);
+
+    // Tạo link để download
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = ""; // Browser sẽ sử dụng tên file từ response header
+    document.body.appendChild(a);
+    a.click();
+
+    // Cleanup
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   } catch (error) {
     console.error("Error downloading file:", error);
     alert("Lỗi khi tải xuống file: " + error.message);
