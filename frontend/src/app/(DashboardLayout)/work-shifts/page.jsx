@@ -47,7 +47,8 @@ const fetchWorkShifts = async (page, pageSize, searchDate) => {
     searchDate ? `&search_date=${searchDate}` : ""
   }`;
   const data = await getFetcher(url);
-  if (!data) throw new Error("Lỗi khi tải danh sách ca làm việc hoặc chưa đăng nhập");
+  if (!data)
+    throw new Error("Lỗi khi tải danh sách ca làm việc hoặc chưa đăng nhập");
   return data;
 };
 
@@ -70,14 +71,20 @@ const updateWorkShift = async (id, workShiftData) => {
   return data;
 };
 
-const updatePumpDetail = async (workShiftId, pumpId, pumpData) => {
-  const data = await putFetcher(`/api/work-shifts/${workShiftId}/pumps/${pumpId}`, pumpData);
-  if (!data) throw new Error("Lỗi khi cập nhật chi tiết pump");
+const updateArmDetail = async (workShiftId, armId, armData) => {
+  const data = await putFetcher(
+    `/api/work-shifts/${workShiftId}/arms/${armId}`,
+    armData
+  );
+  if (!data) throw new Error("Lỗi khi cập nhật chi tiết arm");
   return data;
 };
 
 const updateTankDetail = async (workShiftId, tankId, tankData) => {
-  const data = await putFetcher(`/api/work-shifts/${workShiftId}/tanks/${tankId}`, tankData);
+  const data = await putFetcher(
+    `/api/work-shifts/${workShiftId}/tanks/${tankId}`,
+    tankData
+  );
   if (!data) throw new Error("Lỗi khi cập nhật chi tiết tank");
   return data;
 };
@@ -166,7 +173,7 @@ export default function WorkShiftManagementPage() {
       const workShiftsData = data.data || [];
       setWorkShifts(workShiftsData);
       setRowCount(data.total || 0);
-      
+
       // Tự động chọn ca mới nhất nếu chưa có ca nào được chọn hoặc khi selectLatest = true
       if (workShiftsData.length > 0 && (!selectedWorkShift || selectLatest)) {
         const latestWorkShift = workShiftsData[0]; // Ca đầu tiên là ca mới nhất (đã sort theo date desc, shift_number desc)
@@ -209,59 +216,55 @@ export default function WorkShiftManagementPage() {
     }
   }, [selectedWorkShift?.id]);
 
-  // Handle pump detail updates
-  const handlePumpDetailUpdate = (pumpId, field, value) => {
+  // Handle arm detail updates
+  const handleArmDetailUpdate = (armId, field, value) => {
     if (!isEditing) return;
-    
+
     const numValue = parseFloat(value) || 0;
-    
-    setEditedData(prev => ({
+
+    setEditedData((prev) => ({
       ...prev,
-      pumps: {
-        ...prev.pumps,
-        [pumpId]: {
-          ...prev.pumps?.[pumpId],
-          [field]: numValue
-        }
-      }
+      arms: {
+        ...prev.arms,
+        [armId]: {
+          ...prev.arms?.[armId],
+          [field]: numValue,
+        },
+      },
     }));
-    
+
     // Update selectedWorkShift để UI hiển thị ngay lập tức
-    setSelectedWorkShift(prev => ({
+    setSelectedWorkShift((prev) => ({
       ...prev,
-      pump_details: prev.pump_details.map(pd => 
-        pd.pump_id === pumpId 
-          ? { ...pd, [field]: numValue }
-          : pd
-      )
+      arm_details: prev.arm_details.map((pd) =>
+        pd.arm_id === armId ? { ...pd, [field]: numValue } : pd
+      ),
     }));
   };
 
   // Handle tank detail update
   const handleTankDetailUpdate = (tankId, field, value) => {
     if (!isEditing) return;
-    
+
     const numValue = parseFloat(value) || 0;
-    
-    setEditedData(prev => ({
+
+    setEditedData((prev) => ({
       ...prev,
       tanks: {
         ...prev.tanks,
         [tankId]: {
           ...prev.tanks?.[tankId],
-          [field]: numValue
-        }
-      }
+          [field]: numValue,
+        },
+      },
     }));
-    
+
     // Update selectedWorkShift để UI hiển thị ngay lập tức
-    setSelectedWorkShift(prev => ({
+    setSelectedWorkShift((prev) => ({
       ...prev,
-      tank_details: prev.tank_details.map(td => 
-        td.tank_id === tankId 
-          ? { ...td, [field]: numValue }
-          : td
-      )
+      tank_details: prev.tank_details.map((td) =>
+        td.tank_id === tankId ? { ...td, [field]: numValue } : td
+      ),
     }));
   };
 
@@ -277,44 +280,48 @@ export default function WorkShiftManagementPage() {
         workShift: {
           sealing_staff: selectedWorkShift?.sealing_staff || "",
           ticket_writer: selectedWorkShift?.ticket_writer || "",
-          warehouse_manager: selectedWorkShift?.warehouse_manager || ""
-        }
+          warehouse_manager: selectedWorkShift?.warehouse_manager || "",
+        },
       });
     }
   };
 
   const handleSave = async () => {
     if (!selectedWorkShift) return;
-    
+
     try {
       setLoading(true);
-      
+
       // Lưu work shift info
       if (editedData.workShift) {
         await updateWorkShift(selectedWorkShift.id, editedData.workShift);
       }
-      
-      // Lưu pump details
-      if (editedData.pumps) {
-        for (const [pumpId, pumpData] of Object.entries(editedData.pumps)) {
-          await updatePumpDetail(selectedWorkShift.id, parseInt(pumpId), pumpData);
+
+      // Lưu arm details
+      if (editedData.arms) {
+        for (const [armId, armData] of Object.entries(editedData.arms)) {
+          await updateArmDetail(selectedWorkShift.id, parseInt(armId), armData);
         }
       }
-      
+
       // Lưu tank details
       if (editedData.tanks) {
         for (const [tankId, tankData] of Object.entries(editedData.tanks)) {
-          await updateTankDetail(selectedWorkShift.id, parseInt(tankId), tankData);
+          await updateTankDetail(
+            selectedWorkShift.id,
+            parseInt(tankId),
+            tankData
+          );
         }
       }
-      
+
       // Reload data
       await loadWorkShiftDetail(selectedWorkShift.id);
-      
+
       // Reset edit mode
       setIsEditing(false);
       setEditedData({});
-      
+
       setSnackbar({
         open: true,
         message: "Lưu thành công",
@@ -329,19 +336,19 @@ export default function WorkShiftManagementPage() {
 
   const handleWorkShiftUpdate = (field, value) => {
     if (!isEditing) return;
-    
-    setEditedData(prev => ({
+
+    setEditedData((prev) => ({
       ...prev,
       workShift: {
         ...prev.workShift,
-        [field]: value
-      }
+        [field]: value,
+      },
     }));
-    
+
     // Update selectedWorkShift để UI hiển thị ngay lập tức
-    setSelectedWorkShift(prev => ({
+    setSelectedWorkShift((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -366,7 +373,12 @@ export default function WorkShiftManagementPage() {
       {/* Header with shift selection and actions */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
-          <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+          <Stack
+            direction="row"
+            spacing={2}
+            alignItems="center"
+            justifyContent="space-between"
+          >
             <Stack direction="row" spacing={2} alignItems="center">
               <Typography variant="h6">Ca:</Typography>
               <FormControl sx={{ minWidth: 200 }} size="small">
@@ -374,7 +386,9 @@ export default function WorkShiftManagementPage() {
                 <Select
                   value={selectedWorkShift?.id || ""}
                   onChange={(e) => {
-                    const workShift = workShifts.find(ws => ws.id === e.target.value);
+                    const workShift = workShifts.find(
+                      (ws) => ws.id === e.target.value
+                    );
                     setSelectedWorkShift(workShift);
                     if (workShift) {
                       loadWorkShiftDetail(workShift.id);
@@ -384,7 +398,8 @@ export default function WorkShiftManagementPage() {
                 >
                   {workShifts.map((workShift) => (
                     <MenuItem key={workShift.id} value={workShift.id}>
-                      Ca {workShift.shift_number}, {formatDate(workShift.shift_start_time)}
+                      Ca {workShift.shift_number},{" "}
+                      {formatDate(workShift.shift_start_time)}
                     </MenuItem>
                   ))}
                 </Select>
@@ -411,16 +426,16 @@ export default function WorkShiftManagementPage() {
                 </>
               )}
             </Stack>
-                         {canCreate && (
-               <Button
-                 variant="contained"
-                 startIcon={<AddIcon />}
-                 onClick={handleAddClick}
-                 disabled={loading}
-               >
-                 MỞ CA +
-               </Button>
-             )}
+            {canCreate && (
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                onClick={handleAddClick}
+                disabled={loading}
+              >
+                MỞ CA +
+              </Button>
+            )}
           </Stack>
         </CardContent>
       </Card>
@@ -429,12 +444,16 @@ export default function WorkShiftManagementPage() {
       {selectedWorkShift && (
         <Card>
           <CardContent>
-            <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)} sx={{ mb: 3 }}>
+            <Tabs
+              value={activeTab}
+              onChange={(e, newValue) => setActiveTab(newValue)}
+              sx={{ mb: 3 }}
+            >
               <Tab label="SỐ ĐO CẦN XUẤT" />
               <Tab label="SỐ ĐO BỂ" />
             </Tabs>
 
-            {/* Pump Details Tab */}
+            {/* Arm Details Tab */}
             {activeTab === 0 && (
               <TableContainer component={Paper}>
                 <Table>
@@ -448,53 +467,89 @@ export default function WorkShiftManagementPage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {selectedWorkShift.pump_details?.map((pumpDetail) => (
-                      <TableRow key={pumpDetail.id}>
-                        <TableCell>{pumpDetail.pump_code || `P${pumpDetail.pump_id}`}</TableCell>
+                    {selectedWorkShift.arm_details?.map((armDetail) => (
+                      <TableRow key={armDetail.id}>
+                        <TableCell>
+                          {armDetail.arm_code || `P${armDetail.arm_id}`}
+                        </TableCell>
                         <TableCell>
                           <TextField
                             type="number"
-                            value={pumpDetail.initial_reading || 0}
-                            onChange={(e) => handlePumpDetailUpdate(pumpDetail.pump_id, "initial_reading", e.target.value)}
+                            value={armDetail.initial_reading || 0}
+                            onChange={(e) =>
+                              handleArmDetailUpdate(
+                                armDetail.arm_id,
+                                "initial_reading",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                             InputProps={{
-                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  L
+                                </InputAdornment>
+                              ),
                             }}
                           />
                         </TableCell>
                         <TableCell>
                           <TextField
                             type="number"
-                            value={pumpDetail.final_reading || 0}
-                            onChange={(e) => handlePumpDetailUpdate(pumpDetail.pump_id, "final_reading", e.target.value)}
+                            value={armDetail.final_reading || 0}
+                            onChange={(e) =>
+                              handleArmDetailUpdate(
+                                armDetail.arm_id,
+                                "final_reading",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                             InputProps={{
-                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  L
+                                </InputAdornment>
+                              ),
                             }}
                           />
                         </TableCell>
                         <TableCell>
                           <TextField
                             type="number"
-                            value={pumpDetail.trial_export || 0}
-                            onChange={(e) => handlePumpDetailUpdate(pumpDetail.pump_id, "trial_export", e.target.value)}
+                            value={armDetail.trial_export || 0}
+                            onChange={(e) =>
+                              handleArmDetailUpdate(
+                                armDetail.arm_id,
+                                "trial_export",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                             InputProps={{
-                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  L
+                                </InputAdornment>
+                              ),
                             }}
                           />
                         </TableCell>
                         <TableCell>
                           <TextField
                             type="number"
-                            value={pumpDetail.export_quantity || 0}
+                            value={armDetail.export_quantity || 0}
                             disabled
                             size="small"
                             InputProps={{
-                              endAdornment: <InputAdornment position="end">L</InputAdornment>,
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  L
+                                </InputAdornment>
+                              ),
                             }}
                           />
                         </TableCell>
@@ -536,12 +591,20 @@ export default function WorkShiftManagementPage() {
                   <TableBody>
                     {selectedWorkShift.tank_details?.map((tankDetail) => (
                       <TableRow key={tankDetail.id}>
-                        <TableCell>{tankDetail.tank_code || `T${tankDetail.tank_id}`}</TableCell>
+                        <TableCell>
+                          {tankDetail.tank_code || `T${tankDetail.tank_id}`}
+                        </TableCell>
                         <TableCell>
                           <TextField
                             type="number"
                             value={tankDetail.height_overall || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "height_overall", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "height_overall",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -550,7 +613,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.height_water || ""}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "height_water", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "height_water",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                             placeholder=""
@@ -560,7 +629,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.temperature || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "temperature", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "temperature",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -569,7 +644,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.specific_gravity || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "specific_gravity", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "specific_gravity",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -578,7 +659,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.vcf || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "vcf", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "vcf",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -587,7 +674,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.volume_overall || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "volume_overall", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "volume_overall",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -596,7 +689,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.volume_water || ""}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "volume_water", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "volume_water",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                             placeholder=""
@@ -606,7 +705,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.volume_pipeline || ""}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "volume_pipeline", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "volume_pipeline",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                             placeholder=""
@@ -616,7 +721,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.conversion_ltt || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "conversion_ltt", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "conversion_ltt",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -625,7 +736,13 @@ export default function WorkShiftManagementPage() {
                           <TextField
                             type="number"
                             value={tankDetail.conversion_l15 || 0}
-                            onChange={(e) => handleTankDetailUpdate(tankDetail.tank_id, "conversion_l15", e.target.value)}
+                            onChange={(e) =>
+                              handleTankDetailUpdate(
+                                tankDetail.tank_id,
+                                "conversion_l15",
+                                e.target.value
+                              )
+                            }
                             size="small"
                             disabled={!isEditing}
                           />
@@ -647,7 +764,9 @@ export default function WorkShiftManagementPage() {
                   <TextField
                     label="Nhân viên niêm"
                     value={selectedWorkShift.sealing_staff || ""}
-                    onChange={(e) => handleWorkShiftUpdate("sealing_staff", e.target.value)}
+                    onChange={(e) =>
+                      handleWorkShiftUpdate("sealing_staff", e.target.value)
+                    }
                     size="small"
                     fullWidth
                     disabled={!isEditing}
@@ -655,7 +774,9 @@ export default function WorkShiftManagementPage() {
                   <TextField
                     label="Người viết phiếu"
                     value={selectedWorkShift.ticket_writer || ""}
-                    onChange={(e) => handleWorkShiftUpdate("ticket_writer", e.target.value)}
+                    onChange={(e) =>
+                      handleWorkShiftUpdate("ticket_writer", e.target.value)
+                    }
                     size="small"
                     fullWidth
                     disabled={!isEditing}
@@ -663,7 +784,9 @@ export default function WorkShiftManagementPage() {
                   <TextField
                     label="Phụ trách kho"
                     value={selectedWorkShift.warehouse_manager || ""}
-                    onChange={(e) => handleWorkShiftUpdate("warehouse_manager", e.target.value)}
+                    onChange={(e) =>
+                      handleWorkShiftUpdate("warehouse_manager", e.target.value)
+                    }
                     size="small"
                     fullWidth
                     disabled={!isEditing}
@@ -708,12 +831,13 @@ export default function WorkShiftManagementPage() {
       </Dialog>
 
       {/* Create Confirmation Dialog */}
-      <Dialog open={createConfirmOpen} onClose={() => setCreateConfirmOpen(false)}>
+      <Dialog
+        open={createConfirmOpen}
+        onClose={() => setCreateConfirmOpen(false)}
+      >
         <DialogTitle>Xác nhận mở ca mới</DialogTitle>
         <DialogContent>
-          <Typography>
-            Bạn có muốn chốt ca cũ và mở ca mới không?
-          </Typography>
+          <Typography>Bạn có muốn chốt ca cũ và mở ca mới không?</Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setCreateConfirmOpen(false)}>Hủy</Button>

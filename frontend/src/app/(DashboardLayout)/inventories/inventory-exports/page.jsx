@@ -107,10 +107,10 @@ const fetchCustomers = async () => {
   return { data };
 };
 
-const fetchPumps = async () => {
-  const url = `/api/pumps/list`;
+const fetchArms = async () => {
+  const url = `/api/arms/list`;
   const data = await getFetcher(url);
-  if (!data) throw new Error("Lỗi khi tải danh sách pump");
+  if (!data) throw new Error("Lỗi khi tải danh sách arm");
   return { data };
 };
 
@@ -167,7 +167,7 @@ export default function InventoryExportManagementPage() {
   const [branches, setBranches] = useState([]);
   const [products, setProducts] = useState([]);
   const [customers, setCustomers] = useState([]);
-  const [pumps, setPumps] = useState([]);
+  const [arms, setArms] = useState([]);
   const [magneticCards, setMagneticCards] = useState([]);
 
   // Form state
@@ -312,7 +312,7 @@ export default function InventoryExportManagementPage() {
         branchesData,
         productsData,
         customersData,
-        pumpsData,
+        armsData,
         magneticCardsData,
       ] = await Promise.all([
         fetchVehicles(),
@@ -320,7 +320,7 @@ export default function InventoryExportManagementPage() {
         fetchBranches(),
         fetchProducts(),
         fetchCustomers(),
-        fetchPumps(),
+        fetchArms(),
         fetchMagneticCards(),
       ]);
 
@@ -329,7 +329,7 @@ export default function InventoryExportManagementPage() {
       setBranches(branchesData.data || []);
       setProducts(productsData.data || []);
       setCustomers(customersData.data || []);
-      setPumps(pumpsData.data || []);
+      setArms(armsData.data || []);
       setMagneticCards(magneticCardsData.data || []);
     } catch (error) {
       setSnackbar({ open: true, message: error.message, severity: "error" });

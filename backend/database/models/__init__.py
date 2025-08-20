@@ -6,12 +6,12 @@ from .user import *
 from .audit_log import *
 from .product import *
 from .tank import *
-from .pump import *
+from .arm import *
 from .customer import *
 from .supplier import *
 from .branch import *
 from .work_shift import *
-from .work_shift_pump_detail import *
+from .work_shift_arm_detail import *
 from .work_shift_tank_detail import *
 from .vehicle import *
 from .vehicle_compartment import *

@@ -27,26 +27,27 @@ import {
   putFetcher,
   deleteFetcher,
 } from "@/app/api/globalFetcher";
-import PumpThemeTable from "./PumpThemeTable";
+import ArmThemeTable from "./ArmThemeTable";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 import { getTanks } from "@/app/api/tanks";
 
-const fetchPumps = async (page, pageSize, search) => {
-  const url = `/api/pumps?page=${page + 1}&page_size=${pageSize}&search=${
+const fetchArms = async (page, pageSize, search) => {
+  const url = `/api/arms?page=${page + 1}&page_size=${pageSize}&search=${
     search || ""
   }`;
   const data = await getFetcher(url);
-  if (!data) throw new Error("Lỗi khi tải danh sách cần xuất hoặc chưa đăng nhập");
+  if (!data)
+    throw new Error("Lỗi khi tải danh sách cần xuất hoặc chưa đăng nhập");
   return data;
 };
 
-const deletePump = async (id) => {
-  const url = `/api/pumps/${id}`;
+const deleteArm = async (id) => {
+  const url = `/api/arms/${id}`;
   await deleteFetcher(url);
   return true;
 };
 
-export default function PumpManagementPage() {
+export default function ArmManagementPage() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -58,7 +59,7 @@ export default function PumpManagementPage() {
   const [menuRow, setMenuRow] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
-  const [formDialog, setFormDialog] = useState({ open: false, pump: null });
+  const [formDialog, setFormDialog] = useState({ open: false, arm: null });
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -67,9 +68,9 @@ export default function PumpManagementPage() {
   const [tanks, setTanks] = useState([]);
 
   // Quyền
-  const canCreate = useHasPermission("pump", "create");
-  const canUpdate = useHasPermission("pump", "update");
-  const canDelete = useHasPermission("pump", "delete");
+  const canCreate = useHasPermission("arm", "create");
+  const canUpdate = useHasPermission("arm", "update");
+  const canDelete = useHasPermission("arm", "delete");
 
   const openMenu = Boolean(anchorEl);
   const handleMenuClick = (event, row) => {
@@ -81,24 +82,24 @@ export default function PumpManagementPage() {
     setMenuRow(null);
   };
   const handleAdd = () => {
-    setFormDialog({ open: true, pump: null });
+    setFormDialog({ open: true, arm: null });
   };
-  const handleEdit = (pump) => {
-    setFormDialog({ open: true, pump });
+  const handleEdit = (arm) => {
+    setFormDialog({ open: true, arm });
   };
   const handleFormClose = (success, msg, severity = "success") => {
-    setFormDialog({ open: false, pump: null });
+    setFormDialog({ open: false, arm: null });
     if (msg) setSnackbar({ open: true, message: msg, severity });
     if (success) loadData();
   };
-  const handleDeleteClick = (pump) => {
-    setDeleteId(pump.id);
+  const handleDeleteClick = (arm) => {
+    setDeleteId(arm.id);
     setConfirmOpen(true);
     handleMenuClose();
   };
   const handleDelete = async () => {
     try {
-      await deletePump(deleteId);
+      await deleteArm(deleteId);
       setSnackbar({
         open: true,
         message: "Xoá cần xuất thành công",
@@ -115,7 +116,7 @@ export default function PumpManagementPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const data = await fetchPumps(page, pageSize, search);
+      const data = await fetchArms(page, pageSize, search);
       setRows(data.data || []);
       setRowCount(data.total || 0);
     } catch (e) {
@@ -152,18 +153,18 @@ export default function PumpManagementPage() {
   }, []);
 
   // Form dialog
-  const [form, setForm] = useState({ 
-    pump_code: "", 
-    pump_name: "", 
-    tank_id: "" 
+  const [form, setForm] = useState({
+    arm_code: "",
+    arm_name: "",
+    tank_id: "",
   });
   const [formLoading, setFormLoading] = useState(false);
   useEffect(() => {
     if (formDialog.open) {
       setForm({
-        pump_code: formDialog.pump?.pump_code || "",
-        pump_name: formDialog.pump?.pump_name || "",
-        tank_id: formDialog.pump?.tank_id || "",
+        arm_code: formDialog.arm?.arm_code || "",
+        arm_name: formDialog.arm?.arm_name || "",
+        tank_id: formDialog.arm?.tank_id || "",
       });
     }
   }, [formDialog]);
@@ -176,17 +177,15 @@ export default function PumpManagementPage() {
     setFormLoading(true);
     try {
       let res;
-      if (formDialog.pump) {
-        res = await putFetcher(`/api/pumps/${formDialog.pump.id}`, form);
+      if (formDialog.arm) {
+        res = await putFetcher(`/api/arms/${formDialog.arm.id}`, form);
       } else {
-        res = await postFetcher(`/api/pumps`, form);
+        res = await postFetcher(`/api/arms`, form);
       }
       if (!res) throw new Error("Lưu cần xuất thất bại");
       setSnackbar({
         open: true,
-        message: formDialog.pump
-          ? "Cập nhật thành công"
-          : "Thêm mới thành công",
+        message: formDialog.arm ? "Cập nhật thành công" : "Thêm mới thành công",
         severity: "success",
       });
       handleFormClose(true);
@@ -197,7 +196,7 @@ export default function PumpManagementPage() {
       setFormLoading(false);
     }
   };
-  const isEditMode = !!formDialog.pump;
+  const isEditMode = !!formDialog.arm;
   const canSubmit = isEditMode ? canUpdate : canCreate;
 
   return (
@@ -247,7 +246,7 @@ export default function PumpManagementPage() {
             />
           </Box>
         </Stack>
-        <PumpThemeTable
+        <ArmThemeTable
           rows={rows}
           loading={loading}
           onMenuClick={handleMenuClick}
@@ -315,21 +314,23 @@ export default function PumpManagementPage() {
           fullWidth
         >
           <form onSubmit={handleFormSubmit}>
-            <DialogTitle>{isEditMode ? "Sửa cần xuất" : "Thêm cần xuất"}</DialogTitle>
+            <DialogTitle>
+              {isEditMode ? "Sửa cần xuất" : "Thêm cần xuất"}
+            </DialogTitle>
             <DialogContent>
               <Stack spacing={2} mt={1}>
                 <TextField
                   label="Mã cần xuất"
-                  name="pump_code"
-                  value={form.pump_code}
+                  name="arm_code"
+                  value={form.arm_code}
                   onChange={handleFormChange}
                   required
                   fullWidth
                 />
                 <TextField
                   label="Tên cần xuất"
-                  name="pump_name"
-                  value={form.pump_name}
+                  name="arm_name"
+                  value={form.arm_name}
                   onChange={handleFormChange}
                   required
                   fullWidth

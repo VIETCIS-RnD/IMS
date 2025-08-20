@@ -85,11 +85,11 @@ const Menuitems = [
   },
   {
     id: uniqueId(),
-    title: "Pumps",
+    title: "Arms",
     icon: IconChargingPile,
     chipColor: "secondary",
-    href: "/apps/pumps",
-    permission: "pump.view",
+    href: "/apps/arms",
+    permission: "arm.view",
   },
   {
     id: uniqueId(),

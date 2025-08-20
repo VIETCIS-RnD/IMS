@@ -5,18 +5,18 @@ from .base import BaseModel
 
 if TYPE_CHECKING:
     from .work_shift import WorkShift
-    from .pump import Pump
+    from .arm import Arm
 
 
-class WorkShiftPumpDetail(BaseModel):
-    """Model cho bảng WorkShiftPumpDetail - Chi tiết thông tin pump trong ca làm việc"""
+class WorkShiftArmDetail(BaseModel):
+    """Model cho bảng WorkShiftArmDetail - Chi tiết thông tin arm trong ca làm việc"""
 
-    __tablename__ = "work_shift_pump_details"
+    __tablename__ = "work_shift_arm_details"
 
     work_shift_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("work_shifts.id"), index=True
     )
-    pump_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pumps.id"), index=True)
+    arm_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("arms.id"), index=True)
 
     # Chỉ số đầu, cuối và xuất thử
     initial_reading: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
@@ -26,15 +26,15 @@ class WorkShiftPumpDetail(BaseModel):
     # Lượng xuất (tính toán từ final - initial - trial)
     export_quantity: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
 
-    # Cached fields từ pump relationship
-    pump_code: Mapped[Optional[str]] = mapped_column(nullable=True)
-    pump_name: Mapped[Optional[str]] = mapped_column(nullable=True)
+    # Cached fields từ arm relationship
+    arm_code: Mapped[Optional[str]] = mapped_column(nullable=True)
+    arm_name: Mapped[Optional[str]] = mapped_column(nullable=True)
 
     # Relationships
     work_shift: Mapped["WorkShift"] = relationship(
-        "WorkShift", back_populates="pump_details"
+        "WorkShift", back_populates="arm_details"
     )
-    pump: Mapped["Pump"] = relationship("Pump")
+    arm: Mapped["Arm"] = relationship("Arm")
 
     class Config:
         from_attributes = True

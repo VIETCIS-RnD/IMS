@@ -5,7 +5,7 @@ from datetime import datetime, date
 from .base import BaseModel
 
 if TYPE_CHECKING:
-    from .work_shift_pump_detail import WorkShiftPumpDetail
+    from .work_shift_arm_detail import WorkShiftArmDetail
     from .work_shift_tank_detail import WorkShiftTankDetail
     from .inventory_import import InventoryImport
     from .inventory_export import InventoryExport
@@ -31,8 +31,8 @@ class WorkShift(BaseModel):
     is_closed: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # Relationships
-    pump_details: Mapped[List["WorkShiftPumpDetail"]] = relationship(
-        "WorkShiftPumpDetail", back_populates="work_shift"
+    arm_details: Mapped[List["WorkShiftArmDetail"]] = relationship(
+        "WorkShiftArmDetail", back_populates="work_shift"
     )
     tank_details: Mapped[List["WorkShiftTankDetail"]] = relationship(
         "WorkShiftTankDetail", back_populates="work_shift"

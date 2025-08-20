@@ -3,9 +3,9 @@ from sqlalchemy import select, func, delete
 from sqlalchemy.orm import selectinload
 from database.models import (
     WorkShift,
-    WorkShiftPumpDetail,
+    WorkShiftArmDetail,
     WorkShiftTankDetail,
-    Pump,
+    Arm,
     Tank,
 )
 from schemas.work_shift import (
@@ -13,7 +13,7 @@ from schemas.work_shift import (
     WorkShiftResponse,
     WorkShiftSimpleResponse,
     PaginatedWorkShiftResponse,
-    WorkShiftPumpDetailUpdate,
+    WorkShiftArmDetailUpdate,
     WorkShiftTankDetailUpdate,
 )
 from typing import Optional, List
@@ -66,18 +66,18 @@ class WorkShiftService:
         await self.db.commit()
         await self.db.refresh(new_work_shift)
 
-        # Tạo chi tiết cho tất cả pumps
-        pumps = await self._get_all_pumps(self.db)
-        for pump in pumps:
+        # Tạo chi tiết cho tất cả arms
+        arms = await self._get_all_arms(self.db)
+        for arm in arms:
             # Lấy số cuối của ca trước làm số đầu của ca này
-            previous_final = await self._get_previous_final_reading(self.db, pump.id)
+            previous_final = await self._get_previous_final_reading(self.db, arm.id)
 
-            pump_detail = WorkShiftPumpDetail(
+            arm_detail = WorkShiftArmDetail(
                 work_shift_id=new_work_shift.id,
-                pump_id=pump.id,
+                arm_id=arm.id,
                 initial_reading=previous_final,
             )
-            self.db.add(pump_detail)
+            self.db.add(arm_detail)
 
         # Tạo chi tiết cho tất cả tanks
         tanks = await self._get_all_tanks(self.db)
@@ -93,8 +93,8 @@ class WorkShiftService:
         result = await self.db.execute(
             select(WorkShift)
             .options(
-                selectinload(WorkShift.pump_details).selectinload(
-                    WorkShiftPumpDetail.pump
+                selectinload(WorkShift.arm_details).selectinload(
+                    WorkShiftArmDetail.arm
                 ),
                 selectinload(WorkShift.tank_details).selectinload(
                     WorkShiftTankDetail.tank
@@ -104,9 +104,9 @@ class WorkShiftService:
         )
         return result.scalar_one()
 
-    async def _get_all_pumps(self, session) -> List[Pump]:
-        """Lấy tất cả pumps"""
-        result = await session.execute(select(Pump))
+    async def _get_all_arms(self, session) -> List[Arm]:
+        """Lấy tất cả arms"""
+        result = await session.execute(select(Arm))
         return result.scalars().all()
 
     async def _get_all_tanks(self, session) -> List[Tank]:
@@ -114,12 +114,12 @@ class WorkShiftService:
         result = await session.execute(select(Tank))
         return result.scalars().all()
 
-    async def _get_previous_final_reading(self, session, pump_id: int) -> float:
-        """Lấy số cuối của ca trước cho pump cụ thể"""
+    async def _get_previous_final_reading(self, session, arm_id: int) -> float:
+        """Lấy số cuối của ca trước cho arm cụ thể"""
         result = await session.execute(
-            select(WorkShiftPumpDetail.final_reading)
+            select(WorkShiftArmDetail.final_reading)
             .join(WorkShift)
-            .filter(WorkShiftPumpDetail.pump_id == pump_id)
+            .filter(WorkShiftArmDetail.arm_id == arm_id)
             .order_by(WorkShift.shift_date.desc(), WorkShift.shift_number.desc())
             .limit(1)
         )
@@ -131,8 +131,8 @@ class WorkShiftService:
         result = await self.db.execute(
             select(WorkShift)
             .options(
-                selectinload(WorkShift.pump_details).selectinload(
-                    WorkShiftPumpDetail.pump
+                selectinload(WorkShift.arm_details).selectinload(
+                    WorkShiftArmDetail.arm
                 ),
                 selectinload(WorkShift.tank_details).selectinload(
                     WorkShiftTankDetail.tank
@@ -144,28 +144,28 @@ class WorkShiftService:
         if not work_shift:
             return None
 
-        # Lấy tất cả pumps và tanks
-        pumps = await self._get_all_pumps(self.db)
+        # Lấy tất cả arms và tanks
+        arms = await self._get_all_arms(self.db)
         tanks = await self._get_all_tanks(self.db)
 
-        # Tạo pump_details cho tất cả pumps (nếu chưa có)
-        existing_pump_ids = {pd.pump_id for pd in work_shift.pump_details}
-        for pump in pumps:
-            if pump.id not in existing_pump_ids:
-                # Tạo pump detail mới với giá trị mặc định
-                pump_detail = WorkShiftPumpDetail(
+        # Tạo arm_details cho tất cả arms (nếu chưa có)
+        existing_arm_ids = {pd.arm_id for pd in work_shift.arm_details}
+        for arm in arms:
+            if arm.id not in existing_arm_ids:
+                # Tạo arm detail mới với giá trị mặc định
+                arm_detail = WorkShiftArmDetail(
                     work_shift_id=work_shift.id,
-                    pump_id=pump.id,
+                    arm_id=arm.id,
                     initial_reading=0,
                     final_reading=0,
                     trial_export=0,
                     export_quantity=0,
-                    pump_code=pump.pump_code,
-                    pump_name=pump.pump_name,
+                    arm_code=arm.arm_code,
+                    arm_name=arm.arm_name,
                 )
-                # Set relationship để có thể truy cập pump.pump_code
-                pump_detail.pump = pump
-                self.db.add(pump_detail)
+                # Set relationship để có thể truy cập arm.arm_code
+                arm_detail.arm = arm
+                self.db.add(arm_detail)
 
         # Tạo tank_details cho tất cả tanks (nếu chưa có)
         existing_tank_ids = {td.tank_id for td in work_shift.tank_details}
@@ -198,8 +198,8 @@ class WorkShiftService:
         result = await self.db.execute(
             select(WorkShift)
             .options(
-                selectinload(WorkShift.pump_details).selectinload(
-                    WorkShiftPumpDetail.pump
+                selectinload(WorkShift.arm_details).selectinload(
+                    WorkShiftArmDetail.arm
                 ),
                 selectinload(WorkShift.tank_details).selectinload(
                     WorkShiftTankDetail.tank
@@ -209,11 +209,11 @@ class WorkShiftService:
         )
         work_shift = result.scalar_one()
 
-        # Cập nhật pump_code và tank_code cho data cũ (nếu chưa có) - chỉ set trong memory
-        for pump_detail in work_shift.pump_details:
-            if not pump_detail.pump_code and pump_detail.pump:
-                pump_detail.pump_code = pump_detail.pump.pump_code
-                pump_detail.pump_name = pump_detail.pump.pump_name
+        # Cập nhật arm_code và tank_code cho data cũ (nếu chưa có) - chỉ set trong memory
+        for arm_detail in work_shift.arm_details:
+            if not arm_detail.arm_code and arm_detail.arm:
+                arm_detail.arm_code = arm_detail.arm.arm_code
+                arm_detail.arm_name = arm_detail.arm.arm_name
 
         for tank_detail in work_shift.tank_details:
             if not tank_detail.tank_code and tank_detail.tank:
@@ -291,36 +291,36 @@ class WorkShiftService:
         await self.db.refresh(work_shift)
         return work_shift
 
-    async def update_pump_detail(
-        self, work_shift_id: int, pump_id: int, pump_data: WorkShiftPumpDetailUpdate
-    ) -> Optional[WorkShiftPumpDetail]:
-        """Cập nhật chi tiết pump"""
+    async def update_arm_detail(
+        self, work_shift_id: int, arm_id: int, arm_data: WorkShiftArmDetailUpdate
+    ) -> Optional[WorkShiftArmDetail]:
+        """Cập nhật chi tiết arm"""
         result = await self.db.execute(
-            select(WorkShiftPumpDetail)
-            .filter(WorkShiftPumpDetail.work_shift_id == work_shift_id)
-            .filter(WorkShiftPumpDetail.pump_id == pump_id)
+            select(WorkShiftArmDetail)
+            .filter(WorkShiftArmDetail.work_shift_id == work_shift_id)
+            .filter(WorkShiftArmDetail.arm_id == arm_id)
         )
-        pump_detail = result.scalar_one_or_none()
-        if not pump_detail:
+        arm_detail = result.scalar_one_or_none()
+        if not arm_detail:
             return None
 
-        if pump_data.initial_reading is not None:
-            pump_detail.initial_reading = float(pump_data.initial_reading)
-        if pump_data.final_reading is not None:
-            pump_detail.final_reading = float(pump_data.final_reading)
-        if pump_data.trial_export is not None:
-            pump_detail.trial_export = float(pump_data.trial_export)
+        if arm_data.initial_reading is not None:
+            arm_detail.initial_reading = float(arm_data.initial_reading)
+        if arm_data.final_reading is not None:
+            arm_detail.final_reading = float(arm_data.final_reading)
+        if arm_data.trial_export is not None:
+            arm_detail.trial_export = float(arm_data.trial_export)
 
         # Tính toán lượng xuất - convert tất cả về float để tránh Decimal/float conflict
-        final_reading = float(pump_detail.final_reading or 0)
-        initial_reading = float(pump_detail.initial_reading or 0)
-        trial_export = float(pump_detail.trial_export or 0)
+        final_reading = float(arm_detail.final_reading or 0)
+        initial_reading = float(arm_detail.initial_reading or 0)
+        trial_export = float(arm_detail.trial_export or 0)
 
-        pump_detail.export_quantity = final_reading - initial_reading - trial_export
+        arm_detail.export_quantity = final_reading - initial_reading - trial_export
 
         await self.db.commit()
-        await self.db.refresh(pump_detail)
-        return pump_detail
+        await self.db.refresh(arm_detail)
+        return arm_detail
 
     async def update_tank_detail(
         self, work_shift_id: int, tank_id: int, tank_data: WorkShiftTankDetailUpdate
@@ -381,10 +381,10 @@ class WorkShiftService:
         if not work_shift:
             return False
 
-        # Xóa pump details trước
+        # Xóa arm details trước
         await self.db.execute(
-            delete(WorkShiftPumpDetail).filter(
-                WorkShiftPumpDetail.work_shift_id == work_shift_id
+            delete(WorkShiftArmDetail).filter(
+                WorkShiftArmDetail.work_shift_id == work_shift_id
             )
         )
 
@@ -401,19 +401,19 @@ class WorkShiftService:
         return True
 
     async def update_legacy_data(self):
-        """Cập nhật data cũ để có pump_code và tank_code"""
-        # Cập nhật pump details
+        """Cập nhật data cũ để có arm_code và tank_code"""
+        # Cập nhật arm details
         result = await self.db.execute(
-            select(WorkShiftPumpDetail)
-            .options(selectinload(WorkShiftPumpDetail.pump))
-            .filter(WorkShiftPumpDetail.pump_code.is_(None))
+            select(WorkShiftArmDetail)
+            .options(selectinload(WorkShiftArmDetail.arm))
+            .filter(WorkShiftArmDetail.arm_code.is_(None))
         )
-        pump_details = result.scalars().all()
+        arm_details = result.scalars().all()
 
-        for pump_detail in pump_details:
-            if pump_detail.pump:
-                pump_detail.pump_code = pump_detail.pump.pump_code
-                pump_detail.pump_name = pump_detail.pump.pump_name
+        for arm_detail in arm_details:
+            if arm_detail.arm:
+                arm_detail.arm_code = arm_detail.arm.arm_code
+                arm_detail.arm_name = arm_detail.arm.arm_name
 
         # Cập nhật tank details
         result = await self.db.execute(
@@ -429,7 +429,7 @@ class WorkShiftService:
                 tank_detail.tank_name = tank_detail.tank.tank_name
 
         await self.db.commit()
-        return len(pump_details) + len(tank_details)
+        return len(arm_details) + len(tank_details)
 
     # "For" methods that handle permissions and business logic
     async def create_work_shift_for(self, current_user_id: int) -> WorkShiftResponse:
@@ -494,22 +494,22 @@ class WorkShiftService:
 
         return WorkShiftResponse.model_validate(updated_work_shift)
 
-    async def update_pump_detail_for(
+    async def update_arm_detail_for(
         self,
         current_user_id: int,
         work_shift_id: int,
-        pump_id: int,
-        pump_data: WorkShiftPumpDetailUpdate,
+        arm_id: int,
+        arm_data: WorkShiftArmDetailUpdate,
     ) -> WorkShiftResponse:
-        """Update pump detail with permission check"""
+        """Update arm detail with permission check"""
         await ensure_permission_global(current_user_id, "work_shift", "update")
 
-        pump_detail = await self.update_pump_detail(work_shift_id, pump_id, pump_data)
-        if not pump_detail:
+        arm_detail = await self.update_arm_detail(work_shift_id, arm_id, arm_data)
+        if not arm_detail:
             from fastapi import HTTPException, status
 
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Pump detail not found"
+                status_code=status.HTTP_404_NOT_FOUND, detail="Arm detail not found"
             )
 
         # Return updated work shift

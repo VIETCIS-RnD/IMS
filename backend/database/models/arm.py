@@ -8,17 +8,17 @@ if TYPE_CHECKING:
     from .export_detail import ExportDetail
 
 
-class Pump(BaseModel):
-    """Model cho bảng Pump - Lưu trữ thông tin về các cần xuất"""
+class Arm(BaseModel):
+    """Model cho bảng Arm - Lưu trữ thông tin về các cần xuất"""
 
-    __tablename__ = "pumps"
+    __tablename__ = "arms"
 
     tank_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tanks.id"), index=True)
-    pump_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
-    pump_name: Mapped[str] = mapped_column(String(300))
+    arm_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    arm_name: Mapped[str] = mapped_column(String(300))
 
     # Relationships
-    tank: Mapped["Tank"] = relationship("Tank", back_populates="pumps")
+    tank: Mapped["Tank"] = relationship("Tank", back_populates="arms")
     export_details: Mapped[List["ExportDetail"]] = relationship(
-        "ExportDetail", back_populates="pump"
+        "ExportDetail", back_populates="arm"
     )

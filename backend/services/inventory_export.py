@@ -248,7 +248,7 @@ class InventoryExportService:
                     inventory_export_id=new_export.id,
                     product_id=detail_data.product_id,
                     customer_id=detail_data.customer_id,
-                    pump_id=detail_data.pump_id,
+                    arm_id=detail_data.arm_id,
                     compartment_id=detail_data.compartment_id,
                     quantity=detail_data.quantity,
                     quantity_actual=detail_data.quantity_actual,

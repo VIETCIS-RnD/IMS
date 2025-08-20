@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from .inventory_export import InventoryExport
     from .product import Product
     from .customer import Customer
-    from .pump import Pump
+    from .arm import Arm
     from .vehicle_compartment import VehicleCompartment
 
 
@@ -34,8 +34,8 @@ class ExportDetail(BaseModel):
     customer_id: Mapped[Optional[int]] = mapped_column(
         BigInteger, ForeignKey("customers.id"), nullable=True, index=True
     )
-    pump_id: Mapped[Optional[int]] = mapped_column(
-        BigInteger, ForeignKey("pumps.id"), nullable=True, index=True
+    arm_id: Mapped[Optional[int]] = mapped_column(
+        BigInteger, ForeignKey("arms.id"), nullable=True, index=True
     )
     compartment_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("vehicle_compartments.id"), index=True
@@ -64,9 +64,7 @@ class ExportDetail(BaseModel):
     customer: Mapped[Optional["Customer"]] = relationship(
         "Customer", back_populates="export_details"
     )
-    pump: Mapped[Optional["Pump"]] = relationship(
-        "Pump", back_populates="export_details"
-    )
+    arm: Mapped[Optional["Arm"]] = relationship("Arm", back_populates="export_details")
     compartment: Mapped["VehicleCompartment"] = relationship(
         "VehicleCompartment", back_populates="export_details"
     )

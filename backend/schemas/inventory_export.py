@@ -11,7 +11,7 @@ class ExportDetailBase(BaseModel):
 
     product_id: int = Field(..., description="ID của sản phẩm")
     customer_id: Optional[int] = Field(None, description="ID của khách hàng")
-    pump_id: Optional[int] = Field(None, description="ID của pump")
+    arm_id: Optional[int] = Field(None, description="ID của arm")
     compartment_id: int = Field(..., description="ID của ngăn xe")
     quantity: float = Field(..., description="Số lượng dự kiến")
     seal: Optional[str] = Field(None, max_length=30, description="Niêm phong")
@@ -36,7 +36,7 @@ class ExportDetailUpdate(BaseModel):
 
     product_id: Optional[int] = Field(None, description="ID của sản phẩm")
     customer_id: Optional[int] = Field(None, description="ID của khách hàng")
-    pump_id: Optional[int] = Field(None, description="ID của pump")
+    arm_id: Optional[int] = Field(None, description="ID của arm")
     compartment_id: Optional[int] = Field(None, description="ID của ngăn xe")
     quantity: Optional[float] = Field(None, description="Số lượng dự kiến")
     quantity_actual: Optional[float] = Field(None, description="Số lượng thực tế")

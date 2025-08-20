@@ -11,7 +11,7 @@ from schemas.work_shift import (
     WorkShiftResponse,
     WorkShiftSimpleResponse,
     PaginatedWorkShiftResponse,
-    WorkShiftPumpDetailUpdate,
+    WorkShiftArmDetailUpdate,
     WorkShiftTankDetailUpdate,
 )
 
@@ -99,19 +99,19 @@ async def update_work_shift(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.put("/{work_shift_id}/pumps/{pump_id}", response_model=WorkShiftResponse)
-async def update_pump_detail(
+@router.put("/{work_shift_id}/arms/{arm_id}", response_model=WorkShiftResponse)
+async def update_arm_detail(
     work_shift_id: int = Path(..., description="ID của ca làm việc"),
-    pump_id: int = Path(..., description="ID của pump"),
-    pump_data: WorkShiftPumpDetailUpdate = None,
+    arm_id: int = Path(..., description="ID của arm"),
+    arm_data: WorkShiftArmDetailUpdate = None,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Cập nhật chi tiết pump trong ca làm việc"""
+    """Cập nhật chi tiết arm trong ca làm việc"""
     try:
         service = WorkShiftService(db)
-        work_shift = await service.update_pump_detail_for(
-            current_user.id, work_shift_id, pump_id, pump_data
+        work_shift = await service.update_arm_detail_for(
+            current_user.id, work_shift_id, arm_id, arm_data
         )
         return work_shift
     except HTTPException:
@@ -162,7 +162,7 @@ async def update_legacy_data(
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Cập nhật data cũ để có pump_code và tank_code"""
+    """Cập nhật data cũ để có arm_code và tank_code"""
     try:
         service = WorkShiftService(db)
         updated_count = await service.update_legacy_data()

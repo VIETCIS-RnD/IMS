@@ -3,25 +3,25 @@ from typing import Optional, List
 from datetime import datetime, date
 
 
-# Pump Detail Schemas
-class WorkShiftPumpDetailCreate(BaseModel):
-    pump_id: int
+# Arm Detail Schemas
+class WorkShiftArmDetailCreate(BaseModel):
+    arm_id: int
     initial_reading: float = 0
     final_reading: float = 0
     trial_export: float = 0
 
 
-class WorkShiftPumpDetailUpdate(BaseModel):
+class WorkShiftArmDetailUpdate(BaseModel):
     initial_reading: Optional[float] = None
     final_reading: Optional[float] = None
     trial_export: Optional[float] = None
 
 
-class WorkShiftPumpDetailResponse(BaseModel):
+class WorkShiftArmDetailResponse(BaseModel):
     id: int
-    pump_id: int
-    pump_code: Optional[str] = None
-    pump_name: Optional[str] = None
+    arm_id: int
+    arm_code: Optional[str] = None
+    arm_name: Optional[str] = None
     initial_reading: float
     final_reading: float
     trial_export: float
@@ -33,27 +33,27 @@ class WorkShiftPumpDetailResponse(BaseModel):
     class Config:
         from_attributes = True
 
-    @field_validator("pump_code", mode="before")
+    @field_validator("arm_code", mode="before")
     @classmethod
-    def get_pump_code(cls, v, info):
-        if v is None and hasattr(info.data, "pump") and info.data.pump:
-            return info.data.pump.pump_code
+    def get_arm_code(cls, v, info):
+        if v is None and hasattr(info.data, "arm") and info.data.arm:
+            return info.data.arm.arm_code
         return v
 
-    @field_validator("pump_name", mode="before")
+    @field_validator("arm_name", mode="before")
     @classmethod
-    def get_pump_name(cls, v, info):
-        if v is None and hasattr(info.data, "pump") and info.data.pump:
-            return info.data.pump.pump_name
+    def get_arm_name(cls, v, info):
+        if v is None and hasattr(info.data, "arm") and info.data.arm:
+            return info.data.arm.arm_name
         return v
 
     def model_post_init(self, __context) -> None:
-        """Post init để set pump_code và pump_name từ relationship"""
-        if hasattr(self, "pump") and self.pump:
-            if not self.pump_code:
-                self.pump_code = self.pump.pump_code
-            if not self.pump_name:
-                self.pump_name = self.pump.pump_name
+        """Post init để set arm_code và arm_name từ relationship"""
+        if hasattr(self, "arm") and self.arm:
+            if not self.arm_code:
+                self.arm_code = self.arm.arm_code
+            if not self.arm_name:
+                self.arm_name = self.arm.arm_name
 
 
 # Tank Detail Schemas
@@ -155,7 +155,7 @@ class WorkShiftResponse(BaseModel):
     warehouse_manager: Optional[str] = None
     is_active: bool
     is_closed: bool
-    pump_details: List[WorkShiftPumpDetailResponse] = []
+    arm_details: List[WorkShiftArmDetailResponse] = []
     tank_details: List[WorkShiftTankDetailResponse] = []
     tenant_id: Optional[int] = None
     created_at: datetime

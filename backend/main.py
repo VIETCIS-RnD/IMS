@@ -16,7 +16,7 @@ from api import (
     product,
     supplier,
     tank,
-    pump,
+    arm,
     vehicle,
     magnetic_card,
     work_shift,
@@ -119,7 +119,7 @@ api_router.include_router(customer.router)
 api_router.include_router(product.router)
 api_router.include_router(supplier.router)
 api_router.include_router(tank.router)
-api_router.include_router(pump.router)
+api_router.include_router(arm.router)
 api_router.include_router(vehicle.router)
 api_router.include_router(magnetic_card.router)
 api_router.include_router(work_shift.router)

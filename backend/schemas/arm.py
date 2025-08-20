@@ -17,22 +17,22 @@ class TankSimpleResponse(BaseModel):
         from_attributes = True
 
 
-class PumpCreate(BaseModel):
-    pump_code: str
-    pump_name: str
+class ArmCreate(BaseModel):
+    arm_code: str
+    arm_name: str
     tank_id: int
 
 
-class PumpUpdate(BaseModel):
-    pump_code: Optional[str] = None
-    pump_name: Optional[str] = None
+class ArmUpdate(BaseModel):
+    arm_code: Optional[str] = None
+    arm_name: Optional[str] = None
     tank_id: Optional[int] = None
 
 
-class PumpResponse(BaseModel):
+class ArmResponse(BaseModel):
     id: int
-    pump_code: str
-    pump_name: str
+    arm_code: str
+    arm_name: str
     tank_id: int
     tank: Optional[TankSimpleResponse] = None
     tenant_id: Optional[int] = None
@@ -43,10 +43,10 @@ class PumpResponse(BaseModel):
         from_attributes = True
 
 
-class PumpUpdateResponse(BaseModel):
+class ArmUpdateResponse(BaseModel):
     id: int
-    pump_code: str
-    pump_name: str
+    arm_code: str
+    arm_name: str
     tank_id: int
     tenant_id: Optional[int] = None
     created_at: datetime
@@ -56,8 +56,8 @@ class PumpUpdateResponse(BaseModel):
         from_attributes = True
 
 
-class PaginatedPumpResponse(BaseModel):
-    data: list[PumpResponse]
+class PaginatedArmResponse(BaseModel):
+    data: list[ArmResponse]
     total: int
     page: int
     page_size: int

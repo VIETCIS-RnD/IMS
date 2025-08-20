@@ -5,7 +5,7 @@ from .base import BaseModel
 
 if TYPE_CHECKING:
     from .product import Product
-    from .pump import Pump
+    from .arm import Arm
 
 
 class Tank(BaseModel):
@@ -23,4 +23,4 @@ class Tank(BaseModel):
 
     # Relationships
     product: Mapped["Product"] = relationship("Product", back_populates="tanks")
-    pumps: Mapped[List["Pump"]] = relationship("Pump", back_populates="tank")
+    arms: Mapped[List["Arm"]] = relationship("Arm", back_populates="tank")

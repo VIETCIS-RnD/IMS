@@ -1,0 +1,1407 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Stack,
+  Snackbar,
+  Alert,
+  Menu,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  Card,
+  CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+  Checkbox,
+  FormControlLabel,
+  Grid,
+  Autocomplete,
+  Chip,
+} from "@mui/material";
+import {
+  IconEdit,
+  IconTrash,
+  IconPlus,
+  IconMinus,
+  IconEye,
+} from "@tabler/icons-react";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  getFetcher,
+  postFetcher,
+  putFetcher,
+  deleteFetcher,
+} from "@/app/api/globalFetcher";
+import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+
+// API functions
+const fetchInventoryImports = async (page, pageSize, search) => {
+  const url = `/api/inventory-imports?page=${
+    page + 1
+  }&page_size=${pageSize}&search=${search || ""}`;
+  const data = await getFetcher(url);
+  if (!data)
+    throw new Error("Lỗi khi tải danh sách nhập kho hoặc chưa đăng nhập");
+  return data;
+};
+
+const fetchInventoryImportById = async (id) => {
+  const url = `/api/inventory-imports/${id}`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải chi tiết nhập kho");
+  return data;
+};
+
+const fetchVehicles = async () => {
+  const url = `/api/vehicles/list`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách xe");
+  return { data };
+};
+
+const fetchWorkShifts = async () => {
+  const url = `/api/work-shifts/list`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách ca làm việc");
+  return { data };
+};
+
+const fetchBranches = async () => {
+  const url = `/api/branches/list`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách chi nhánh");
+  return { data };
+};
+
+const fetchProducts = async () => {
+  const url = `/api/products/list`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách sản phẩm");
+  return { data };
+};
+
+const fetchSuppliers = async () => {
+  const url = `/api/suppliers/list`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách nhà cung cấp");
+  return { data };
+};
+
+const createInventoryImport = async (importData) => {
+  const data = await postFetcher("/api/inventory-imports", importData);
+  if (!data) throw new Error("Lỗi khi tạo nhập kho");
+  return data;
+};
+
+const updateInventoryImport = async (id, importData) => {
+  const data = await putFetcher(`/api/inventory-imports/${id}`, importData);
+  if (!data) throw new Error("Lỗi khi cập nhật nhập kho");
+  return data;
+};
+
+const deleteInventoryImport = async (id) => {
+  await deleteFetcher(`/api/inventory-imports/${id}`);
+  return true;
+};
+
+export default function InventoryImportManagementPage() {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [rowCount, setRowCount] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [menuRow, setMenuRow] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+  const [formDialog, setFormDialog] = useState({ open: false, import: null });
+  const [detailDialog, setDetailDialog] = useState({
+    open: false,
+    import: null,
+  });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  // Master data
+  const [vehicles, setVehicles] = useState([]);
+  const [workShifts, setWorkShifts] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [suppliers, setSuppliers] = useState([]);
+
+  // Form state
+  const [form, setForm] = useState({
+    work_shift_id: "",
+    branch_id: "",
+    vehicle_id: "",
+    supplier_id: "",
+    voucher_date: new Date().toISOString().slice(0, 16),
+    import_date: new Date().toISOString().slice(0, 16),
+    import_no: "",
+    trans_type: 1,
+    source_product: 1,
+    note: "",
+    files: "",
+    import_details: [],
+    import_detail_compartments: [],
+  });
+
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [formLoading, setFormLoading] = useState(false);
+
+  // Quyền
+  const canCreate = useHasPermission("inventory_import", "create");
+  const canUpdate = useHasPermission("inventory_import", "update");
+  const canDelete = useHasPermission("inventory_import", "delete");
+
+  const openMenu = Boolean(anchorEl);
+  const isEditMode = Boolean(formDialog.import);
+
+  const handleMenuClick = (event, row) => {
+    setAnchorEl(event.currentTarget);
+    setMenuRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setMenuRow(null);
+  };
+
+  const handleAdd = () => {
+    // Tìm ca làm việc mới nhất (có ID lớn nhất)
+    const sortedWorkShifts = [...workShifts].sort((a, b) => b.id - a.id);
+    const latestWorkShift =
+      sortedWorkShifts.length > 0 ? sortedWorkShifts[0] : null;
+
+    // Tìm chi nhánh đầu tiên
+    const firstBranch = branches.length > 0 ? branches[0] : null;
+
+    // Tìm nhà cung cấp đầu tiên
+    const firstSupplier = suppliers.length > 0 ? suppliers[0] : null;
+
+    setForm({
+      work_shift_id: latestWorkShift ? latestWorkShift.id.toString() : "",
+      branch_id: firstBranch ? firstBranch.id.toString() : "",
+      vehicle_id: "",
+      supplier_id: firstSupplier ? firstSupplier.id.toString() : "",
+      voucher_date: new Date().toISOString().slice(0, 16),
+      import_date: new Date().toISOString().slice(0, 16),
+      import_no: "",
+      trans_type: 1,
+      source_product: 1,
+      note: "",
+      files: "",
+      import_details: [],
+      import_detail_compartments: [],
+    });
+    setSelectedVehicle(null);
+    setFormDialog({ open: true, import: null });
+  };
+
+  const handleEdit = async (importItem) => {
+    try {
+      const detail = await fetchInventoryImportById(importItem.id);
+      setForm({
+        work_shift_id: detail.work_shift_id,
+        branch_id: detail.branch_id,
+        vehicle_id: detail.vehicle_id,
+        supplier_id: detail.supplier_id,
+        voucher_date: detail.voucher_date.slice(0, 16),
+        import_date: detail.import_date.slice(0, 16),
+        import_no: detail.import_no,
+        trans_type: detail.trans_type,
+        source_product: detail.source_product,
+        note: detail.note || "",
+        files: detail.files || "",
+        import_details: detail.import_details || [],
+        import_detail_compartments: detail.import_detail_compartments || [],
+      });
+      setSelectedVehicle(detail.vehicle);
+      setFormDialog({ open: true, import: detail });
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
+  };
+
+  const handleViewDetail = async (importItem) => {
+    try {
+      const detail = await fetchInventoryImportById(importItem.id);
+      setDetailDialog({ open: true, import: detail });
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
+  };
+
+  const handleFormClose = (success, msg, severity = "success") => {
+    setFormDialog({ open: false, import: null });
+    if (msg) setSnackbar({ open: true, message: msg, severity });
+    if (success) {
+      loadData();
+      // Reload master data để cập nhật trạng thái vehicle
+      loadMasterData();
+    }
+  };
+
+  const handleDeleteClick = (importItem) => {
+    setDeleteId(importItem.id);
+    setConfirmOpen(true);
+    handleMenuClose();
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteInventoryImport(deleteId);
+      setSnackbar({
+        open: true,
+        message: "Xoá nhập kho thành công",
+        severity: "success",
+      });
+      loadData();
+      // Reload master data để cập nhật trạng thái vehicle
+      loadMasterData();
+    } catch (e) {
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    }
+    setConfirmOpen(false);
+    setDeleteId(null);
+  };
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchInventoryImports(page, pageSize, search);
+      setRows(data.data || []);
+      setRowCount(data.total || 0);
+    } catch (e) {
+      setRows([]);
+      setRowCount(0);
+      setSnackbar({ open: true, message: e.message, severity: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadMasterData = async () => {
+    try {
+      const [
+        vehiclesData,
+        workShiftsData,
+        branchesData,
+        productsData,
+        suppliersData,
+      ] = await Promise.all([
+        fetchVehicles(),
+        fetchWorkShifts(),
+        fetchBranches(),
+        fetchProducts(),
+        fetchSuppliers(),
+      ]);
+
+      setVehicles(vehiclesData.data || []);
+      setWorkShifts(workShiftsData.data || []);
+      setBranches(branchesData.data || []);
+      setProducts(productsData.data || []);
+      setSuppliers(suppliersData.data || []);
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+
+    // Khi chọn xe, load thông tin xe và reset import details
+    if (name === "vehicle_id" && value) {
+      // Tìm vehicle trong danh sách đầy đủ (không filter)
+      const vehicle = vehicles.find((v) => v.id === parseInt(value));
+      if (vehicle) {
+        setSelectedVehicle(vehicle);
+        // Reset import details khi chọn xe mới
+        setForm((prev) => ({
+          ...prev,
+          import_details: [],
+          import_detail_compartments: [],
+        }));
+      }
+    }
+  };
+
+  const handleDetailChange = (index, field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      import_details: prev.import_details.map((detail, i) =>
+        i === index ? { ...detail, [field]: value } : detail
+      ),
+    }));
+  };
+
+  const addDetail = () => {
+    setForm((prev) => ({
+      ...prev,
+      import_details: [
+        ...prev.import_details,
+        {
+          product_id: "",
+          temperature: 0,
+          density: 0,
+          vcf: 0,
+          wcf: 0,
+          quantity: 0,
+          ltt: 0,
+          l15: 0,
+          kilogram: 0,
+          appraisal_date: null,
+          ltt_appraisal: 0,
+          l15_appraisal: 0,
+          kilogram_appraisal: 0,
+        },
+      ],
+    }));
+  };
+
+  const handleCompartmentToggle = (compartment, checked) => {
+    if (checked) {
+      // Thêm ngăn xe vào import detail compartments
+      setForm((prev) => {
+        const newImportDetailCompartments = [
+          ...prev.import_detail_compartments,
+          {
+            compartment_id: compartment.id,
+            vehicle_id: parseInt(form.vehicle_id),
+            quantity: 0,
+          },
+        ];
+        return {
+          ...prev,
+          import_detail_compartments: newImportDetailCompartments,
+        };
+      });
+    } else {
+      // Xóa ngăn xe khỏi import detail compartments
+      setForm((prev) => {
+        const newImportDetailCompartments =
+          prev.import_detail_compartments.filter(
+            (detail) => detail.compartment_id !== compartment.id
+          );
+        return {
+          ...prev,
+          import_detail_compartments: newImportDetailCompartments,
+        };
+      });
+    }
+  };
+
+  const removeDetail = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      import_details: prev.import_details.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+
+    try {
+      const submitData = {
+        ...form,
+        work_shift_id: parseInt(form.work_shift_id),
+        branch_id: parseInt(form.branch_id),
+        vehicle_id: parseInt(form.vehicle_id),
+        supplier_id: parseInt(form.supplier_id),
+        trans_type: parseInt(form.trans_type),
+        source_product: parseInt(form.source_product),
+        import_no: parseInt(form.import_no),
+        import_details: form.import_details.map((detail) => ({
+          ...detail,
+          product_id: parseInt(detail.product_id),
+          temperature: parseFloat(detail.temperature) || null,
+          density: parseFloat(detail.density) || null,
+          vcf: parseFloat(detail.vcf) || null,
+          wcf: parseFloat(detail.wcf) || null,
+          quantity: parseFloat(detail.quantity) || null,
+          ltt: parseFloat(detail.ltt) || null,
+          l15: parseFloat(detail.l15) || null,
+          kilogram: parseFloat(detail.kilogram) || null,
+          appraisal_date: detail.appraisal_date || null,
+          ltt_appraisal: parseFloat(detail.ltt_appraisal) || null,
+          l15_appraisal: parseFloat(detail.l15_appraisal) || null,
+          kilogram_appraisal: parseFloat(detail.kilogram_appraisal) || null,
+        })),
+        import_detail_compartments: form.import_detail_compartments.map(
+          (compartment) => ({
+            ...compartment,
+            compartment_id: parseInt(compartment.compartment_id),
+            vehicle_id: parseInt(compartment.vehicle_id),
+            quantity: parseFloat(compartment.quantity) || 0,
+          })
+        ),
+      };
+
+      if (isEditMode) {
+        await updateInventoryImport(formDialog.import.id, submitData);
+        handleFormClose(true, "Cập nhật nhập kho thành công");
+      } else {
+        await createInventoryImport(submitData);
+        handleFormClose(true, "Tạo nhập kho thành công");
+      }
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [search]);
+
+  useEffect(() => {
+    loadData();
+  }, [page, pageSize, debouncedSearch]);
+
+  useEffect(() => {
+    loadMasterData();
+  }, []);
+
+  const formatDateTime = (dateTimeStr) => {
+    if (!dateTimeStr) return "";
+    const date = new Date(dateTimeStr);
+    return date.toLocaleString("vi-VN");
+  };
+
+  return (
+    <Box sx={{ p: { xs: 1, sm: 3 } }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        mb={3}
+      >
+        <Typography variant="h4" fontWeight={700} color="primary.main">
+          Quản lý Nhập kho
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={handleAdd}
+          disabled={!canCreate}
+        >
+          Tạo nhập kho
+        </Button>
+      </Stack>
+
+      <Box
+        sx={{
+          borderRadius: 2,
+          boxShadow: 1,
+          p: 2,
+          bgcolor: "background.paper",
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          mb={2}
+          alignItems="center"
+          justifyContent={"space-between"}
+        >
+          <Typography variant="h6" fontWeight={600}>
+            Danh sách nhập kho
+          </Typography>
+          <Box width={400}>
+            <TextField
+              fullWidth
+              placeholder="Tìm kiếm theo mã nhập kho..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </Box>
+        </Stack>
+
+        {/* Table */}
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Mã nhập kho</TableCell>
+                <TableCell>Ngày nhập</TableCell>
+                <TableCell>Xe</TableCell>
+                <TableCell>Ca làm việc</TableCell>
+                <TableCell>Chi nhánh</TableCell>
+                <TableCell>Nhà cung cấp</TableCell>
+                <TableCell>Loại giao dịch</TableCell>
+                <TableCell>Thao tác</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell>{row.import_no}</TableCell>
+                  <TableCell>{formatDateTime(row.import_date)}</TableCell>
+                  <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
+                  <TableCell>
+                    {row.work_shift
+                      ? `Ca ${row.work_shift.shift_number} - ${new Date(
+                          row.work_shift.shift_date
+                        ).toLocaleDateString("vi-VN")}`
+                      : `Ca ${row.work_shift_id}`}
+                  </TableCell>
+                  <TableCell>Chi nhánh {row.branch_id}</TableCell>
+                  <TableCell>{row.supplier?.name || "N/A"}</TableCell>
+                  <TableCell>
+                    {row.trans_type == 1 ? "Nhập bộ" : "Nhập thủy"}
+                  </TableCell>
+                  <TableCell>
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleMenuClick(e, row)}
+                    >
+                      <IconEdit size={16} />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        {/* Pagination */}
+        <Stack
+          direction="row"
+          justifyContent="flex-end"
+          alignItems="center"
+          spacing={2}
+          mt={2}
+        >
+          <Typography>Trang:</Typography>
+          <Button
+            size="small"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            Trước
+          </Button>
+          <Typography>
+            {page + 1} / {Math.ceil(rowCount / pageSize)}
+          </Typography>
+          <Button
+            size="small"
+            disabled={page >= Math.ceil(rowCount / pageSize) - 1}
+            onClick={() => setPage(page + 1)}
+          >
+            Sau
+          </Button>
+        </Stack>
+      </Box>
+
+      {/* Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={openMenu}
+        onClose={handleMenuClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "right",
+        }}
+      >
+        <MenuItem onClick={() => handleViewDetail(menuRow)}>
+          <IconEye size={16} style={{ marginRight: 8 }} />
+          Xem chi tiết
+        </MenuItem>
+        {canUpdate && (
+          <MenuItem onClick={() => handleEdit(menuRow)}>
+            <IconEdit size={16} style={{ marginRight: 8 }} />
+            Chỉnh sửa
+          </MenuItem>
+        )}
+        {canDelete && (
+          <MenuItem onClick={() => handleDeleteClick(menuRow)}>
+            <IconTrash size={16} style={{ marginRight: 8 }} />
+            Xóa
+          </MenuItem>
+        )}
+      </Menu>
+
+      {/* Confirm Delete Dialog */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Xác nhận xóa</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Bạn có chắc chắn muốn xóa nhập kho này không? Hành động này không
+            thể hoàn tác.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Hủy</Button>
+          <Button onClick={handleDelete} color="error" variant="contained">
+            Xóa
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Form Dialog */}
+      <Dialog
+        open={formDialog.open}
+        onClose={() => handleFormClose()}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 2,
+            maxHeight: "90vh",
+          },
+        }}
+      >
+        <form onSubmit={handleFormSubmit}>
+          <DialogTitle
+            sx={{
+              borderBottom: "1px solid",
+              borderColor: "divider",
+              pb: 2,
+              backgroundColor: "background.paper",
+              fontSize: "1.5rem",
+              fontWeight: 600,
+            }}
+          >
+            {isEditMode ? "Cập nhật nhập kho" : "Tạo nhập kho mới"}
+          </DialogTitle>
+          <DialogContent sx={{ pt: 3, pb: 2 }}>
+            <Box sx={{ mb: 3, mt: 2 }}>
+              <Typography
+                variant="h6"
+                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+              >
+                Thông tin chung
+              </Typography>
+              <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="import_no"
+                    label="Mã nhập kho"
+                    value={form.import_no}
+                    onChange={handleFormChange}
+                    required
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Loại giao dịch</InputLabel>
+                    <Select
+                      name="trans_type"
+                      value={form.trans_type}
+                      onChange={handleFormChange}
+                      label="Loại giao dịch"
+                      disabled={formLoading}
+                    >
+                      <MenuItem value={1}>Nhập bộ</MenuItem>
+                      <MenuItem value={2}>Nhập thủy</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Ca làm việc</InputLabel>
+                    <Select
+                      name="work_shift_id"
+                      value={form.work_shift_id}
+                      onChange={handleFormChange}
+                      label="Ca làm việc"
+                      disabled={formLoading}
+                    >
+                      {workShifts.map((shift) => (
+                        <MenuItem key={shift.id} value={shift.id}>
+                          Ca {shift.shift_number} -{" "}
+                          {new Date(shift.shift_date).toLocaleDateString(
+                            "vi-VN"
+                          )}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Chi nhánh</InputLabel>
+                    <Select
+                      name="branch_id"
+                      value={form.branch_id}
+                      onChange={handleFormChange}
+                      label="Chi nhánh"
+                      disabled={formLoading}
+                    >
+                      {branches.map((branch) => (
+                        <MenuItem key={branch.id} value={branch.id}>
+                          {branch.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Nhà cung cấp</InputLabel>
+                    <Select
+                      name="supplier_id"
+                      value={form.supplier_id}
+                      onChange={handleFormChange}
+                      label="Nhà cung cấp"
+                      disabled={formLoading}
+                    >
+                      {suppliers.map((supplier) => (
+                        <MenuItem key={supplier.id} value={supplier.id}>
+                          {supplier.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Xe</InputLabel>
+                    <Select
+                      name="vehicle_id"
+                      value={form.vehicle_id}
+                      onChange={handleFormChange}
+                      label="Xe"
+                      disabled={formLoading}
+                    >
+                      {vehicles.map((vehicle) => (
+                        <MenuItem key={vehicle.id} value={vehicle.id}>
+                          {vehicle.license_plate} - {vehicle.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Ngày chứng từ"
+                      value={dayjs(form.voucher_date)}
+                      onChange={(newValue) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          voucher_date: newValue
+                            ? newValue.toISOString().slice(0, 16)
+                            : "",
+                        }));
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          required: true,
+                          disabled: formLoading,
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Ngày nhập kho"
+                      value={dayjs(form.import_date)}
+                      onChange={(newValue) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          import_date: newValue
+                            ? newValue.toISOString().slice(0, 16)
+                            : "",
+                        }));
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          required: true,
+                          disabled: formLoading,
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Nguồn sản phẩm</InputLabel>
+                    <Select
+                      name="source_product"
+                      value={form.source_product}
+                      onChange={handleFormChange}
+                      label="Nguồn sản phẩm"
+                      disabled={formLoading}
+                    >
+                      <MenuItem value={1}>Nguồn 1</MenuItem>
+                      <MenuItem value={2}>Nguồn 2</MenuItem>
+                      <MenuItem value={3}>Nguồn 3</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="files"
+                    label="File đính kèm"
+                    value={form.files}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <TextField
+                    name="note"
+                    label="Ghi chú"
+                    value={form.note}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    fullWidth
+                    multiline
+                    rows={3}
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </Box>
+
+            {/* Vehicle Compartments */}
+            {selectedVehicle && selectedVehicle.vehicle_compartments && (
+              <Box sx={{ mb: 3 }}>
+                <Typography
+                  variant="h6"
+                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                >
+                  Chọn ngăn xe
+                </Typography>
+                {selectedVehicle.vehicle_compartments.length > 0 ? (
+                  <Grid container spacing={2}>
+                    {selectedVehicle.vehicle_compartments.map((compartment) => {
+                      const isSelected = form.import_detail_compartments.some(
+                        (detail) => detail.compartment_id === compartment.id
+                      );
+                      return (
+                        <Grid item xs={12} sm={6} md={4} key={compartment.id}>
+                          <Card
+                            variant="outlined"
+                            sx={{
+                              borderRadius: 2,
+                              border: isSelected
+                                ? "2px solid #1976d2"
+                                : "1px solid #e3f2fd",
+                              backgroundColor: isSelected
+                                ? "#e3f2fd"
+                                : "#fafbfc",
+                              cursor: "pointer",
+                              "&:hover": {
+                                borderColor: "#1976d2",
+                                backgroundColor: isSelected
+                                  ? "#bbdefb"
+                                  : "#f8f9fa",
+                              },
+                            }}
+                            onClick={() =>
+                              handleCompartmentToggle(compartment, !isSelected)
+                            }
+                          >
+                            <CardContent sx={{ p: 2 }}>
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={1}
+                              >
+                                <Checkbox
+                                  checked={isSelected}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleCompartmentToggle(
+                                      compartment,
+                                      e.target.checked
+                                    );
+                                  }}
+                                  size="small"
+                                />
+                                <Box>
+                                  <Typography
+                                    variant="subtitle2"
+                                    fontWeight={600}
+                                  >
+                                    Ngăn {compartment.compartment_number}
+                                  </Typography>
+                                  <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                  >
+                                    Dung tích: {compartment.capacity} L
+                                  </Typography>
+                                </Box>
+                              </Stack>
+                            </CardContent>
+                          </Card>
+                        </Grid>
+                      );
+                    })}
+                  </Grid>
+                ) : (
+                  <Typography color="text.secondary">
+                    Xe này không có ngăn xe nào.
+                  </Typography>
+                )}
+              </Box>
+            )}
+
+            {/* Import Details */}
+            <Box sx={{ mb: 3 }}>
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={2}
+              >
+                <Typography
+                  variant="h6"
+                  sx={{ color: "#1976d2", fontWeight: 600 }}
+                >
+                  Chi tiết sản phẩm
+                </Typography>
+                <Button
+                  startIcon={<IconPlus size={16} />}
+                  onClick={addDetail}
+                  disabled={formLoading}
+                  variant="outlined"
+                  size="small"
+                >
+                  Thêm sản phẩm
+                </Button>
+              </Stack>
+
+              {form.import_details.length > 0 && (
+                <TableContainer
+                  component={Paper}
+                  sx={{
+                    maxHeight: 400,
+                    overflow: "auto",
+                    border: "1px solid #e0e0e0",
+                    borderRadius: 2,
+                  }}
+                >
+                  <Table size="small" stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "60px" }}>
+                          STT
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "200px" }}>
+                          Sản phẩm
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          Nhiệt độ
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          Tỷ trọng
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          VCF
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          WCF
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          Số lượng
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          LTT
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          L15
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          Kilogram
+                        </TableCell>
+                        <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
+                          Thao tác
+                        </TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {form.import_details.map((detail, index) => (
+                        <TableRow key={index}>
+                          <TableCell>{index + 1}</TableCell>
+                          <TableCell>
+                            <FormControl fullWidth size="small">
+                              <Select
+                                value={detail.product_id}
+                                onChange={(e) =>
+                                  handleDetailChange(
+                                    index,
+                                    "product_id",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={formLoading}
+                              >
+                                {products.map((product) => (
+                                  <MenuItem key={product.id} value={product.id}>
+                                    {product.name}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </FormControl>
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.temperature}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "temperature",
+                                  e.target.value
+                                )
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.density}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "density",
+                                  e.target.value
+                                )
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.vcf}
+                              onChange={(e) =>
+                                handleDetailChange(index, "vcf", e.target.value)
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.wcf}
+                              onChange={(e) =>
+                                handleDetailChange(index, "wcf", e.target.value)
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.quantity}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "quantity",
+                                  e.target.value
+                                )
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.ltt}
+                              onChange={(e) =>
+                                handleDetailChange(index, "ltt", e.target.value)
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.l15}
+                              onChange={(e) =>
+                                handleDetailChange(index, "l15", e.target.value)
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <TextField
+                              type="number"
+                              size="small"
+                              value={detail.kilogram}
+                              onChange={(e) =>
+                                handleDetailChange(
+                                  index,
+                                  "kilogram",
+                                  e.target.value
+                                )
+                              }
+                              disabled={formLoading}
+                              inputProps={{ step: 0.01 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <IconButton
+                              size="small"
+                              onClick={() => removeDetail(index)}
+                              disabled={formLoading}
+                              color="error"
+                            >
+                              <IconTrash size={16} />
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              )}
+            </Box>
+          </DialogContent>
+          <DialogActions
+            sx={{
+              borderTop: "1px solid",
+              borderColor: "divider",
+              p: 2,
+              gap: 1,
+            }}
+          >
+            <Button
+              onClick={() => handleFormClose()}
+              disabled={formLoading}
+              variant="outlined"
+            >
+              Hủy
+            </Button>
+            <Button
+              type="submit"
+              disabled={formLoading}
+              variant="contained"
+              startIcon={
+                formLoading ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+            >
+              {isEditMode ? "Cập nhật" : "Tạo"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* Detail Dialog */}
+      <Dialog
+        open={detailDialog.open}
+        onClose={() => setDetailDialog({ open: false, import: null })}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 2,
+            maxHeight: "90vh",
+          },
+        }}
+      >
+        <DialogTitle
+          sx={{
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            pb: 2,
+            backgroundColor: "background.paper",
+            fontSize: "1.5rem",
+            fontWeight: 600,
+          }}
+        >
+          Chi tiết nhập kho
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 2 }}>
+          {detailDialog.import && (
+            <Box>
+              <Grid container spacing={3} mb={3}>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Mã nhập kho
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {detailDialog.import.import_no}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Ngày nhập
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {formatDateTime(detailDialog.import.import_date)}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Xe
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {detailDialog.import.vehicle?.license_plate || "N/A"}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Nhà cung cấp
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {detailDialog.import.supplier?.name || "N/A"}
+                  </Typography>
+                </Grid>
+              </Grid>
+
+              {detailDialog.import.import_details &&
+                detailDialog.import.import_details.length > 0 && (
+                  <Box>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Chi tiết sản phẩm
+                    </Typography>
+                    <TableContainer component={Paper}>
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            <TableCell>Sản phẩm</TableCell>
+                            <TableCell>Nhiệt độ</TableCell>
+                            <TableCell>Tỷ trọng</TableCell>
+                            <TableCell>VCF</TableCell>
+                            <TableCell>WCF</TableCell>
+                            <TableCell>Số lượng</TableCell>
+                            <TableCell>LTT</TableCell>
+                            <TableCell>L15</TableCell>
+                            <TableCell>Kilogram</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {detailDialog.import.import_details.map(
+                            (detail, index) => (
+                              <TableRow key={index}>
+                                <TableCell>
+                                  {detail.product?.name || "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {detail.temperature || "N/A"}
+                                </TableCell>
+                                <TableCell>{detail.density || "N/A"}</TableCell>
+                                <TableCell>{detail.vcf || "N/A"}</TableCell>
+                                <TableCell>{detail.wcf || "N/A"}</TableCell>
+                                <TableCell>
+                                  {detail.quantity || "N/A"}
+                                </TableCell>
+                                <TableCell>{detail.ltt || "N/A"}</TableCell>
+                                <TableCell>{detail.l15 || "N/A"}</TableCell>
+                                <TableCell>
+                                  {detail.kilogram || "N/A"}
+                                </TableCell>
+                              </TableRow>
+                            )
+                          )}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                )}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={() => setDetailDialog({ open: false, import: null })}
+            variant="outlined"
+          >
+            Đóng
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={6000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}

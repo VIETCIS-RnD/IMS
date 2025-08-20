@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { IconDotsVertical } from "@tabler/icons-react";
 
-export default function PumpThemeTable({ rows, loading, onMenuClick }) {
+export default function ArmThemeTable({ rows, loading, onMenuClick }) {
   return (
     <TableContainer>
       <Table sx={{ minWidth: 650 }} size="medium">
@@ -43,10 +43,12 @@ export default function PumpThemeTable({ rows, loading, onMenuClick }) {
             rows.map((row) => (
               <TableRow key={row.id} hover>
                 <TableCell>{row.id}</TableCell>
-                <TableCell>{row.pump_code}</TableCell>
-                <TableCell>{row.pump_name}</TableCell>
+                <TableCell>{row.arm_code}</TableCell>
+                <TableCell>{row.arm_name}</TableCell>
                 <TableCell>
-                  {row.tank ? `${row.tank.tank_code} - ${row.tank.tank_name}` : row.tank_id || "-"}
+                  {row.tank
+                    ? `${row.tank.tank_code} - ${row.tank.tank_name}`
+                    : row.tank_id || "-"}
                 </TableCell>
                 <TableCell>
                   {row.created_at

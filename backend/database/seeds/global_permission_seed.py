@@ -15,7 +15,7 @@ GLOBAL_MODULES = [
     ("supplier", "Supplier management"),
     ("product", "Product management"),
     ("tank", "Tank management"),
-    ("pump", "Pump management"),
+    ("arm", "Arm management"),
     ("vehicle", "Vehicle management"),
     ("work_shift", "Work shift management"),
     ("inventory_import", "Inventory import management"),
@@ -83,11 +83,11 @@ GLOBAL_PERMISSIONS = [
     ("tank.create", "Create tanks"),
     ("tank.update", "Update tanks"),
     ("tank.delete", "Delete tanks"),
-    # Pump
-    ("pump.view", "View pumps"),
-    ("pump.create", "Create pumps"),
-    ("pump.update", "Update pumps"),
-    ("pump.delete", "Delete pumps"),
+    # Arm
+    ("arm.view", "View arms"),
+    ("arm.create", "Create arms"),
+    ("arm.update", "Update arms"),
+    ("arm.delete", "Delete arms"),
     # Vehicle
     ("vehicle.view", "View vehicles"),
     ("vehicle.create", "Create vehicles"),
@@ -115,9 +115,10 @@ GLOBAL_PERMISSIONS = [
     ("magnetic_card.delete", "Delete magnetic cards"),
 ]
 
+
 async def seed_global_modules_and_permissions(db: AsyncSession) -> None:
     """Seed global modules và permissions (không thuộc tenant nào)"""
-    
+
     # Seed modules
     for name, desc in GLOBAL_MODULES:
         result = await db.execute(select(Module).filter_by(name=name))
@@ -129,7 +130,7 @@ async def seed_global_modules_and_permissions(db: AsyncSession) -> None:
             print(f"✅ Created global module: {name}")
         else:
             print(f"ℹ️ Global module {name} already exists")
-    
+
     # Seed permissions
     for name, desc in GLOBAL_PERMISSIONS:
         result = await db.execute(select(Permission).filter_by(name=name))
