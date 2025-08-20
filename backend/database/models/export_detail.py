@@ -1,13 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import (
-    DateTime,
-    Numeric,
-    Integer,
-    BigInteger,
-    ForeignKey,
-    String,
-    Identity,
-)
+from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
@@ -41,8 +33,6 @@ class ExportDetail(BaseModel):
         BigInteger, ForeignKey("vehicle_compartments.id"), index=True
     )
     quantity: Mapped[float] = mapped_column(Numeric(10, 2))
-    seal: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
-    seal_sample: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
     quantity_actual: Mapped[Optional[float]] = mapped_column(
         Numeric(10, 2), nullable=True
     )
@@ -51,7 +41,6 @@ class ExportDetail(BaseModel):
     acc_after: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     start_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     finish_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    order_no: Mapped[int] = mapped_column(BigInteger, Identity(), autoincrement=True)
     status: Mapped[int] = mapped_column(Integer, nullable=False)
 
     # Relationships

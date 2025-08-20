@@ -137,6 +137,24 @@ async def update_inventory_export(
         )
 
 
+@router.get("/next-order/{export_date}")
+async def get_next_order_number(
+    export_date: str,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
+):
+    """Lấy mã đơn hàng tiếp theo cho ngày xuất kho"""
+    try:
+        service = InventoryExportService(db)
+        order_number = await service._get_next_order_number(export_date)
+        return {"next_order": order_number}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
+
 @router.delete("/{export_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_inventory_export(
     export_id: int,

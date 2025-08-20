@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
+from datetime import datetime
 from database.models import (
     InventoryExport,
     Vehicle,
@@ -123,6 +124,32 @@ class InventoryExportService:
         )
         return result.scalar_one_or_none()
 
+    async def _get_next_order_number(self, export_date: datetime | str) -> int:
+        """Lấy số thứ tự tiếp theo cho ngày xuất kho"""
+        # Lấy ngày từ export_date (bỏ qua giờ phút giây)
+        if isinstance(export_date, str):
+            export_day = datetime.fromisoformat(export_date).date()
+        else:
+            export_day = export_date.date()
+
+        # Tìm order number lớn nhất trong ngày
+        result = await self.db.execute(
+            select(InventoryExport.order)
+            .filter(
+                func.date(InventoryExport.export_date) == export_day,
+                InventoryExport.order.isnot(None),
+            )
+            .order_by(InventoryExport.order.desc())
+        )
+        max_order = result.scalar_one_or_none()
+
+        # Nếu chưa có order nào trong ngày, bắt đầu từ 1
+        if max_order is None:
+            return 1
+
+        # Nếu đã có, tăng lên 1
+        return max_order + 1
+
     async def _update_vehicle_and_card_status(
         self, vehicle_id: int, magnetic_card_id: int, status: int
     ):
@@ -223,6 +250,9 @@ class InventoryExportService:
                 f"Magnetic card with ID {export_data.magnetic_card_id} is already in use"
             )
 
+        # Tự động tạo order number cho ngày hiện tại
+        order_number = await self._get_next_order_number(export_data.export_date)
+
         new_export = InventoryExport(
             work_shift_id=export_data.work_shift_id,
             branch_id=export_data.branch_id,
@@ -231,6 +261,11 @@ class InventoryExportService:
             export_date=export_data.export_date,
             export_code=export_data.export_code,
             trans_type=export_data.trans_type,
+            order=order_number,  # Tự động tạo từ backend
+            seal_from=export_data.seal_from,
+            seal_to=export_data.seal_to,
+            seal_sample_from=export_data.seal_sample_from,
+            seal_sample_to=export_data.seal_sample_to,
         )
         self.db.add(new_export)
         await self.db.commit()
@@ -255,9 +290,7 @@ class InventoryExportService:
                     temperature=detail_data.temperature,
                     acc_before=detail_data.acc_before,
                     acc_after=detail_data.acc_after,
-                    seal=detail_data.seal,
-                    seal_sample=detail_data.seal_sample,
-                    status=1,  # Mặc định là "mới tạo"
+                    status=1,  # Backend tự động set mặc định là "mới tạo"
                 )
                 self.db.add(new_detail)
 
@@ -314,6 +347,16 @@ class InventoryExportService:
             export.export_code = export_data.export_code
         if export_data.trans_type is not None:
             export.trans_type = export_data.trans_type
+        if export_data.order is not None:
+            export.order = export_data.order
+        if export_data.seal_from is not None:
+            export.seal_from = export_data.seal_from
+        if export_data.seal_to is not None:
+            export.seal_to = export_data.seal_to
+        if export_data.seal_sample_from is not None:
+            export.seal_sample_from = export_data.seal_sample_from
+        if export_data.seal_sample_to is not None:
+            export.seal_sample_to = export_data.seal_sample_to
 
         await self.db.commit()
         await self.db.refresh(export)

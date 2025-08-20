@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, DateTime, Integer, BigInteger, ForeignKey
-from typing import List, TYPE_CHECKING
+from typing import List, Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
 
@@ -32,6 +32,11 @@ class InventoryExport(BaseModel):
     export_date: Mapped[datetime] = mapped_column(DateTime)
     export_code: Mapped[str] = mapped_column(String(30))
     trans_type: Mapped[int] = mapped_column(Integer)
+    order: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    seal_from: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    seal_to: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    seal_sample_from: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    seal_sample_to: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
 
     # Relationships
     work_shift: Mapped["WorkShift"] = relationship(

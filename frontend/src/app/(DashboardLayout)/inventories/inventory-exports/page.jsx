@@ -86,6 +86,13 @@ const fetchWorkShifts = async () => {
   return { data };
 };
 
+const getNextOrderNumber = async (exportDate) => {
+  const url = `/api/inventory-exports/next-order/${exportDate}`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi lấy mã đơn hàng tiếp theo");
+  return data.next_order;
+};
+
 const fetchBranches = async () => {
   const url = `/api/branches/list`;
   const data = await getFetcher(url);
@@ -203,7 +210,7 @@ export default function InventoryExportManagementPage() {
     setMenuRow(null);
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     // Tìm ca làm việc mới nhất (có ID lớn nhất)
     const sortedWorkShifts = [...workShifts].sort((a, b) => b.id - a.id);
     const latestWorkShift =
@@ -211,6 +218,11 @@ export default function InventoryExportManagementPage() {
 
     // Tìm chi nhánh đầu tiên
     const firstBranch = branches.length > 0 ? branches[0] : null;
+
+    // Lấy mã đơn hàng tiếp theo cho ngày hiện tại
+    const nextOrderNumber = await getNextOrderNumber(
+      new Date().toISOString().slice(0, 10)
+    );
 
     setForm({
       work_shift_id: latestWorkShift ? latestWorkShift.id.toString() : "",
@@ -220,6 +232,11 @@ export default function InventoryExportManagementPage() {
       export_date: new Date().toISOString().slice(0, 16),
       export_code: "",
       trans_type: 1,
+      order: nextOrderNumber,
+      seal_from: null,
+      seal_to: null,
+      seal_sample_from: null,
+      seal_sample_to: null,
       export_details: [],
     });
     setSelectedVehicle(null);
@@ -237,6 +254,11 @@ export default function InventoryExportManagementPage() {
         export_date: detail.export_date.slice(0, 16),
         export_code: detail.export_code,
         trans_type: detail.trans_type,
+        order: detail.order,
+        seal_from: detail.seal_from,
+        seal_to: detail.seal_to,
+        seal_sample_from: detail.seal_sample_from,
+        seal_sample_to: detail.seal_sample_to,
         export_details: detail.export_details || [],
       });
       setSelectedVehicle(detail.vehicle);
@@ -374,8 +396,6 @@ export default function InventoryExportManagementPage() {
           temperature: 0,
           acc_before: 0,
           acc_after: 0,
-          seal: "",
-          seal_sample: "",
         },
       ],
     }));
@@ -395,8 +415,6 @@ export default function InventoryExportManagementPage() {
             temperature: 0,
             acc_before: 0,
             acc_after: 0,
-            seal: "",
-            seal_sample: "",
           },
         ];
         return {
@@ -436,8 +454,16 @@ export default function InventoryExportManagementPage() {
         branch_id: parseInt(form.branch_id),
         vehicle_id: parseInt(form.vehicle_id),
         trans_type: parseInt(form.trans_type),
+
+        seal_from: form.seal_from ? parseInt(form.seal_from) : null,
+        seal_to: form.seal_to ? parseInt(form.seal_to) : null,
+        seal_sample_from: form.seal_sample_from
+          ? parseInt(form.seal_sample_from)
+          : null,
+        seal_sample_to: form.seal_sample_to
+          ? parseInt(form.seal_sample_to)
+          : null,
         export_details: form.export_details.map((detail) => ({
-          ...detail,
           product_id: parseInt(detail.product_id),
           compartment_id: parseInt(detail.compartment_id),
           quantity: parseFloat(detail.quantity),
@@ -445,15 +471,15 @@ export default function InventoryExportManagementPage() {
           temperature: parseFloat(detail.temperature) || null,
           acc_before: parseFloat(detail.acc_before) || null,
           acc_after: parseFloat(detail.acc_after) || null,
-          seal: detail.seal || null,
-          seal_sample: detail.seal_sample || null,
         })),
       };
 
       if (isEditMode) {
+        // Khi edit, không gửi order (chỉ hiển thị, không cho sửa)
         await updateInventoryExport(formDialog.export.id, submitData);
         handleFormClose(true, "Cập nhật xuất kho thành công");
       } else {
+        // Khi tạo mới, không gửi order (backend sẽ tự tạo)
         await createInventoryExport(submitData);
         handleFormClose(true, "Tạo xuất kho thành công");
       }
@@ -541,6 +567,7 @@ export default function InventoryExportManagementPage() {
               <TableRow>
                 <TableCell>Mã xuất kho</TableCell>
                 <TableCell>Ngày xuất</TableCell>
+                <TableCell>Mã đơn hàng</TableCell>
                 <TableCell>Xe</TableCell>
                 <TableCell>Ca làm việc</TableCell>
                 <TableCell>Chi nhánh</TableCell>
@@ -553,6 +580,7 @@ export default function InventoryExportManagementPage() {
                 <TableRow key={row.id}>
                   <TableCell>{row.export_code}</TableCell>
                   <TableCell>{formatDateTime(row.export_date)}</TableCell>
+                  <TableCell>{row.order || "-"}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>
                     {row.work_shift
@@ -667,6 +695,23 @@ export default function InventoryExportManagementPage() {
                 Thông tin chung
               </Typography>
               <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="order"
+                    label="Mã đơn hàng"
+                    type="number"
+                    value={form.order || ""}
+                    disabled={true}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
                 <Grid item xs={12} sm={6}>
                   <TextField
                     name="export_code"
@@ -882,6 +927,89 @@ export default function InventoryExportManagementPage() {
                 variant="h6"
                 sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
               >
+                Thông tin niêm phong
+              </Typography>
+              <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="seal_from"
+                    label="Niêm phong từ"
+                    type="number"
+                    value={form.seal_from || ""}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="seal_to"
+                    label="Niêm phong đến"
+                    type="number"
+                    value={form.seal_to || ""}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="seal_sample_from"
+                    label="Niêm mẫu từ"
+                    type="number"
+                    value={form.seal_sample_from || ""}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="seal_sample_to"
+                    label="Niêm mẫu đến"
+                    type="number"
+                    value={form.seal_sample_to || ""}
+                    onChange={handleFormChange}
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </Box>
+
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                variant="h6"
+                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+              >
                 Chọn ngăn xe để xuất kho
               </Typography>
               {selectedVehicle && selectedVehicle.vehicle_compartments ? (
@@ -1006,12 +1134,7 @@ export default function InventoryExportManagementPage() {
                         <TableCell sx={{ fontWeight: 600, minWidth: "150px" }}>
                           Số lượng
                         </TableCell>
-                        <TableCell sx={{ fontWeight: 600, minWidth: "120px" }}>
-                          Niêm phong
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 600, minWidth: "120px" }}>
-                          Niêm mẫu
-                        </TableCell>
+
                         <TableCell sx={{ fontWeight: 600, minWidth: "100px" }}>
                           Thao tác
                         </TableCell>
@@ -1101,52 +1224,7 @@ export default function InventoryExportManagementPage() {
                               }}
                             />
                           </TableCell>
-                          <TableCell sx={{ minWidth: "120px" }}>
-                            <TextField
-                              size="small"
-                              value={detail.seal || ""}
-                              onChange={(e) =>
-                                handleDetailChange(
-                                  index,
-                                  "seal",
-                                  e.target.value
-                                )
-                              }
-                              disabled={formLoading}
-                              variant="outlined"
-                              fullWidth
-                              placeholder="Nhập niêm phong"
-                              inputProps={{ maxLength: 30 }}
-                              sx={{
-                                "& .MuiOutlinedInput-root": {
-                                  borderRadius: 1.5,
-                                },
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell sx={{ minWidth: "120px" }}>
-                            <TextField
-                              size="small"
-                              value={detail.seal_sample || ""}
-                              onChange={(e) =>
-                                handleDetailChange(
-                                  index,
-                                  "seal_sample",
-                                  e.target.value
-                                )
-                              }
-                              disabled={formLoading}
-                              variant="outlined"
-                              fullWidth
-                              placeholder="Nhập niêm mẫu"
-                              inputProps={{ maxLength: 30 }}
-                              sx={{
-                                "& .MuiOutlinedInput-root": {
-                                  borderRadius: 1.5,
-                                },
-                              }}
-                            />
-                          </TableCell>
+
                           <TableCell>
                             <IconButton
                               size="small"
@@ -1247,6 +1325,14 @@ export default function InventoryExportManagementPage() {
                 <Grid container spacing={3}>
                   <Grid item xs={12} sm={6}>
                     <Typography variant="subtitle2" color="text.secondary">
+                      Mã đơn hàng:
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.order || "-"}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">
                       Mã xuất kho:
                     </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
@@ -1315,6 +1401,50 @@ export default function InventoryExportManagementPage() {
                 </Grid>
               </Box>
 
+              {/* Thông tin niêm phong */}
+              <Box sx={{ mb: 3 }}>
+                <Typography
+                  variant="h6"
+                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                >
+                  Thông tin niêm phong
+                </Typography>
+                <Grid container spacing={3}>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Niêm phong từ:
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.seal_from || "-"}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Niêm phong đến:
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.seal_to || "-"}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Niêm mẫu từ:
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.seal_sample_from || "-"}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Niêm mẫu đến:
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
+                      {detailDialog.export.seal_sample_to || "-"}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </Box>
+
               {/* Chi tiết xuất kho */}
               {detailDialog.export.export_details &&
                 detailDialog.export.export_details.length > 0 && (
@@ -1359,12 +1489,6 @@ export default function InventoryExportManagementPage() {
                             </TableCell>
                             <TableCell sx={{ fontWeight: 600 }}>
                               ACC sau
-                            </TableCell>
-                            <TableCell sx={{ fontWeight: 600 }}>
-                              Niêm phong
-                            </TableCell>
-                            <TableCell sx={{ fontWeight: 600 }}>
-                              Niêm mẫu
                             </TableCell>
                           </TableRow>
                         </TableHead>
@@ -1431,10 +1555,6 @@ export default function InventoryExportManagementPage() {
                                   </TableCell>
                                   <TableCell>
                                     {detail.acc_after || "-"}
-                                  </TableCell>
-                                  <TableCell>{detail.seal || "-"}</TableCell>
-                                  <TableCell>
-                                    {detail.seal_sample || "-"}
                                   </TableCell>
                                 </TableRow>
                               );
