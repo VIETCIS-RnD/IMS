@@ -7,6 +7,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { styled } from "@mui/material/styles";
 import config from "@/utils/config";
 import { useContext, useEffect } from "react";
+import Image from "next/image";
 // ...existing code...
 import { IconMenu2, IconMoon, IconSun } from "@tabler/icons-react";
 import Profile from "./Profile";
@@ -97,6 +98,7 @@ const Header = () => {
             alignItems: "center",
           }}
         >
+           <Image src="/images/logos/vietcis-logo.png" alt="logo" width={120} height={50} style={{marginRight:"10px"}} />
           <Language />
           {/* <Cart /> */}
 
