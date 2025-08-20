@@ -167,10 +167,21 @@ const downloadFile = async (fileId, token) => {
     // Tạo URL cho blob
     const url = window.URL.createObjectURL(blob);
 
+    // Lấy tên file từ response header hoặc tạo tên mặc định
+    const contentDisposition = response.headers.get("content-disposition");
+    let filename = "download";
+
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+      if (filenameMatch) {
+        filename = filenameMatch[1];
+      }
+    }
+
     // Tạo link để download
     const a = document.createElement("a");
     a.href = url;
-    a.download = ""; // Browser sẽ sử dụng tên file từ response header
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
 
