@@ -402,7 +402,7 @@ export default function VehiclesPage() {
                 Thông tin phương tiện
               </Typography>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3}}>
                   <TextField
                     name="driver_name"
                     label="Tên tài xế"
@@ -417,7 +417,7 @@ export default function VehiclesPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3}}>
                   <TextField
                     name="license_plate"
                     label="Biển số xe"
@@ -433,7 +433,7 @@ export default function VehiclesPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3}}>
                   <FormControl fullWidth required variant="outlined">
                     <InputLabel>Loại phương tiện</InputLabel>
                     <Select
@@ -450,7 +450,7 @@ export default function VehiclesPage() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6, md: 3, lg: 3, xl: 3}}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
                       label="Hạn định barem"
@@ -508,7 +508,7 @@ export default function VehiclesPage() {
               {/* Compartments */}
               <Grid container justifyContent={"space-between"} spacing={2}>
                 {form.compartments.map((compartment, index) => (
-                  <Grid item xs={12} sm={6} key={index}>
+                  <Grid item size={{ xs: 12, sm: 6 }} key={index}>
                     <Card
                       variant="outlined"
                       sx={{

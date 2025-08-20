@@ -8,8 +8,11 @@ import { AuthProvider } from "./context/AuthContext";
 import { TenantProvider } from "./context/TenantContext";
 
 export const metadata = {
-  title: "Modernize Nextjs",
-  description: "Modernize Nextjs",
+  title: "VIETCIS Teminal Automation System",
+  description: "VIETCIS Teminal Automation System",
+  icons:{
+    icon: "/images/logos/tas-logo.png", 
+  }
 };
 
 export default function RootLayout({ children }) {
