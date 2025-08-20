@@ -184,7 +184,6 @@ export default function InventoryImportManagementPage() {
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [activeDetailTab, setActiveDetailTab] = useState(0);
 
   // Quyền
   const canCreate = useHasPermission("inventory_import", "create");
@@ -240,7 +239,6 @@ export default function InventoryImportManagementPage() {
       });
       setSelectedVehicle(null);
       setActiveTab(0);
-      setActiveDetailTab(0);
       setFormDialog({ open: true, import: null });
     } catch (error) {
       setSnackbar({ open: true, message: error.message, severity: "error" });
@@ -268,7 +266,6 @@ export default function InventoryImportManagementPage() {
       });
       setSelectedVehicle(detail.vehicle);
       setActiveTab(0);
-      setActiveDetailTab(0);
       setFormDialog({ open: true, import: detail });
     } catch (error) {
       setSnackbar({ open: true, message: error.message, severity: "error" });
@@ -410,8 +407,6 @@ export default function InventoryImportManagementPage() {
         },
       ],
     }));
-    // Chuyển đến tab mới được tạo
-    setActiveDetailTab(form.import_details.length);
   };
 
   const handleCompartmentToggle = (compartment, checked) => {
@@ -451,10 +446,6 @@ export default function InventoryImportManagementPage() {
       ...prev,
       import_details: prev.import_details.filter((_, i) => i !== index),
     }));
-    // Reset activeDetailTab nếu cần
-    if (activeDetailTab >= form.import_details.length - 1) {
-      setActiveDetailTab(Math.max(0, form.import_details.length - 2));
-    }
   };
 
   const handleFormSubmit = async (e) => {
@@ -994,242 +985,248 @@ export default function InventoryImportManagementPage() {
                   </Stack>
 
                   {form.import_details.length > 0 && (
-                    <Box>
-                      <Tabs
-                        value={activeDetailTab}
-                        onChange={(e, newValue) => setActiveDetailTab(newValue)}
-                        variant="scrollable"
-                        scrollButtons="auto"
-                        sx={{
-                          borderBottom: 1,
-                          borderColor: "divider",
-                          mb: 2,
-                        }}
-                      >
-                        {form.import_details.map((detail, index) => (
-                          <Tab
-                            key={index}
-                            label={`Sản phẩm ${index + 1}`}
-                            sx={{
-                              minWidth: "auto",
-                              px: 2,
-                            }}
-                          />
-                        ))}
-                      </Tabs>
-
-                      {form.import_details.map((detail, index) => (
-                        <Box
-                          key={index}
-                          sx={{
-                            display:
-                              activeDetailTab == index ? "block" : "none",
-                          }}
-                        >
-                          <Box sx={{ mb: 2 }}>
-                            <Stack
-                              direction="row"
-                              justifyContent="space-between"
-                              alignItems="center"
-                              mb={2}
+                    <TableContainer
+                      component={Paper}
+                      sx={{
+                        maxHeight: 400,
+                        overflow: "auto",
+                        border: "1px solid #e0e0e0",
+                        borderRadius: 2,
+                      }}
+                    >
+                      <Table size="small" stickyHeader>
+                        <TableHead>
+                          <TableRow>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "60px" }}
                             >
-                              <Typography variant="h6" color="primary">
-                                Thông tin sản phẩm {index + 1}
-                              </Typography>
-                              <IconButton
-                                size="small"
-                                onClick={() => removeDetail(index)}
-                                disabled={formLoading}
-                                color="error"
-                              >
-                                <IconTrash size={16} />
-                              </IconButton>
-                            </Stack>
-                          </Box>
-
-                          <Grid container spacing={3}>
-                            <Grid item xs={12} sm={6}>
-                              <FormControl fullWidth required>
-                                <InputLabel>Sản phẩm</InputLabel>
-                                <Select
-                                  value={detail.product_id}
+                              STT
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "200px" }}
+                            >
+                              Sản phẩm
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              Nhiệt độ
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              Tỷ trọng
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              VCF
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              WCF
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              Số lượng
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              LTT
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              L15
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              Kilogram
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              Thao tác
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {form.import_details.map((detail, index) => (
+                            <TableRow key={index}>
+                              <TableCell>{index + 1}</TableCell>
+                              <TableCell>
+                                <FormControl fullWidth size="small">
+                                  <Select
+                                    value={detail.product_id}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "product_id",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    required
+                                  >
+                                    <MenuItem value="">Chọn sản phẩm</MenuItem>
+                                    {products.map((product) => (
+                                      <MenuItem
+                                        key={product.id}
+                                        value={product.id}
+                                      >
+                                        {product.product_name}
+                                      </MenuItem>
+                                    ))}
+                                  </Select>
+                                </FormControl>
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.temperature}
                                   onChange={(e) =>
                                     handleDetailChange(
                                       index,
-                                      "product_id",
+                                      "temperature",
                                       e.target.value
                                     )
                                   }
                                   disabled={formLoading}
-                                  label="Sản phẩm"
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.density}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "density",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.vcf}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "vcf",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.wcf}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "wcf",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.quantity}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "quantity",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.ltt}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "ltt",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.l15}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "l15",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.kilogram}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "kilogram",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <IconButton
+                                  size="small"
+                                  onClick={() => removeDetail(index)}
+                                  disabled={formLoading}
+                                  color="error"
                                 >
-                                  {products.map((product) => (
-                                    <MenuItem
-                                      key={product.id}
-                                      value={product.id}
-                                    >
-                                      {product.product_name}
-                                    </MenuItem>
-                                  ))}
-                                </Select>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="temperature"
-                                label="Nhiệt độ"
-                                type="number"
-                                value={detail.temperature}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "temperature",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="density"
-                                label="Tỷ trọng"
-                                type="number"
-                                value={detail.density}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "density",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="vcf"
-                                label="VCF"
-                                type="number"
-                                value={detail.vcf}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "vcf",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="wcf"
-                                label="WCF"
-                                type="number"
-                                value={detail.wcf}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "wcf",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="quantity"
-                                label="Số lượng"
-                                type="number"
-                                value={detail.quantity}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "quantity",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="ltt"
-                                label="LTT"
-                                type="number"
-                                value={detail.ltt}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "ltt",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="l15"
-                                label="L15"
-                                type="number"
-                                value={detail.l15}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "l15",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                              <TextField
-                                name="kilogram"
-                                label="Kilogram"
-                                type="number"
-                                value={detail.kilogram}
-                                onChange={(e) =>
-                                  handleDetailChange(
-                                    index,
-                                    "kilogram",
-                                    e.target.value
-                                  )
-                                }
-                                disabled={formLoading}
-                                fullWidth
-                                variant="outlined"
-                                inputProps={{ step: 0.01 }}
-                              />
-                            </Grid>
-                          </Grid>
-                        </Box>
-                      ))}
-                    </Box>
+                                  <IconTrash size={16} />
+                                </IconButton>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
                   )}
                 </Box>
               )}
@@ -1389,7 +1386,12 @@ export default function InventoryImportManagementPage() {
                                           size="small"
                                           fullWidth
                                           sx={{ mt: 1 }}
-                                          inputProps={{ step: 0.01 }}
+                                          required
+                                          inputProps={{
+                                            step: 0.01,
+                                            min: 0.01,
+                                            max: compartment.capacity,
+                                          }}
                                         />
                                       )}
                                     </Box>
