@@ -1,8 +1,8 @@
 """init
 
-Revision ID: 2213135d9dd8
+Revision ID: 47a1fd4e2b00
 Revises: 
-Create Date: 2025-08-20 10:35:16.567446
+Create Date: 2025-08-20 14:22:45.273508
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '2213135d9dd8'
+revision: str = '47a1fd4e2b00'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -246,7 +246,7 @@ def upgrade() -> None:
     sa.Column('export_date', sa.DateTime(), nullable=False),
     sa.Column('export_code', sa.String(length=30), nullable=False),
     sa.Column('trans_type', sa.Integer(), nullable=False),
-    sa.Column('order', sa.BigInteger(), nullable=True),
+    sa.Column('order_no', sa.BigInteger(), nullable=True),
     sa.Column('seal_from', sa.BigInteger(), nullable=True),
     sa.Column('seal_to', sa.BigInteger(), nullable=True),
     sa.Column('seal_sample_from', sa.BigInteger(), nullable=True),
@@ -278,6 +278,7 @@ def upgrade() -> None:
     sa.Column('vehicle_id', sa.BigInteger(), nullable=False),
     sa.Column('note', sa.String(length=300), nullable=True),
     sa.Column('import_no', sa.Integer(), nullable=False),
+    sa.Column('import_code', sa.String(length=50), nullable=False),
     sa.Column('import_date', sa.DateTime(), nullable=False),
     sa.Column('source_product', sa.Integer(), nullable=False),
     sa.Column('id', sa.BigInteger(), nullable=False),
@@ -363,6 +364,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_arms_tank_id'), 'arms', ['tank_id'], unique=False)
     op.create_index(op.f('ix_arms_tenant_id'), 'arms', ['tenant_id'], unique=False)
     op.create_table('import_detail_compartments',
+    sa.Column('inventory_import_id', sa.BigInteger(), nullable=False),
     sa.Column('compartment_id', sa.BigInteger(), nullable=False),
     sa.Column('vehicle_id', sa.BigInteger(), nullable=False),
     sa.Column('quantity', sa.Numeric(precision=10, scale=2), nullable=False),
@@ -371,12 +373,14 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
     sa.ForeignKeyConstraint(['compartment_id'], ['vehicle_compartments.id'], ),
+    sa.ForeignKeyConstraint(['inventory_import_id'], ['inventory_imports.id'], ),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
     sa.ForeignKeyConstraint(['vehicle_id'], ['vehicles.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_import_detail_compartments_compartment_id'), 'import_detail_compartments', ['compartment_id'], unique=False)
     op.create_index(op.f('ix_import_detail_compartments_id'), 'import_detail_compartments', ['id'], unique=False)
+    op.create_index(op.f('ix_import_detail_compartments_inventory_import_id'), 'import_detail_compartments', ['inventory_import_id'], unique=False)
     op.create_index(op.f('ix_import_detail_compartments_tenant_id'), 'import_detail_compartments', ['tenant_id'], unique=False)
     op.create_index(op.f('ix_import_detail_compartments_vehicle_id'), 'import_detail_compartments', ['vehicle_id'], unique=False)
     op.create_table('import_details',
@@ -521,6 +525,7 @@ def downgrade() -> None:
     op.drop_table('import_details')
     op.drop_index(op.f('ix_import_detail_compartments_vehicle_id'), table_name='import_detail_compartments')
     op.drop_index(op.f('ix_import_detail_compartments_tenant_id'), table_name='import_detail_compartments')
+    op.drop_index(op.f('ix_import_detail_compartments_inventory_import_id'), table_name='import_detail_compartments')
     op.drop_index(op.f('ix_import_detail_compartments_id'), table_name='import_detail_compartments')
     op.drop_index(op.f('ix_import_detail_compartments_compartment_id'), table_name='import_detail_compartments')
     op.drop_table('import_detail_compartments')

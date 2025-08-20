@@ -3,8 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from database.database import get_async_db
 from dependencies.auth import get_current_user
-from dependencies.tenant import get_current_tenant
-from database.models import User, Tenant
+from database.models import User
 from services.inventory_export import InventoryExportService
 from schemas import (
     InventoryExportCreate,
@@ -26,7 +25,6 @@ async def list_inventory_exports(
     vehicle_id: Optional[int] = Query(None, alias="vehicle_id"),
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
-    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
 ):
     """Lấy danh sách inventory exports với phân trang và tìm kiếm"""
     try:
@@ -65,7 +63,6 @@ async def get_inventory_export(
     export_id: int,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
-    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
 ):
     """Lấy thông tin inventory export theo ID"""
     try:
@@ -94,7 +91,6 @@ async def create_inventory_export(
     export_data: InventoryExportCreate,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
-    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
 ):
     """Tạo inventory export mới"""
     try:
@@ -115,7 +111,6 @@ async def update_inventory_export(
     export_data: InventoryExportUpdate,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
-    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
 ):
     """Cập nhật inventory export"""
     try:
@@ -142,7 +137,6 @@ async def get_next_order_number(
     export_date: str,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
-    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
 ):
     """Lấy mã đơn hàng tiếp theo cho ngày xuất kho"""
     try:
@@ -160,7 +154,6 @@ async def delete_inventory_export(
     export_id: int,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
-    current_tenant: Optional[Tenant] = Depends(get_current_tenant),
 ):
     """Xóa inventory export"""
     try:

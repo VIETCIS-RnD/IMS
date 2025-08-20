@@ -32,7 +32,7 @@ class InventoryExport(BaseModel):
     export_date: Mapped[datetime] = mapped_column(DateTime)
     export_code: Mapped[str] = mapped_column(String(30))
     trans_type: Mapped[int] = mapped_column(Integer)
-    order: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    order_no: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     seal_from: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     seal_to: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     seal_sample_from: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)

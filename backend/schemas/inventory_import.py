@@ -4,6 +4,7 @@ from datetime import datetime
 from .vehicle import VehicleResponse, VehicleCompartmentResponse
 from .supplier import SupplierResponse
 from .work_shift import WorkShiftSimpleResponse
+from .branch import BranchResponse
 
 
 class ImportDetailBase(BaseModel):
@@ -100,7 +101,8 @@ class InventoryImportBase(BaseModel):
     files: Optional[str] = Field(None, max_length=1000, description="File đính kèm")
     vehicle_id: int = Field(..., description="ID của xe")
     note: Optional[str] = Field(None, max_length=300, description="Ghi chú")
-    import_no: int = Field(..., description="Số nhập kho")
+    import_no: Optional[int] = Field(None, description="Số nhập kho")
+    import_code: Optional[str] = Field(None, description="Mã nhập kho")
     import_date: datetime = Field(..., description="Ngày nhập kho")
     source_product: int = Field(..., description="Nguồn sản phẩm")
 
@@ -124,6 +126,7 @@ class InventoryImportUpdate(BaseModel):
     vehicle_id: Optional[int] = Field(None, description="ID của xe")
     note: Optional[str] = Field(None, max_length=300, description="Ghi chú")
     import_no: Optional[int] = Field(None, description="Số nhập kho")
+    import_code: Optional[str] = Field(None, description="Mã nhập kho")
     import_date: Optional[datetime] = Field(None, description="Ngày nhập kho")
     source_product: Optional[int] = Field(None, description="Nguồn sản phẩm")
     import_details: Optional[List[ImportDetailCreate]] = None
@@ -136,6 +139,10 @@ class InventoryImportResponse(InventoryImportBase):
     id: int
     import_details: List[ImportDetailResponse] = []
     import_detail_compartments: List[ImportDetailCompartmentResponse] = []
+    vehicle: Optional[VehicleResponse] = None
+    supplier: Optional[SupplierResponse] = None
+    work_shift: Optional[WorkShiftSimpleResponse] = None
+    branch: Optional[BranchResponse] = None
 
     class Config:
         from_attributes = True

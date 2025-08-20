@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .branch import Branch
     from .vehicle import Vehicle
     from .import_detail import ImportDetail
+    from .import_detail_compartment import ImportDetailCompartment
 
 
 class InventoryImport(BaseModel):
@@ -34,6 +35,7 @@ class InventoryImport(BaseModel):
     )
     note: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     import_no: Mapped[int] = mapped_column(Integer)
+    import_code: Mapped[str] = mapped_column(String(50))
     import_date: Mapped[datetime] = mapped_column(DateTime)
     source_product: Mapped[int] = mapped_column(Integer)
 
@@ -52,4 +54,7 @@ class InventoryImport(BaseModel):
     )
     import_details: Mapped[List["ImportDetail"]] = relationship(
         "ImportDetail", back_populates="inventory_import"
+    )
+    import_detail_compartments: Mapped[List["ImportDetailCompartment"]] = relationship(
+        "ImportDetailCompartment", back_populates="inventory_import"
     )

@@ -186,6 +186,10 @@ export default function InventoryExportManagementPage() {
     export_date: new Date().toISOString().slice(0, 16),
     export_code: "",
     trans_type: 1,
+    seal_from: null,
+    seal_to: null,
+    seal_sample_from: null,
+    seal_sample_to: null,
     export_details: [],
   });
 
@@ -254,7 +258,7 @@ export default function InventoryExportManagementPage() {
         export_date: detail.export_date.slice(0, 16),
         export_code: detail.export_code,
         trans_type: detail.trans_type,
-        order: detail.order,
+        order: detail.order_no,
         seal_from: detail.seal_from,
         seal_to: detail.seal_to,
         seal_sample_from: detail.seal_sample_from,
@@ -580,7 +584,7 @@ export default function InventoryExportManagementPage() {
                 <TableRow key={row.id}>
                   <TableCell>{row.export_code}</TableCell>
                   <TableCell>{formatDateTime(row.export_date)}</TableCell>
-                  <TableCell>{row.order || "-"}</TableCell>
+                  <TableCell>{row.order_no || "-"}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>
                     {row.work_shift
@@ -1328,7 +1332,7 @@ export default function InventoryExportManagementPage() {
                       Mã đơn hàng:
                     </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>
-                      {detailDialog.export.order || "-"}
+                      {detailDialog.export.order_no || "-"}
                     </Typography>
                   </Grid>
                   <Grid item xs={12} sm={6}>

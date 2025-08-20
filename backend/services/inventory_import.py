@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func
+from datetime import datetime
 from sqlalchemy.orm import selectinload
 from database.models import (
     InventoryImport,
@@ -45,7 +46,16 @@ class InventoryImportService:
         if vehicle_id:
             query = query.filter(InventoryImport.vehicle_id == vehicle_id)
 
-        query = query.order_by(InventoryImport.id.desc())
+        query = query.order_by(InventoryImport.id.desc()).options(
+            selectinload(InventoryImport.vehicle).selectinload(
+                Vehicle.vehicle_compartments
+            ),
+            selectinload(InventoryImport.import_details),
+            selectinload(InventoryImport.import_detail_compartments),
+            selectinload(InventoryImport.supplier),
+            selectinload(InventoryImport.work_shift),
+            selectinload(InventoryImport.branch),
+        )
         result = await self.db.execute(query)
         inventory_imports = result.scalars().all()
 
@@ -85,6 +95,16 @@ class InventoryImportService:
             query.order_by(InventoryImport.id.desc())
             .offset((page - 1) * page_size)
             .limit(page_size)
+            .options(
+                selectinload(InventoryImport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.supplier),
+                selectinload(InventoryImport.work_shift),
+                selectinload(InventoryImport.branch),
+            )
         )
         result = await self.db.execute(query)
         inventory_imports = result.scalars().all()
@@ -113,6 +133,7 @@ class InventoryImportService:
                 selectinload(InventoryImport.import_detail_compartments),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
+                selectinload(InventoryImport.branch),
             )
             .filter(InventoryImport.id == import_id)
         )
@@ -201,6 +222,11 @@ class InventoryImportService:
                 f"Vehicle with ID {import_data.vehicle_id} is already in use"
             )
 
+        # Tự động tạo số nhập kho nếu không có
+        import_no = import_data.import_no
+        if import_no is None:
+            import_no = await self._get_next_import_number(import_data.import_date)
+
         new_import = InventoryImport(
             voucher_date=import_data.voucher_date,
             trans_type=import_data.trans_type,
@@ -210,7 +236,8 @@ class InventoryImportService:
             files=import_data.files,
             vehicle_id=import_data.vehicle_id,
             note=import_data.note,
-            import_no=import_data.import_no,
+            import_no=import_no,
+            import_code=import_data.import_code,
             import_date=import_data.import_date,
             source_product=import_data.source_product,
         )
@@ -249,6 +276,7 @@ class InventoryImportService:
         ):
             for compartment_data in import_data.import_detail_compartments:
                 new_compartment_detail = ImportDetailCompartment(
+                    inventory_import_id=new_import.id,
                     compartment_id=compartment_data.compartment_id,
                     vehicle_id=compartment_data.vehicle_id,
                     quantity=compartment_data.quantity,
@@ -266,6 +294,9 @@ class InventoryImportService:
                 ),
                 selectinload(InventoryImport.import_details),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.supplier),
+                selectinload(InventoryImport.work_shift),
+                selectinload(InventoryImport.branch),
             )
             .filter(InventoryImport.id == new_import.id)
         )
@@ -310,8 +341,7 @@ class InventoryImportService:
             import_item.vehicle_id = import_data.vehicle_id
         if import_data.note is not None:
             import_item.note = import_data.note
-        if import_data.import_no is not None:
-            import_item.import_no = import_data.import_no
+
         if import_data.import_date is not None:
             import_item.import_date = import_data.import_date
         if import_data.source_product is not None:
@@ -388,6 +418,7 @@ class InventoryImportService:
             # Tạo import detail compartments mới
             for compartment_data in import_data.import_detail_compartments:
                 new_compartment_detail = ImportDetailCompartment(
+                    inventory_import_id=import_id,
                     compartment_id=compartment_data.compartment_id,
                     vehicle_id=compartment_data.vehicle_id,
                     quantity=compartment_data.quantity,
@@ -405,6 +436,9 @@ class InventoryImportService:
                 ),
                 selectinload(InventoryImport.import_details),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.supplier),
+                selectinload(InventoryImport.work_shift),
+                selectinload(InventoryImport.branch),
             )
             .filter(InventoryImport.id == import_item.id)
         )
@@ -425,8 +459,14 @@ class InventoryImportService:
         result = await self.db.execute(
             select(InventoryImport)
             .options(
+                selectinload(InventoryImport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
                 selectinload(InventoryImport.import_details),
                 selectinload(InventoryImport.import_detail_compartments),
+                selectinload(InventoryImport.supplier),
+                selectinload(InventoryImport.work_shift),
+                selectinload(InventoryImport.branch),
             )
             .filter(InventoryImport.id == import_id)
         )
@@ -457,3 +497,30 @@ class InventoryImportService:
         await self._update_vehicle_status(vehicle_id, 1)
 
         return True
+
+    async def _get_next_import_number(self, import_date: datetime | str) -> int:
+        """Lấy số nhập kho tiếp theo cho ngày nhập kho"""
+        # Lấy ngày từ import_date (bỏ qua giờ phút giây)
+        if isinstance(import_date, str):
+            import_day = datetime.fromisoformat(import_date).date()
+        else:
+            import_day = import_date.date()
+
+        # Tìm import number lớn nhất trong ngày
+        result = await self.db.execute(
+            select(InventoryImport.import_no)
+            .filter(
+                func.date(InventoryImport.import_date) == import_day,
+                InventoryImport.import_no.isnot(None),
+            )
+            .order_by(InventoryImport.import_no.desc())
+            .limit(1)
+        )
+        max_import_no = result.scalar_one_or_none()
+
+        # Nếu chưa có import nào trong ngày, bắt đầu từ 1
+        if max_import_no is None:
+            return 1
+
+        # Nếu đã có, tăng lên 1
+        return max_import_no + 1

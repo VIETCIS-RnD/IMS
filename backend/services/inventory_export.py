@@ -134,12 +134,12 @@ class InventoryExportService:
 
         # Tìm order number lớn nhất trong ngày
         result = await self.db.execute(
-            select(InventoryExport.order)
+            select(InventoryExport.order_no)
             .filter(
                 func.date(InventoryExport.export_date) == export_day,
-                InventoryExport.order.isnot(None),
+                InventoryExport.order_no.isnot(None),
             )
-            .order_by(InventoryExport.order.desc())
+            .order_by(InventoryExport.order_no.desc())
         )
         max_order = result.scalar_one_or_none()
 
@@ -261,7 +261,7 @@ class InventoryExportService:
             export_date=export_data.export_date,
             export_code=export_data.export_code,
             trans_type=export_data.trans_type,
-            order=order_number,  # Tự động tạo từ backend
+            order_no=order_number,  # Tự động tạo từ backend
             seal_from=export_data.seal_from,
             seal_to=export_data.seal_to,
             seal_sample_from=export_data.seal_sample_from,
@@ -347,8 +347,7 @@ class InventoryExportService:
             export.export_code = export_data.export_code
         if export_data.trans_type is not None:
             export.trans_type = export_data.trans_type
-        if export_data.order is not None:
-            export.order = export_data.order
+
         if export_data.seal_from is not None:
             export.seal_from = export_data.seal_from
         if export_data.seal_to is not None:

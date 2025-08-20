@@ -126,6 +126,13 @@ const deleteInventoryImport = async (id) => {
   return true;
 };
 
+const getNextImportNumber = async (importDate) => {
+  const url = `/api/inventory-imports/next-import/${importDate}`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi lấy số nhập kho tiếp theo");
+  return data.next_import;
+};
+
 export default function InventoryImportManagementPage() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -165,6 +172,7 @@ export default function InventoryImportManagementPage() {
     voucher_date: new Date().toISOString().slice(0, 16),
     import_date: new Date().toISOString().slice(0, 16),
     import_no: "",
+    import_code: "",
     trans_type: 1,
     source_product: 1,
     note: "",
@@ -196,37 +204,47 @@ export default function InventoryImportManagementPage() {
     setMenuRow(null);
   };
 
-  const handleAdd = () => {
-    // Tìm ca làm việc mới nhất (có ID lớn nhất)
-    const sortedWorkShifts = [...workShifts].sort((a, b) => b.id - a.id);
-    const latestWorkShift =
-      sortedWorkShifts.length > 0 ? sortedWorkShifts[0] : null;
+  const handleAdd = async () => {
+    try {
+      // Tìm ca làm việc mới nhất (có ID lớn nhất)
+      const sortedWorkShifts = [...workShifts].sort((a, b) => b.id - a.id);
+      const latestWorkShift =
+        sortedWorkShifts.length > 0 ? sortedWorkShifts[0] : null;
 
-    // Tìm chi nhánh đầu tiên
-    const firstBranch = branches.length > 0 ? branches[0] : null;
+      // Tìm chi nhánh đầu tiên
+      const firstBranch = branches.length > 0 ? branches[0] : null;
 
-    // Tìm nhà cung cấp đầu tiên
-    const firstSupplier = suppliers.length > 0 ? suppliers[0] : null;
+      // Tìm nhà cung cấp đầu tiên
+      const firstSupplier = suppliers.length > 0 ? suppliers[0] : null;
 
-    setForm({
-      work_shift_id: latestWorkShift ? latestWorkShift.id.toString() : "",
-      branch_id: firstBranch ? firstBranch.id.toString() : "",
-      vehicle_id: "",
-      supplier_id: firstSupplier ? firstSupplier.id.toString() : "",
-      voucher_date: new Date().toISOString().slice(0, 16),
-      import_date: new Date().toISOString().slice(0, 16),
-      import_no: "",
-      trans_type: 1,
-      source_product: 1,
-      note: "",
-      files: "",
-      import_details: [],
-      import_detail_compartments: [],
-    });
-    setSelectedVehicle(null);
-    setActiveTab(0);
-    setActiveDetailTab(0);
-    setFormDialog({ open: true, import: null });
+      // Lấy số nhập kho tiếp theo cho ngày hiện tại
+      const nextImportNumber = await getNextImportNumber(
+        new Date().toISOString().slice(0, 10)
+      );
+
+      setForm({
+        work_shift_id: latestWorkShift ? latestWorkShift.id : "",
+        branch_id: firstBranch ? firstBranch.id : "",
+        vehicle_id: "",
+        supplier_id: firstSupplier ? firstSupplier.id : "",
+        voucher_date: new Date().toISOString().slice(0, 16),
+        import_date: new Date().toISOString().slice(0, 16),
+        import_no: nextImportNumber,
+        import_code: "",
+        trans_type: 1,
+        source_product: 1,
+        note: "",
+        files: "",
+        import_details: [],
+        import_detail_compartments: [],
+      });
+      setSelectedVehicle(null);
+      setActiveTab(0);
+      setActiveDetailTab(0);
+      setFormDialog({ open: true, import: null });
+    } catch (error) {
+      setSnackbar({ open: true, message: error.message, severity: "error" });
+    }
   };
 
   const handleEdit = async (importItem) => {
@@ -239,7 +257,8 @@ export default function InventoryImportManagementPage() {
         supplier_id: detail.supplier_id,
         voucher_date: detail.voucher_date.slice(0, 16),
         import_date: detail.import_date.slice(0, 16),
-        import_no: detail.import_no,
+        import_no: detail.import_no || "",
+        import_code: detail.import_code,
         trans_type: detail.trans_type,
         source_product: detail.source_product,
         note: detail.note || "",
@@ -330,19 +349,12 @@ export default function InventoryImportManagementPage() {
         fetchSuppliers(),
       ]);
 
-      console.log("Vehicles data:", vehiclesData);
-      console.log("Work shifts data:", workShiftsData);
-      console.log("Branches data:", branchesData);
-      console.log("Products data:", productsData);
-      console.log("Suppliers data:", suppliersData);
-
-      setVehicles(vehiclesData?.data || vehiclesData || []);
-      setWorkShifts(workShiftsData?.data || workShiftsData || []);
-      setBranches(branchesData?.data || branchesData || []);
-      setProducts(productsData?.data || productsData || []);
-      setSuppliers(suppliersData?.data || suppliersData || []);
+      setVehicles(vehiclesData.data || []);
+      setWorkShifts(workShiftsData.data || []);
+      setBranches(branchesData.data || []);
+      setProducts(productsData.data || []);
+      setSuppliers(suppliersData.data || []);
     } catch (error) {
-      console.error("Error loading master data:", error);
       setSnackbar({ open: true, message: error.message, severity: "error" });
     }
   };
@@ -458,7 +470,6 @@ export default function InventoryImportManagementPage() {
         supplier_id: parseInt(form.supplier_id),
         trans_type: parseInt(form.trans_type),
         source_product: parseInt(form.source_product),
-        import_no: parseInt(form.import_no),
         import_details: form.import_details.map((detail) => ({
           ...detail,
           product_id: parseInt(detail.product_id),
@@ -486,9 +497,11 @@ export default function InventoryImportManagementPage() {
       };
 
       if (isEditMode) {
+        // Khi edit, không gửi import_no (chỉ hiển thị, không cho sửa)
         await updateInventoryImport(formDialog.import.id, submitData);
         handleFormClose(true, "Cập nhật nhập kho thành công");
       } else {
+        // Khi tạo mới, không gửi import_no (backend sẽ tự tạo)
         await createInventoryImport(submitData);
         handleFormClose(true, "Tạo nhập kho thành công");
       }
@@ -587,7 +600,7 @@ export default function InventoryImportManagementPage() {
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell>{row.import_no}</TableCell>
+                  <TableCell>{row.import_code}</TableCell>
                   <TableCell>{formatDateTime(row.import_date)}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>
@@ -597,8 +610,10 @@ export default function InventoryImportManagementPage() {
                         ).toLocaleDateString("vi-VN")}`
                       : `Ca ${row.work_shift_id}`}
                   </TableCell>
-                  <TableCell>Chi nhánh {row.branch_id}</TableCell>
-                  <TableCell>{row.supplier?.name || "N/A"}</TableCell>
+                  <TableCell>
+                    {row.branch?.branch_name || `Chi nhánh ${row.branch_id}`}
+                  </TableCell>
+                  <TableCell>{row.supplier?.supplier_name || "N/A"}</TableCell>
                   <TableCell>
                     {row.trans_type == 1 ? "Nhập bộ" : "Nhập thủy"}
                   </TableCell>
@@ -730,24 +745,6 @@ export default function InventoryImportManagementPage() {
               </Typography>
               <Grid container spacing={3}>
                 <Grid item xs={12} sm={6}>
-                  <TextField
-                    name="import_no"
-                    label="Mã nhập kho"
-                    value={form.import_no}
-                    onChange={handleFormChange}
-                    required
-                    disabled={formLoading}
-                    fullWidth
-                    variant="outlined"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 2,
-                      },
-                      minWidth: "200px",
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
                   <FormControl fullWidth required>
                     <InputLabel>Loại giao dịch</InputLabel>
                     <Select
@@ -795,7 +792,7 @@ export default function InventoryImportManagementPage() {
                     >
                       {branches.map((branch) => (
                         <MenuItem key={branch.id} value={branch.id}>
-                          {branch.name}
+                          {branch.branch_name}
                         </MenuItem>
                       ))}
                     </Select>
@@ -813,30 +810,13 @@ export default function InventoryImportManagementPage() {
                     >
                       {suppliers.map((supplier) => (
                         <MenuItem key={supplier.id} value={supplier.id}>
-                          {supplier.name}
+                          {supplier.supplier_name}
                         </MenuItem>
                       ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Xe</InputLabel>
-                    <Select
-                      name="vehicle_id"
-                      value={form.vehicle_id}
-                      onChange={handleFormChange}
-                      label="Xe"
-                      disabled={formLoading}
-                    >
-                      {vehicles.map((vehicle) => (
-                        <MenuItem key={vehicle.id} value={vehicle.id}>
-                          {vehicle.license_plate} - {vehicle.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
+
                 <Grid item xs={12} sm={6}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
@@ -884,18 +864,52 @@ export default function InventoryImportManagementPage() {
                   </LocalizationProvider>
                 </Grid>
                 <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="import_no"
+                    label="Số nhập kho"
+                    value={form.import_no || ""}
+                    disabled={true}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    name="import_code"
+                    label="Mã nhập kho"
+                    value={form.import_code || ""}
+                    onChange={handleFormChange}
+                    required
+                    disabled={formLoading}
+                    fullWidth
+                    variant="outlined"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                      },
+                      minWidth: "200px",
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
                   <FormControl fullWidth required>
-                    <InputLabel>Nguồn sản phẩm</InputLabel>
+                    <InputLabel>Nguồn hàng</InputLabel>
                     <Select
                       name="source_product"
                       value={form.source_product}
                       onChange={handleFormChange}
-                      label="Nguồn sản phẩm"
+                      label="Nguồn hàng"
                       disabled={formLoading}
                     >
-                      <MenuItem value={1}>Nguồn 1</MenuItem>
-                      <MenuItem value={2}>Nguồn 2</MenuItem>
-                      <MenuItem value={3}>Nguồn 3</MenuItem>
+                      <MenuItem value={1}>Nhập khẩu</MenuItem>
+                      <MenuItem value={2}>Trong nước</MenuItem>
+                      <MenuItem value={3}>Khác</MenuItem>
                     </Select>
                   </FormControl>
                 </Grid>
@@ -1053,7 +1067,7 @@ export default function InventoryImportManagementPage() {
                                       key={product.id}
                                       value={product.id}
                                     >
-                                      {product.name}
+                                      {product.product_name}
                                     </MenuItem>
                                   ))}
                                 </Select>
@@ -1229,6 +1243,66 @@ export default function InventoryImportManagementPage() {
                     Chi tiết ngăn xe
                   </Typography>
 
+                  {/* Select xe cho tab ngăn xe */}
+                  <Box sx={{ mb: 3 }}>
+                    <Autocomplete
+                      options={vehicles.filter((vehicle) => {
+                        // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
+                        // Khi tạo mới, chỉ hiển thị xe rảnh
+                        if (isEditMode) {
+                          return (
+                            vehicle.status === 1 ||
+                            vehicle.id == formDialog.import?.vehicle_id
+                          );
+                        } else {
+                          return vehicle.status === 1; // Chỉ hiển thị xe rảnh
+                        }
+                      })}
+                      getOptionLabel={(option) =>
+                        `${option.license_plate} - ${
+                          option.driver_name || "N/A"
+                        }`
+                      }
+                      value={
+                        vehicles.find(
+                          (vehicle) => vehicle.id == form.vehicle_id
+                        ) || null
+                      }
+                      onChange={(event, newValue) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          vehicle_id: newValue ? newValue.id.toString() : "",
+                        }));
+
+                        // Khi chọn xe, load thông tin xe và reset import detail compartments
+                        if (newValue) {
+                          setSelectedVehicle(newValue);
+                          setForm((prev) => ({
+                            ...prev,
+                            import_detail_compartments: [],
+                          }));
+                        } else {
+                          setSelectedVehicle(null);
+                        }
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Chọn xe"
+                          required
+                          variant="outlined"
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              borderRadius: 2,
+                            },
+                          }}
+                        />
+                      )}
+                      disabled={formLoading}
+                      sx={{ minWidth: "300px" }}
+                    />
+                  </Box>
+
                   {selectedVehicle && selectedVehicle.vehicle_compartments && (
                     <Grid container spacing={2}>
                       {selectedVehicle.vehicle_compartments.map(
@@ -1279,7 +1353,7 @@ export default function InventoryImportManagementPage() {
                                         variant="subtitle2"
                                         fontWeight={600}
                                       >
-                                        Ngăn {compartment.compartment_number}
+                                        Ngăn {compartment.slot_number}
                                       </Typography>
                                       <Typography
                                         variant="body2"
@@ -1336,7 +1410,9 @@ export default function InventoryImportManagementPage() {
                       textAlign="center"
                       py={4}
                     >
-                      Vui lòng chọn xe để xem thông tin ngăn xe
+                      {!selectedVehicle
+                        ? "Vui lòng chọn xe để xem thông tin ngăn xe"
+                        : "Xe này không có ngăn xe nào"}
                     </Typography>
                   )}
                 </Box>
