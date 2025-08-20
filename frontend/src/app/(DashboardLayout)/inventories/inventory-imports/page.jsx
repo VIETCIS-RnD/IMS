@@ -147,10 +147,12 @@ const deleteFile = async (fileId) => {
   return true;
 };
 
-const downloadFile = async (fileId) => {
+const downloadFile = async (fileId, token) => {
   try {
-    // Tạo download link đơn giản
-    const downloadUrl = `/api/file-upload/download/${fileId}`;
+    // Tạo download link với token
+    const downloadUrl = `/api/file-upload/download/${fileId}?token=${encodeURIComponent(
+      token
+    )}`;
 
     // Mở trong tab mới
     window.open(downloadUrl, "_blank");
@@ -1815,7 +1817,12 @@ export default function InventoryImportManagementPage() {
                                       <Button
                                         size="small"
                                         variant="outlined"
-                                        onClick={() => downloadFile(file.id)}
+                                        onClick={() =>
+                                          downloadFile(
+                                            file.id,
+                                            getAccessToken()
+                                          )
+                                        }
                                         startIcon={<IconEye size={14} />}
                                       >
                                         Tải xuống
@@ -2145,7 +2152,9 @@ export default function InventoryImportManagementPage() {
                                 <Button
                                   size="small"
                                   variant="outlined"
-                                  onClick={() => downloadFile(file.id)}
+                                  onClick={() =>
+                                    downloadFile(file.id, getAccessToken())
+                                  }
                                   startIcon={<IconEye size={14} />}
                                 >
                                   Tải xuống

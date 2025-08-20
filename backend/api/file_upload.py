@@ -102,6 +102,7 @@ async def delete_file(
 @router.get("/download/{file_id}")
 async def download_file(
     file_id: int,
+    token: str = Query(None, description="Authentication token"),
     db: AsyncSession = Depends(get_async_db),
 ):
     """
@@ -109,6 +110,27 @@ async def download_file(
     """
     from sqlalchemy import select
     from fastapi.responses import FileResponse
+    from jose import JWTError, jwt
+    from config.settings import settings
+
+    # Xác thực token nếu có
+    if token:
+        try:
+            payload = jwt.decode(
+                token,
+                settings.JWT_SECRET_KEY,
+                algorithms=[settings.JWT_ALGORITHM],
+            )
+            user_id: str = payload.get("sub")
+            if user_id is None:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Token không hợp lệ",
+                )
+        except JWTError:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Token không hợp lệ"
+            )
 
     # Lấy file record từ database
     result = await db.execute(select(FileModel).filter(FileModel.id == file_id))
