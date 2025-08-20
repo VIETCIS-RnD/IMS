@@ -954,12 +954,13 @@ export default function InventoryImportManagementPage() {
                   mb: 2,
                 }}
               >
-                <Tab label="Chi tiết sản phẩm" />
-                <Tab label="Chi tiết ngăn xe" />
+                <Tab label="Sản phẩm" />
+                <Tab label="Kiểm định" />
+                <Tab label="Phương tiện" />
               </Tabs>
 
               {/* Tab 1: Chi tiết sản phẩm */}
-              {activeTab == 0 && (
+              {activeTab === 0 && (
                 <Box>
                   <Stack
                     direction="row"
@@ -971,7 +972,7 @@ export default function InventoryImportManagementPage() {
                       variant="h6"
                       sx={{ color: "#1976d2", fontWeight: 600 }}
                     >
-                      Chi tiết sản phẩm
+                      Sản phẩm
                     </Typography>
                     <Button
                       startIcon={<IconPlus size={16} />}
@@ -1231,14 +1232,166 @@ export default function InventoryImportManagementPage() {
                 </Box>
               )}
 
-              {/* Tab 2: Chi tiết ngăn xe */}
-              {activeTab == 1 && (
+              {/* Tab 2: Kiểm định */}
+              {activeTab === 1 && (
                 <Box>
                   <Typography
                     variant="h6"
                     sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
                   >
-                    Chi tiết ngăn xe
+                    Kiểm định
+                  </Typography>
+
+                  {form.import_details.length > 0 && (
+                    <TableContainer
+                      component={Paper}
+                      sx={{
+                        maxHeight: 400,
+                        overflow: "auto",
+                        border: "1px solid #e0e0e0",
+                        borderRadius: 2,
+                      }}
+                    >
+                      <Table size="small" stickyHeader>
+                        <TableHead>
+                          <TableRow>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "60px" }}
+                            >
+                              STT
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "200px" }}
+                            >
+                              Sản phẩm
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "120px" }}
+                            >
+                              Ngày kiểm định
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              LTT
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              L15
+                            </TableCell>
+                            <TableCell
+                              sx={{ fontWeight: 600, minWidth: "100px" }}
+                            >
+                              Kilogram
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {form.import_details.map((detail, index) => (
+                            <TableRow key={index}>
+                              <TableCell>{index + 1}</TableCell>
+                              <TableCell>
+                                <Typography variant="body2">
+                                  {products.find(
+                                    (p) => p.id === detail.product_id
+                                  )?.product_name || "Chưa chọn sản phẩm"}
+                                </Typography>
+                              </TableCell>
+                              <TableCell>
+                                <LocalizationProvider
+                                  dateAdapter={AdapterDayjs}
+                                >
+                                  <DatePicker
+                                    value={
+                                      detail.appraisal_date
+                                        ? dayjs(detail.appraisal_date)
+                                        : null
+                                    }
+                                    onChange={(newValue) => {
+                                      handleDetailChange(
+                                        index,
+                                        "appraisal_date",
+                                        newValue
+                                          ? newValue.toISOString().slice(0, 16)
+                                          : null
+                                      );
+                                    }}
+                                    slotProps={{
+                                      textField: {
+                                        size: "small",
+                                        fullWidth: true,
+                                        disabled: formLoading,
+                                      },
+                                    }}
+                                  />
+                                </LocalizationProvider>
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.ltt_appraisal || ""}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "ltt_appraisal",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.l15_appraisal || ""}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "l15_appraisal",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <TextField
+                                  type="number"
+                                  size="small"
+                                  value={detail.kilogram_appraisal || ""}
+                                  onChange={(e) =>
+                                    handleDetailChange(
+                                      index,
+                                      "kilogram_appraisal",
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={formLoading}
+                                  inputProps={{ step: 0.01 }}
+                                />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  )}
+                </Box>
+              )}
+
+              {/* Tab 3: Chi tiết ngăn xe */}
+              {activeTab === 2 && (
+                <Box>
+                  <Typography
+                    variant="h6"
+                    sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                  >
+                    Phương tiện
                   </Typography>
 
                   {/* Select xe cho tab ngăn xe */}
@@ -1583,6 +1736,56 @@ export default function InventoryImportManagementPage() {
                                 <TableCell>{detail.l15 || "N/A"}</TableCell>
                                 <TableCell>
                                   {detail.kilogram || "N/A"}
+                                </TableCell>
+                              </TableRow>
+                            )
+                          )}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                )}
+
+              {detailDialog.import.import_details &&
+                detailDialog.import.import_details.length > 0 && (
+                  <Box sx={{ mt: 3 }}>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Thông tin kiểm định
+                    </Typography>
+                    <TableContainer component={Paper}>
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            <TableCell>Sản phẩm</TableCell>
+                            <TableCell>Ngày kiểm định</TableCell>
+                            <TableCell>LTT</TableCell>
+                            <TableCell>L15</TableCell>
+                            <TableCell>Kilogram</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {detailDialog.import.import_details.map(
+                            (detail, index) => (
+                              <TableRow key={index}>
+                                <TableCell>
+                                  {detail.product?.product_name || "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {detail.appraisal_date
+                                    ? formatDateTime(detail.appraisal_date)
+                                    : "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {detail.ltt_appraisal || "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {detail.l15_appraisal || "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {detail.kilogram_appraisal || "N/A"}
                                 </TableCell>
                               </TableRow>
                             )

@@ -5,6 +5,7 @@ from .vehicle import VehicleResponse, VehicleCompartmentResponse
 from .supplier import SupplierResponse
 from .work_shift import WorkShiftSimpleResponse
 from .branch import BranchResponse
+from .product import ProductResponse
 
 
 class ImportDetailBase(BaseModel):
@@ -53,6 +54,7 @@ class ImportDetailResponse(ImportDetailBase):
     """Schema response cho ImportDetail"""
 
     id: int
+    product: Optional["ProductResponse"] = None
 
     class Config:
         from_attributes = True

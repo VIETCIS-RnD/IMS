@@ -50,7 +50,9 @@ class InventoryImportService:
             selectinload(InventoryImport.vehicle).selectinload(
                 Vehicle.vehicle_compartments
             ),
-            selectinload(InventoryImport.import_details),
+            selectinload(InventoryImport.import_details).selectinload(
+                ImportDetail.product
+            ),
             selectinload(InventoryImport.import_detail_compartments),
             selectinload(InventoryImport.supplier),
             selectinload(InventoryImport.work_shift),
@@ -99,7 +101,9 @@ class InventoryImportService:
                 selectinload(InventoryImport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_details).selectinload(
+                    ImportDetail.product
+                ),
                 selectinload(InventoryImport.import_detail_compartments),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
@@ -129,7 +133,9 @@ class InventoryImportService:
                 selectinload(InventoryImport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_details).selectinload(
+                    ImportDetail.product
+                ),
                 selectinload(InventoryImport.import_detail_compartments),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
@@ -138,15 +144,6 @@ class InventoryImportService:
             .filter(InventoryImport.id == import_id)
         )
         return result.scalar_one_or_none()
-
-    async def _update_vehicle_status(self, vehicle_id: int, status: int):
-        """Cập nhật trạng thái của vehicle"""
-        vehicle_result = await self.db.execute(
-            select(Vehicle).filter(Vehicle.id == vehicle_id)
-        )
-        vehicle = vehicle_result.scalar_one_or_none()
-        if vehicle:
-            vehicle.status = status
 
     # "For" methods that handle permissions and business logic
     async def get_all_inventory_imports_for(
@@ -216,12 +213,6 @@ class InventoryImportService:
         if not supplier:
             raise ValueError(f"Supplier with ID {import_data.supplier_id} not found")
 
-        # Kiểm tra trạng thái của vehicle
-        if vehicle.status == 0:
-            raise ValueError(
-                f"Vehicle with ID {import_data.vehicle_id} is already in use"
-            )
-
         # Tự động tạo số nhập kho nếu không có
         import_no = import_data.import_no
         if import_no is None:
@@ -244,9 +235,6 @@ class InventoryImportService:
         self.db.add(new_import)
         await self.db.commit()
         await self.db.refresh(new_import)
-
-        # Cập nhật trạng thái vehicle thành "đang sử dụng" (0)
-        await self._update_vehicle_status(import_data.vehicle_id, 0)
 
         # Tạo import details nếu có
         if hasattr(import_data, "import_details") and import_data.import_details:
@@ -292,7 +280,9 @@ class InventoryImportService:
                 selectinload(InventoryImport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_details).selectinload(
+                    ImportDetail.product
+                ),
                 selectinload(InventoryImport.import_detail_compartments),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
@@ -349,17 +339,6 @@ class InventoryImportService:
 
         await self.db.commit()
         await self.db.refresh(import_item)
-
-        # Nếu có thay đổi vehicle, cập nhật trạng thái
-        if (
-            import_data.vehicle_id is not None
-            and import_data.vehicle_id != old_vehicle_id
-        ):
-            # Đặt trạng thái cũ về "rảnh" (1)
-            await self._update_vehicle_status(old_vehicle_id, 1)
-
-            # Đặt trạng thái mới thành "đang sử dụng" (0)
-            await self._update_vehicle_status(import_data.vehicle_id, 0)
 
         # Cập nhật import details nếu có
         if import_data.import_details is not None:
@@ -434,7 +413,9 @@ class InventoryImportService:
                 selectinload(InventoryImport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_details).selectinload(
+                    ImportDetail.product
+                ),
                 selectinload(InventoryImport.import_detail_compartments),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
@@ -462,7 +443,9 @@ class InventoryImportService:
                 selectinload(InventoryImport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryImport.import_details),
+                selectinload(InventoryImport.import_details).selectinload(
+                    ImportDetail.product
+                ),
                 selectinload(InventoryImport.import_detail_compartments),
                 selectinload(InventoryImport.supplier),
                 selectinload(InventoryImport.work_shift),
@@ -492,9 +475,6 @@ class InventoryImportService:
         # Sau đó xóa inventory_import
         await self.db.delete(import_item)
         await self.db.commit()
-
-        # Cập nhật trạng thái vehicle về "rảnh" (1)
-        await self._update_vehicle_status(vehicle_id, 1)
 
         return True
 
