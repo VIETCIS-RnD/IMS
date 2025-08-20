@@ -311,9 +311,6 @@ class InventoryImportService:
         if not import_item:
             raise ValueError(f"Inventory import with ID {import_id} not found")
 
-        # Lưu lại vehicle_id cũ để cập nhật trạng thái
-        old_vehicle_id = import_item.vehicle_id
-
         # Cập nhật các trường
         if import_data.voucher_date is not None:
             import_item.voucher_date = import_data.voucher_date
@@ -456,9 +453,6 @@ class InventoryImportService:
         import_item = result.scalar_one_or_none()
         if not import_item:
             return False
-
-        # Lưu lại vehicle_id để cập nhật trạng thái
-        vehicle_id = import_item.vehicle_id
 
         # Xóa các import_details trước để tránh lỗi FK/NOT NULL
         if import_item.import_details:
