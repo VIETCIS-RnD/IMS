@@ -17,12 +17,14 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 @router.get("/list", response_model=list[ProductResponse])
 async def get_products_list(
-    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"),
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Lấy danh sách tất cả products cho select dropdown"""
     try:
         service = ProductService(db)
-        return await service.get_all_products_list(search or None)
+        return await service.get_all_products_list_for(current_user.id, search or None)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

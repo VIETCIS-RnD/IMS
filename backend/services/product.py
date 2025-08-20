@@ -149,6 +149,13 @@ class ProductService:
         await ensure_permission_global(current_user_id, "product", "update")
         return await self.update_product(product_id, product_data)
 
+    async def get_all_products_list_for(
+        self, current_user_id: int, search: Optional[str] = None
+    ) -> List[ProductResponse]:
+        """Get all products list with permission check"""
+        await ensure_permission_global(current_user_id, "product", "view")
+        return await self.get_all_products_list(search)
+
     async def delete_product_for(self, current_user_id: int, product_id: int) -> bool:
         """Delete product with permission check"""
         await ensure_permission_global(current_user_id, "product", "delete")

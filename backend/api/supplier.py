@@ -30,6 +30,20 @@ async def create_supplier(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.get("/list", response_model=list[SupplierResponse])
+async def get_suppliers_list(
+    search: str = Query("", alias="search"),
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Lấy danh sách tất cả suppliers cho select dropdown"""
+    try:
+        service = SupplierService(db)
+        return await service.get_all_suppliers_list_for(current_user.id, search or None)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/", response_model=PaginatedSupplierResponse)
 async def get_suppliers(
     page: int = Query(1, ge=1),

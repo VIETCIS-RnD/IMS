@@ -455,6 +455,13 @@ class WorkShiftService:
 
         return WorkShiftResponse.model_validate(work_shift)
 
+    async def get_all_work_shifts_list_for(
+        self, current_user_id: int, search_date: Optional[date] = None
+    ) -> List[WorkShiftSimpleResponse]:
+        """Get all work shifts list with permission check"""
+        await ensure_permission_global(current_user_id, "work_shift", "view")
+        return await self.get_all_work_shifts_list(search_date)
+
     async def get_all_work_shifts_for(
         self,
         current_user_id: int,

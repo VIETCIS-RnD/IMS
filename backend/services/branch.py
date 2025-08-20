@@ -134,6 +134,13 @@ class BranchService:
         await ensure_permission_global(current_user_id, "branch", "update")
         return await self.update_branch(branch_id, branch_data)
 
+    async def get_all_branches_list_for(
+        self, current_user_id: int, search: Optional[str] = None
+    ) -> List[BranchResponse]:
+        """Get all branches list with permission check"""
+        await ensure_permission_global(current_user_id, "branch", "view")
+        return await self.get_all_branches_list(search)
+
     async def delete_branch_for(self, current_user_id: int, branch_id: int) -> bool:
         """Delete branch with permission check"""
         await ensure_permission_global(current_user_id, "branch", "delete")

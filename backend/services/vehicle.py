@@ -198,6 +198,13 @@ class VehicleService:
         await ensure_permission_global(current_user_id, "vehicle", "update")
         return await self.update_vehicle(vehicle_id, vehicle_data)
 
+    async def get_all_vehicles_list_for(
+        self, current_user_id: int, search: Optional[str] = None
+    ) -> List[VehicleResponse]:
+        """Get all vehicles list with permission check"""
+        await ensure_permission_global(current_user_id, "vehicle", "view")
+        return await self.get_all_vehicles_list(search)
+
     async def delete_vehicle_for(self, current_user_id: int, vehicle_id: int) -> bool:
         """Delete vehicle with permission check"""
         await ensure_permission_global(current_user_id, "vehicle", "delete")

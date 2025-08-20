@@ -15,6 +15,26 @@ class SupplierService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    async def get_all_suppliers_list(
+        self, search: Optional[str] = None
+    ) -> list[SupplierResponse]:
+        """Lấy tất cả suppliers cho dropdown (không phân trang, có tìm kiếm)"""
+        query = select(Supplier)
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                (Supplier.supplier_code.ilike(like))
+                | (Supplier.supplier_name.ilike(like))
+                | (Supplier.tax_code.ilike(like))
+                | (Supplier.address.ilike(like))
+            )
+
+        query = query.order_by(Supplier.id.asc())
+        result = await self.db.execute(query)
+        suppliers = result.scalars().all()
+
+        return [SupplierResponse.model_validate(supplier) for supplier in suppliers]
+
     async def get_all_suppliers(
         self, page: int = 1, page_size: int = 10, search: Optional[str] = None
     ) -> PaginatedSupplierResponse:
@@ -136,6 +156,13 @@ class SupplierService:
         """Update supplier with permission check"""
         await ensure_permission_global(current_user_id, "supplier", "update")
         return await self.update_supplier(supplier_id, supplier_data)
+
+    async def get_all_suppliers_list_for(
+        self, current_user_id: int, search: Optional[str] = None
+    ) -> list[SupplierResponse]:
+        """Get all suppliers list with permission check"""
+        await ensure_permission_global(current_user_id, "supplier", "view")
+        return await self.get_all_suppliers_list(search)
 
     async def delete_supplier_for(self, current_user_id: int, supplier_id: int) -> bool:
         """Delete supplier with permission check"""

@@ -11,12 +11,16 @@ router = APIRouter(prefix="/branches", tags=["Branches"])
 
 @router.get("/list", response_model=list[BranchResponse])
 async def get_branches_list(
-    search: str = Query("", alias="search"), db: AsyncSession = Depends(get_async_db)
+    search: str = Query("", alias="search"),
+    db: AsyncSession = Depends(get_async_db),
+    current_user=Depends(get_current_user),
 ):
     """Lấy danh sách tất cả branches cho select dropdown"""
     try:
         branch_service = BranchService(db)
-        return await branch_service.get_all_branches_list(search or None)
+        return await branch_service.get_all_branches_list_for(
+            current_user.id, search or None
+        )
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
