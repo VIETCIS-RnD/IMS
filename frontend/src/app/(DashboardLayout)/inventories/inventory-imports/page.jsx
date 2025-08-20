@@ -364,9 +364,9 @@ export default function InventoryImportManagementPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
 
     // Khi chọn xe, load thông tin xe và reset import details
-    if (name === "vehicle_id" && value) {
+    if (name == "vehicle_id" && value) {
       // Tìm vehicle trong danh sách đầy đủ (không filter)
-      const vehicle = vehicles.find((v) => v.id === parseInt(value));
+      const vehicle = vehicles.find((v) => v.id == parseInt(value));
       if (vehicle) {
         setSelectedVehicle(vehicle);
         // Reset import details khi chọn xe mới
@@ -383,7 +383,7 @@ export default function InventoryImportManagementPage() {
     setForm((prev) => ({
       ...prev,
       import_details: prev.import_details.map((detail, i) =>
-        i === index ? { ...detail, [field]: value } : detail
+        i == index ? { ...detail, [field]: value } : detail
       ),
     }));
   };
@@ -642,7 +642,7 @@ export default function InventoryImportManagementPage() {
           <Typography>Trang:</Typography>
           <Button
             size="small"
-            disabled={page === 0}
+            disabled={page == 0}
             onClick={() => setPage(page - 1)}
           >
             Trước
@@ -955,7 +955,8 @@ export default function InventoryImportManagementPage() {
               <Tabs
                 value={activeTab}
                 onChange={(e, newValue) => setActiveTab(newValue)}
-                variant="fullWidth"
+                variant="scrollable"
+                scrollButtons="auto"
                 sx={{
                   borderBottom: 1,
                   borderColor: "divider",
@@ -967,7 +968,7 @@ export default function InventoryImportManagementPage() {
               </Tabs>
 
               {/* Tab 1: Chi tiết sản phẩm */}
-              {activeTab === 0 && (
+              {activeTab == 0 && (
                 <Box>
                   <Stack
                     direction="row"
@@ -1022,7 +1023,7 @@ export default function InventoryImportManagementPage() {
                           key={index}
                           sx={{
                             display:
-                              activeDetailTab === index ? "block" : "none",
+                              activeDetailTab == index ? "block" : "none",
                           }}
                         >
                           <Box sx={{ mb: 2 }}>
@@ -1234,7 +1235,7 @@ export default function InventoryImportManagementPage() {
               )}
 
               {/* Tab 2: Chi tiết ngăn xe */}
-              {activeTab === 1 && (
+              {activeTab == 1 && (
                 <Box>
                   <Typography
                     variant="h6"
@@ -1251,11 +1252,11 @@ export default function InventoryImportManagementPage() {
                         // Khi tạo mới, chỉ hiển thị xe rảnh
                         if (isEditMode) {
                           return (
-                            vehicle.status === 1 ||
+                            vehicle.status == 1 ||
                             vehicle.id == formDialog.import?.vehicle_id
                           );
                         } else {
-                          return vehicle.status === 1; // Chỉ hiển thị xe rảnh
+                          return vehicle.status == 1; // Chỉ hiển thị xe rảnh
                         }
                       })}
                       getOptionLabel={(option) =>
@@ -1271,7 +1272,7 @@ export default function InventoryImportManagementPage() {
                       onChange={(event, newValue) => {
                         setForm((prev) => ({
                           ...prev,
-                          vehicle_id: newValue ? newValue.id.toString() : "",
+                          vehicle_id: newValue ? newValue.id : "",
                         }));
 
                         // Khi chọn xe, load thông tin xe và reset import detail compartments
@@ -1310,7 +1311,7 @@ export default function InventoryImportManagementPage() {
                           const compartmentDetail =
                             form.import_detail_compartments.find(
                               (detail) =>
-                                detail.compartment_id === compartment.id
+                                detail.compartment_id == compartment.id
                             );
                           return (
                             <Grid
@@ -1374,7 +1375,7 @@ export default function InventoryImportManagementPage() {
                                               import_detail_compartments:
                                                 prev.import_detail_compartments.map(
                                                   (detail) =>
-                                                    detail.compartment_id ===
+                                                    detail.compartment_id ==
                                                     compartment.id
                                                       ? {
                                                           ...detail,
@@ -1404,7 +1405,7 @@ export default function InventoryImportManagementPage() {
 
                   {(!selectedVehicle ||
                     !selectedVehicle.vehicle_compartments ||
-                    selectedVehicle.vehicle_compartments.length === 0) && (
+                    selectedVehicle.vehicle_compartments.length == 0) && (
                     <Typography
                       color="text.secondary"
                       textAlign="center"
@@ -1484,7 +1485,7 @@ export default function InventoryImportManagementPage() {
                     Mã nhập kho
                   </Typography>
                   <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.import_no}
+                    {detailDialog.import.import_code}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
@@ -1508,7 +1509,30 @@ export default function InventoryImportManagementPage() {
                     Nhà cung cấp
                   </Typography>
                   <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.supplier?.name || "N/A"}
+                    {detailDialog.import.supplier?.supplier_name || "N/A"}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Ca làm việc
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {detailDialog.import.work_shift
+                      ? `Ca ${
+                          detailDialog.import.work_shift.shift_number
+                        } - ${new Date(
+                          detailDialog.import.work_shift.shift_date
+                        ).toLocaleDateString("vi-VN")}`
+                      : `Ca ${detailDialog.import.work_shift_id}`}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Chi nhánh
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {detailDialog.import.branch?.branch_name ||
+                      `Chi nhánh ${detailDialog.import.branch_id}`}
                   </Typography>
                 </Grid>
               </Grid>
@@ -1542,7 +1566,7 @@ export default function InventoryImportManagementPage() {
                             (detail, index) => (
                               <TableRow key={index}>
                                 <TableCell>
-                                  {detail.product?.name || "N/A"}
+                                  {detail.product?.product_name || "N/A"}
                                 </TableCell>
                                 <TableCell>
                                   {detail.temperature || "N/A"}
@@ -1557,6 +1581,48 @@ export default function InventoryImportManagementPage() {
                                 <TableCell>{detail.l15 || "N/A"}</TableCell>
                                 <TableCell>
                                   {detail.kilogram || "N/A"}
+                                </TableCell>
+                              </TableRow>
+                            )
+                          )}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                )}
+
+              {detailDialog.import.import_detail_compartments &&
+                detailDialog.import.import_detail_compartments.length > 0 && (
+                  <Box sx={{ mt: 3 }}>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Chi tiết ngăn xe
+                    </Typography>
+                    <TableContainer component={Paper}>
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            <TableCell>Ngăn xe</TableCell>
+                            <TableCell>Dung tích (L)</TableCell>
+                            <TableCell>Số lượng</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {detailDialog.import.import_detail_compartments.map(
+                            (compartment, index) => (
+                              <TableRow key={index}>
+                                <TableCell>
+                                  Ngăn{" "}
+                                  {compartment.compartment?.slot_number ||
+                                    "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {compartment.compartment?.capacity || "N/A"}
+                                </TableCell>
+                                <TableCell>
+                                  {compartment.quantity || "N/A"}
                                 </TableCell>
                               </TableRow>
                             )
