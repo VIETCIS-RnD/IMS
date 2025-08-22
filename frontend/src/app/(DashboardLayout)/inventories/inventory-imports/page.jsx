@@ -44,6 +44,7 @@ import {
   IconEye,
 } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
+import ReactDOM from "react-dom";
 import {
   getFetcher,
   postFetcher,
@@ -56,7 +57,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-
+import { IconFileZip, IconFile, IconFileUpload ,IconFileX,IconFileCheck,IconFilePlus,IconFileMinus} from "@tabler/icons-react";
 // API functions
 const fetchInventoryImports = async (page, pageSize, search) => {
   const url = `/api/inventory-imports?page=${
@@ -74,7 +75,12 @@ const fetchInventoryImportById = async (id) => {
   if (!data) throw new Error("Lỗi khi tải chi tiết nhập kho");
   return data;
 };
-
+const jpgLogo = "/images/file-logos/jpg-logo.png";
+const pdfLogo = "/images/file-logos/pdf-logo.png";
+const docLogo = "/images/file-logos/docx-logo.png";
+const xlsLogo = "/images/file-logos/excel-logo.png";
+const zipLogo = "/images/file-logos/zip-logo.png";
+const txtLogo = "/images/file-logos/notepad-logo.png";
 const fetchVehicles = async () => {
   const url = `/api/vehicles/list`;
   const data = await getFetcher(url);
@@ -218,6 +224,20 @@ export default function InventoryImportManagementPage() {
     severity: "success",
   });
 
+  // Helper function để hiển thị snackbar
+  const showSnackbar = (message, severity = "success") => {
+    setSnackbar({
+      open: true,
+      message,
+      severity,
+    });
+  };
+
+  // Helper function để đóng snackbar
+  const closeSnackbar = () => {
+    setSnackbar(prev => ({ ...prev, open: false }));
+  };
+
   // Master data
   const [vehicles, setVehicles] = useState([]);
   const [workShifts, setWorkShifts] = useState([]);
@@ -307,7 +327,7 @@ export default function InventoryImportManagementPage() {
       setActiveTab(0);
       setFormDialog({ open: true, import: null });
     } catch (error) {
-      setSnackbar({ open: true, message: error.message, severity: "error" });
+      showSnackbar(error.message, "error");
     }
   };
 
@@ -334,7 +354,7 @@ export default function InventoryImportManagementPage() {
       setActiveTab(0);
       setFormDialog({ open: true, import: detail });
     } catch (error) {
-      setSnackbar({ open: true, message: error.message, severity: "error" });
+      showSnackbar(error.message, "error");
     }
   };
 
@@ -343,13 +363,13 @@ export default function InventoryImportManagementPage() {
       const detail = await fetchInventoryImportById(importItem.id);
       setDetailDialog({ open: true, import: detail });
     } catch (error) {
-      setSnackbar({ open: true, message: error.message, severity: "error" });
+      showSnackbar(error.message, "error");
     }
   };
 
   const handleFormClose = (success, msg, severity = "success") => {
     setFormDialog({ open: false, import: null });
-    if (msg) setSnackbar({ open: true, message: msg, severity });
+    if (msg) showSnackbar(msg, severity);
     if (success) {
       loadData();
       // Reload master data để cập nhật trạng thái vehicle
@@ -374,16 +394,12 @@ export default function InventoryImportManagementPage() {
   const handleDelete = async () => {
     try {
       await deleteInventoryImport(deleteId);
-      setSnackbar({
-        open: true,
-        message: "Xoá nhập kho thành công",
-        severity: "success",
-      });
+      showSnackbar("Xoá nhập kho thành công", "success");
       loadData();
       // Reload master data để cập nhật trạng thái vehicle
       loadMasterData();
     } catch (e) {
-      setSnackbar({ open: true, message: e.message, severity: "error" });
+      showSnackbar(e.message, "error");
     }
     setConfirmOpen(false);
     setDeleteId(null);
@@ -398,7 +414,7 @@ export default function InventoryImportManagementPage() {
     } catch (e) {
       setRows([]);
       setRowCount(0);
-      setSnackbar({ open: true, message: e.message, severity: "error" });
+      showSnackbar(e.message, "error");
     } finally {
       setLoading(false);
     }
@@ -426,7 +442,7 @@ export default function InventoryImportManagementPage() {
       setProducts(productsData.data || []);
       setSuppliers(suppliersData.data || []);
     } catch (error) {
-      setSnackbar({ open: true, message: error.message, severity: "error" });
+      showSnackbar(error.message, "error");
     }
   };
 
@@ -474,18 +490,10 @@ export default function InventoryImportManagementPage() {
   const handleFileDelete = async (fileId) => {
     try {
       await deleteFile(fileId);
-      setSnackbar({
-        open: true,
-        message: "Xóa file thành công",
-        severity: "success",
-      });
+      showSnackbar("Xóa file thành công", "success");
       await loadFiles();
     } catch (error) {
-      setSnackbar({
-        open: true,
-        message: error.message,
-        severity: "error",
-      });
+      showSnackbar(error.message, "error");
     }
   };
 
@@ -617,7 +625,12 @@ export default function InventoryImportManagementPage() {
         await updateInventoryImport(formDialog.import.id, submitData);
         handleFormClose(true, "Cập nhật nhập kho thành công");
       } else {
+
         // Khi tạo mới, gửi FormData với file
+        if(form.import_details.length == 0 || form.import_detail_compartments.length == 0){
+          showSnackbar("Vui lòng thêm mẫu nhập kho", "error");
+          return;
+        }
         const formData = new FormData();
 
         // Thêm các field cơ bản
@@ -692,7 +705,7 @@ export default function InventoryImportManagementPage() {
         handleFormClose(true, "Tạo nhập kho thành công");
       }
     } catch (error) {
-      setSnackbar({ open: true, message: error.message, severity: "error" });
+      showSnackbar(error.message, "error");
     } finally {
       setFormLoading(false);
     }
@@ -727,6 +740,7 @@ export default function InventoryImportManagementPage() {
   };
 
   return (
+    
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
       <Stack
         direction="row"
@@ -912,10 +926,12 @@ export default function InventoryImportManagementPage() {
           sx: {
             borderRadius: 2,
             maxHeight: "90vh",
+            display: "flex",
+            flexDirection: "column",
           },
         }}
       >
-        <form onSubmit={handleFormSubmit}>
+        <form onSubmit={handleFormSubmit} style={{ height: "100%",overflowY: "hidden" }}>
           <DialogTitle
             sx={{
               borderBottom: "1px solid",
@@ -928,968 +944,1043 @@ export default function InventoryImportManagementPage() {
           >
             {isEditMode ? "Cập nhật nhập kho" : "Tạo nhập kho mới"}
           </DialogTitle>
-          <DialogContent sx={{ pt: 3, pb: 2 }}>
-            <Box sx={{ mb: 3, mt: 2 }}>
-              <Typography
-                variant="h6"
-                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
-              >
-                Thông tin chung
-              </Typography>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Loại giao dịch</InputLabel>
-                    <Select
-                      name="trans_type"
-                      value={form.trans_type}
-                      onChange={handleFormChange}
-                      label="Loại giao dịch"
-                      disabled={formLoading}
-                    >
-                      <MenuItem value={1}>Nhập bộ</MenuItem>
-                      <MenuItem value={2}>Nhập thủy</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Ca làm việc</InputLabel>
-                    <Select
-                      name="work_shift_id"
-                      value={form.work_shift_id}
-                      onChange={handleFormChange}
-                      label="Ca làm việc"
-                      disabled={formLoading}
-                    >
-                      {workShifts.map((shift) => (
-                        <MenuItem key={shift.id} value={shift.id}>
-                          Ca {shift.shift_number} -{" "}
-                          {new Date(shift.shift_date).toLocaleDateString(
-                            "vi-VN"
-                          )}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Chi nhánh</InputLabel>
-                    <Select
-                      name="branch_id"
-                      value={form.branch_id}
-                      onChange={handleFormChange}
-                      label="Chi nhánh"
-                      disabled={formLoading}
-                    >
-                      {branches.map((branch) => (
-                        <MenuItem key={branch.id} value={branch.id}>
-                          {branch.branch_name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Nhà cung cấp</InputLabel>
-                    <Select
-                      name="supplier_id"
-                      value={form.supplier_id}
-                      onChange={handleFormChange}
-                      label="Nhà cung cấp"
-                      disabled={formLoading}
-                    >
-                      {suppliers.map((supplier) => (
-                        <MenuItem key={supplier.id} value={supplier.id}>
-                          {supplier.supplier_name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
+          <DialogContent
+            sx={{
+              pt: 3,
+              pb: 2,
+              flex: 1,
+              overflowY: "auto",
+              maxHeight: "calc(90vh - 120px)",
+            }}
+          >
+            <Box>
+              <Box sx={{ mb: 3, mt: 2 }}>
+                <Typography
+                  variant="h6"
+                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                >
+                  Thông tin chung
+                </Typography>
+                <Grid container spacing={3}>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <FormControl fullWidth required>
+                      <InputLabel>Loại giao dịch</InputLabel>
+                      <Select
+                        name="trans_type"
+                        value={form.trans_type}
+                        onChange={handleFormChange}
+                        label="Loại giao dịch"
+                        disabled={formLoading}
+                      >
+                        <MenuItem value={1}>Nhập bộ</MenuItem>
+                        <MenuItem value={2}>Nhập thủy</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <FormControl fullWidth required>
+                      <InputLabel>Ca làm việc</InputLabel>
+                      <Select
+                        name="work_shift_id"
+                        value={form.work_shift_id}
+                        onChange={handleFormChange}
+                        label="Ca làm việc"
+                        disabled={formLoading}
+                      >
+                        {workShifts.map((shift) => (
+                          <MenuItem key={shift.id} value={shift.id}>
+                            Ca {shift.shift_number} -{" "}
+                            {new Date(shift.shift_date).toLocaleDateString(
+                              "vi-VN"
+                            )}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <FormControl fullWidth required>
+                      <InputLabel>Chi nhánh</InputLabel>
+                      <Select
+                        name="branch_id"
+                        value={form.branch_id}
+                        onChange={handleFormChange}
+                        label="Chi nhánh"
+                        disabled={formLoading}
+                      >
+                        {branches.map((branch) => (
+                          <MenuItem key={branch.id} value={branch.id}>
+                            {branch.branch_name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <FormControl fullWidth required>
+                      <InputLabel>Nhà cung cấp</InputLabel>
+                      <Select
+                        name="supplier_id"
+                        value={form.supplier_id}
+                        onChange={handleFormChange}
+                        label="Nhà cung cấp"
+                        disabled={formLoading}
+                      >
+                        {suppliers.map((supplier) => (
+                          <MenuItem key={supplier.id} value={supplier.id}>
+                            {supplier.supplier_name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
 
-                <Grid item xs={12} sm={6}>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Ngày chứng từ"
-                      value={dayjs(form.voucher_date)}
-                      onChange={(newValue) => {
-                        setForm((prev) => ({
-                          ...prev,
-                          voucher_date: newValue
-                            ? newValue.toISOString().slice(0, 16)
-                            : "",
-                        }));
-                      }}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          required: true,
-                          disabled: formLoading,
-                        },
-                      }}
-                    />
-                  </LocalizationProvider>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Ngày nhập kho"
-                      value={dayjs(form.import_date)}
-                      onChange={(newValue) => {
-                        setForm((prev) => ({
-                          ...prev,
-                          import_date: newValue
-                            ? newValue.toISOString().slice(0, 16)
-                            : "",
-                        }));
-                      }}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          required: true,
-                          disabled: formLoading,
-                        },
-                      }}
-                    />
-                  </LocalizationProvider>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    name="import_no"
-                    label="Số nhập kho"
-                    value={form.import_no || ""}
-                    disabled={true}
-                    fullWidth
-                    variant="outlined"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 2,
-                      },
-                      minWidth: "200px",
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    name="import_code"
-                    label="Mã nhập kho"
-                    value={form.import_code || ""}
-                    onChange={handleFormChange}
-                    required
-                    disabled={formLoading}
-                    fullWidth
-                    variant="outlined"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 2,
-                      },
-                      minWidth: "200px",
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Nguồn hàng</InputLabel>
-                    <Select
-                      name="source_product"
-                      value={form.source_product}
-                      onChange={handleFormChange}
-                      label="Nguồn hàng"
-                      disabled={formLoading}
-                    >
-                      <MenuItem value={1}>Nhập khẩu</MenuItem>
-                      <MenuItem value={2}>Trong nước</MenuItem>
-                      <MenuItem value={3}>Khác</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-
-                <Grid item xs={12}>
-                  <TextField
-                    name="note"
-                    label="Ghi chú"
-                    value={form.note}
-                    onChange={handleFormChange}
-                    disabled={formLoading}
-                    fullWidth
-                    multiline
-                    rows={3}
-                    variant="outlined"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 2,
-                      },
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            {/* Import Details with Tabs */}
-            <Box sx={{ mb: 3 }}>
-              <Tabs
-                value={activeTab}
-                onChange={(e, newValue) => setActiveTab(newValue)}
-                variant="scrollable"
-                scrollButtons="auto"
-                sx={{
-                  borderBottom: 1,
-                  borderColor: "divider",
-                  mb: 2,
-                }}
-              >
-                <Tab label="Sản phẩm" />
-                <Tab label="Kiểm định" />
-                <Tab label="Phương tiện" />
-                <Tab label="Tệp đính kèm" />
-              </Tabs>
-
-              {/* Tab 1: Chi tiết sản phẩm */}
-              {activeTab === 0 && (
-                <Box>
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    mb={2}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{ color: "#1976d2", fontWeight: 600 }}
-                    >
-                      Sản phẩm
-                    </Typography>
-                    <Button
-                      startIcon={<IconPlus size={16} />}
-                      onClick={addDetail}
-                      disabled={formLoading}
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker
+                        label="Ngày chứng từ"
+                        value={dayjs(form.voucher_date)}
+                        onChange={(newValue) => {
+                          setForm((prev) => ({
+                            ...prev,
+                            voucher_date: newValue
+                              ? newValue.toISOString().slice(0, 16)
+                              : "",
+                          }));
+                        }}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            required: true,
+                            disabled: formLoading,
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker
+                        label="Ngày nhập kho"
+                        value={dayjs(form.import_date)}
+                        onChange={(newValue) => {
+                          setForm((prev) => ({
+                            ...prev,
+                            import_date: newValue
+                              ? newValue.toISOString().slice(0, 16)
+                              : "",
+                          }));
+                        }}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            required: true,
+                            disabled: formLoading,
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <TextField
+                      name="import_no"
+                      label="Số nhập kho"
+                      value={form.import_no || ""}
+                      disabled={true}
+                      fullWidth
                       variant="outlined"
-                      size="small"
-                    >
-                      Thêm sản phẩm
-                    </Button>
-                  </Stack>
-
-                  {form.import_details.length > 0 && (
-                    <TableContainer
-                      component={Paper}
                       sx={{
-                        maxHeight: 400,
-                        overflow: "auto",
-                        border: "1px solid #e0e0e0",
-                        borderRadius: 2,
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: 2,
+                        },
+                        minWidth: "200px",
                       }}
+                    />
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <TextField
+                      name="import_code"
+                      label="Mã nhập kho"
+                      value={form.import_code || ""}
+                      onChange={handleFormChange}
+                      required
+                      disabled={formLoading}
+                      fullWidth
+                      variant="outlined"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: 2,
+                        },
+                        minWidth: "200px",
+                      }}
+                    />
+                  </Grid>
+                  <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                    <FormControl fullWidth required>
+                      <InputLabel>Nguồn hàng</InputLabel>
+                      <Select
+                        name="source_product"
+                        value={form.source_product}
+                        onChange={handleFormChange}
+                        label="Nguồn hàng"
+                        disabled={formLoading}
+                      >
+                        <MenuItem value={1}>Nhập khẩu</MenuItem>
+                        <MenuItem value={2}>Trong nước</MenuItem>
+                        <MenuItem value={3}>Khác</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Grid>
+
+                  <Grid item size={{ xs: 12 }}>
+                    <TextField
+                      name="note"
+                      label="Ghi chú"
+                      value={form.note}
+                      onChange={handleFormChange}
+                      disabled={formLoading}
+                      fullWidth
+                      multiline
+                      rows={3}
+                      variant="outlined"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: 2,
+                          padding: 0,
+                        },
+                      }}
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+
+              {/* Import Details with Tabs */}
+              <Box sx={{ mb: 3 }}>
+                <Tabs
+                  value={activeTab}
+                  onChange={(e, newValue) => setActiveTab(newValue)}
+                  variant="scrollable"
+                  scrollButtons="auto"
+                  sx={{
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    mb: 2,
+                  }}
+                >
+                  <Tab label="Sản phẩm" />
+                  <Tab label="Kiểm định" />
+                  <Tab label="Phương tiện" />
+                  <Tab label="Tệp đính kèm" />
+                </Tabs>
+
+                {/* Tab 1: Chi tiết sản phẩm */}
+                {activeTab === 0 && (
+                  <Box>
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      mb={2}
                     >
-                      <Table size="small" stickyHeader>
-                        <TableHead>
-                          <TableRow>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "60px" }}
-                            >
-                              STT
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "200px" }}
-                            >
-                              Sản phẩm
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              Nhiệt độ
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              Tỷ trọng
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              VCF
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              WCF
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              Số lượng
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              LTT
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              L15
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              Kilogram
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              Thao tác
-                            </TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {form.import_details.map((detail, index) => (
-                            <TableRow key={index}>
-                              <TableCell>{index + 1}</TableCell>
-                              <TableCell>
-                                <FormControl fullWidth size="small">
-                                  <Select
-                                    value={detail.product_id}
+                      <Typography
+                        variant="h6"
+                        sx={{ color: "#1976d2", fontWeight: 600 }}
+                      >
+                        Sản phẩm
+                      </Typography>
+                      <Button
+                        startIcon={<IconPlus size={16} />}
+                        onClick={addDetail}
+                        disabled={formLoading}
+                        variant="outlined"
+                        size="small"
+                      >
+                        Thêm sản phẩm
+                      </Button>
+                    </Stack>
+
+                    {form.import_details.length > 0 && (
+                      <TableContainer
+                        component={Paper}
+                        sx={{
+                          maxHeight: 400,
+                          overflow: "auto",
+                          border: "1px solid #e0e0e0",
+                          borderRadius: 2,
+                        }}
+                      >
+                        <Table size="small" stickyHeader>
+                          <TableHead>
+                            <TableRow>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "60px" }}
+                              >
+                                STT
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "200px" }}
+                              >
+                                Sản phẩm
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                Nhiệt độ
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                Tỷ trọng
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                VCF
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                WCF
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                Số lượng
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                LTT
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                L15
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                Kilogram
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                Thao tác
+                              </TableCell>
+                            </TableRow>
+                          </TableHead>
+                          <TableBody>
+                            {form.import_details.map((detail, index) => (
+                              <TableRow key={index}>
+                                <TableCell>{index + 1}</TableCell>
+                                <TableCell>
+                                  <FormControl fullWidth size="small">
+                                    <Select
+                                      value={detail.product_id}
+                                      onChange={(e) =>
+                                        handleDetailChange(
+                                          index,
+                                          "product_id",
+                                          e.target.value
+                                        )
+                                      }
+                                      disabled={formLoading}
+                                      required
+                                    >
+                                      <MenuItem value="">Chọn sản phẩm</MenuItem>
+                                      {products.map((product) => (
+                                        <MenuItem
+                                          key={product.id}
+                                          value={product.id}
+                                        >
+                                          {product.product_name}
+                                        </MenuItem>
+                                      ))}
+                                    </Select>
+                                  </FormControl>
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail.temperature}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
-                                        "product_id",
+                                        "temperature",
                                         e.target.value
                                       )
                                     }
                                     disabled={formLoading}
-                                    required
-                                  >
-                                    <MenuItem value="">Chọn sản phẩm</MenuItem>
-                                    {products.map((product) => (
-                                      <MenuItem
-                                        key={product.id}
-                                        value={product.id}
-                                      >
-                                        {product.product_name}
-                                      </MenuItem>
-                                    ))}
-                                  </Select>
-                                </FormControl>
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.temperature}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "temperature",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.density}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "density",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.vcf}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "vcf",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.wcf}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "wcf",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.quantity}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "quantity",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.ltt}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "ltt",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.l15}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "l15",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.kilogram}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "kilogram",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <IconButton
-                                  size="small"
-                                  onClick={() => removeDetail(index)}
-                                  disabled={formLoading}
-                                  color="error"
-                                >
-                                  <IconTrash size={16} />
-                                </IconButton>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
-                  )}
-                </Box>
-              )}
-
-              {/* Tab 2: Kiểm định */}
-              {activeTab === 1 && (
-                <Box>
-                  <Typography
-                    variant="h6"
-                    sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
-                  >
-                    Kiểm định
-                  </Typography>
-
-                  {form.import_details.length > 0 && (
-                    <TableContainer
-                      component={Paper}
-                      sx={{
-                        maxHeight: 400,
-                        overflow: "auto",
-                        border: "1px solid #e0e0e0",
-                        borderRadius: 2,
-                      }}
-                    >
-                      <Table size="small" stickyHeader>
-                        <TableHead>
-                          <TableRow>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "60px" }}
-                            >
-                              STT
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "200px" }}
-                            >
-                              Sản phẩm
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "120px" }}
-                            >
-                              Ngày kiểm định
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              LTT
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              L15
-                            </TableCell>
-                            <TableCell
-                              sx={{ fontWeight: 600, minWidth: "100px" }}
-                            >
-                              Kilogram
-                            </TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {form.import_details.map((detail, index) => (
-                            <TableRow key={index}>
-                              <TableCell>{index + 1}</TableCell>
-                              <TableCell>
-                                <Typography variant="body2">
-                                  {products.find(
-                                    (p) => p.id === detail.product_id
-                                  )?.product_name || "Chưa chọn sản phẩm"}
-                                </Typography>
-                              </TableCell>
-                              <TableCell>
-                                <LocalizationProvider
-                                  dateAdapter={AdapterDayjs}
-                                >
-                                  <DatePicker
-                                    value={
-                                      detail.appraisal_date
-                                        ? dayjs(detail.appraisal_date)
-                                        : null
-                                    }
-                                    onChange={(newValue) => {
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.density}
+                                    onChange={(e) =>
                                       handleDetailChange(
                                         index,
-                                        "appraisal_date",
-                                        newValue
-                                          ? newValue.toISOString().slice(0, 16)
-                                          : null
-                                      );
-                                    }}
-                                    slotProps={{
-                                      textField: {
-                                        size: "small",
-                                        fullWidth: true,
-                                        disabled: formLoading,
-                                      },
-                                    }}
+                                        "density",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
                                   />
-                                </LocalizationProvider>
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.vcf}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "vcf",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail.wcf}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "wcf",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.quantity}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "quantity",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.ltt}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "ltt",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.l15}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "l15",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.kilogram}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "kilogram",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <IconButton
+                                    size="small"
+                                    onClick={() => removeDetail(index)}
+                                    disabled={formLoading}
+                                    color="error"
+                                  >
+                                    <IconTrash size={16} />
+                                  </IconButton>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </TableContainer>
+                    )}
+                  </Box>
+                )}
+
+                {/* Tab 2: Kiểm định */}
+                {activeTab === 1 && (
+                  <Box>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Kiểm định
+                    </Typography>
+
+                    {form.import_details.length > 0 && (
+                      <TableContainer
+                        component={Paper}
+                        sx={{
+                          maxHeight: 400,
+                          overflow: "auto",
+                          border: "1px solid #e0e0e0",
+                          borderRadius: 2,
+                        }}
+                      >
+                        <Table size="small" stickyHeader>
+                          <TableHead>
+                            <TableRow>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "60px" }}
+                              >
+                                STT
                               </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.ltt_appraisal || ""}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "ltt_appraisal",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "200px" }}
+                              >
+                                Sản phẩm
                               </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.l15_appraisal || ""}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "l15_appraisal",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "120px" }}
+                              >
+                                Ngày kiểm định
                               </TableCell>
-                              <TableCell>
-                                <TextField
-                                  type="number"
-                                  size="small"
-                                  value={detail.kilogram_appraisal || ""}
-                                  onChange={(e) =>
-                                    handleDetailChange(
-                                      index,
-                                      "kilogram_appraisal",
-                                      e.target.value
-                                    )
-                                  }
-                                  disabled={formLoading}
-                                  inputProps={{ step: 0.01 }}
-                                />
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                LTT
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                L15
+                              </TableCell>
+                              <TableCell
+                                sx={{ fontWeight: 600, minWidth: "100px" }}
+                              >
+                                Kilogram
                               </TableCell>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
-                  )}
-                </Box>
-              )}
+                          </TableHead>
+                          <TableBody>
+                            {form.import_details.map((detail, index) => (
+                              <TableRow key={index}>
+                                <TableCell>{index + 1}</TableCell>
+                                <TableCell>
+                                  <Typography variant="body2">
+                                    {products.find(
+                                      (p) => p.id === detail.product_id
+                                    )?.product_name || "Chưa chọn sản phẩm"}
+                                  </Typography>
+                                </TableCell>
+                                <TableCell>
+                                  <LocalizationProvider
+                                    dateAdapter={AdapterDayjs}
+                                  >
+                                    <DatePicker
+                                      value={
+                                        detail.appraisal_date
+                                          ? dayjs(detail.appraisal_date)
+                                          : null
+                                      }
+                                      onChange={(newValue) => {
+                                        handleDetailChange(
+                                          index,
+                                          "appraisal_date",
+                                          newValue
+                                            ? newValue.toISOString().slice(0, 16)
+                                            : null
+                                        );
+                                      }}
+                                      slotProps={{
+                                        textField: {
+                                          size: "small",
+                                          fullWidth: true,
+                                          disabled: formLoading,
+                                        },
+                                      }}
+                                    />
+                                  </LocalizationProvider>
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.ltt_appraisal || ""}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "ltt_appraisal",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.l15_appraisal || ""}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "l15_appraisal",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <TextField
+                                    type="number"
+                                    size="small"
+                                    value={detail?.kilogram_appraisal || ""}
+                                    onChange={(e) =>
+                                      handleDetailChange(
+                                        index,
+                                        "kilogram_appraisal",
+                                        e.target.value
+                                      )
+                                    }
+                                    disabled={formLoading}
+                                    inputProps={{ step: 0.01 }}
+                                  />
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </TableContainer>
+                    )}
+                  </Box>
+                )}
 
-              {/* Tab 3: Chi tiết ngăn xe */}
-              {activeTab === 2 && (
-                <Box>
-                  <Typography
-                    variant="h6"
-                    sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
-                  >
-                    Phương tiện
-                  </Typography>
+                {/* Tab 3: Chi tiết ngăn xe */}
+                {activeTab === 2 && (
+                  <Box>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Phương tiện
+                    </Typography>
 
-                  {/* Select xe cho tab ngăn xe */}
-                  <Box sx={{ mb: 3 }}>
-                    <Autocomplete
-                      options={vehicles.filter((vehicle) => {
-                        // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
-                        // Khi tạo mới, chỉ hiển thị xe rảnh
-                        if (isEditMode) {
-                          return (
-                            vehicle.status == 1 ||
-                            vehicle.id == formDialog.import?.vehicle_id
-                          );
-                        } else {
-                          return vehicle.status == 1; // Chỉ hiển thị xe rảnh
+                    {/* Select xe cho tab ngăn xe */}
+                    <Box sx={{ mb: 3 }}>
+                      <Autocomplete
+                        options={vehicles.filter((vehicle) => {
+                          // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
+                          // Khi tạo mới, chỉ hiển thị xe rảnh
+                          if (isEditMode) {
+                            return (
+                              vehicle.status == 1 ||
+                              vehicle.id == formDialog.import?.vehicle_id
+                            );
+                          } else {
+                            return vehicle.status == 1; // Chỉ hiển thị xe rảnh
+                          }
+                        })}
+                        getOptionLabel={(option) =>
+                          `${option.license_plate} - ${
+                            option.driver_name || "N/A"
+                          }`
                         }
-                      })}
-                      getOptionLabel={(option) =>
-                        `${option.license_plate} - ${
-                          option.driver_name || "N/A"
-                        }`
-                      }
-                      value={
-                        vehicles.find(
-                          (vehicle) => vehicle.id == form.vehicle_id
-                        ) || null
-                      }
-                      onChange={(event, newValue) => {
-                        setForm((prev) => ({
-                          ...prev,
-                          vehicle_id: newValue ? newValue.id : "",
-                        }));
-
-                        // Khi chọn xe, load thông tin xe và reset import detail compartments
-                        if (newValue) {
-                          setSelectedVehicle(newValue);
+                        value={
+                          vehicles.find(
+                            (vehicle) => vehicle.id == form.vehicle_id
+                          ) || null
+                        }
+                        onChange={(event, newValue) => {
                           setForm((prev) => ({
                             ...prev,
-                            import_detail_compartments: [],
+                            vehicle_id: newValue ? newValue.id : "",
                           }));
-                        } else {
-                          setSelectedVehicle(null);
-                        }
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Chọn xe"
-                          required
-                          variant="outlined"
-                          sx={{
-                            "& .MuiOutlinedInput-root": {
-                              borderRadius: 2,
-                            },
-                          }}
-                        />
-                      )}
-                      disabled={formLoading}
-                      sx={{ minWidth: "300px" }}
-                    />
-                  </Box>
 
-                  {selectedVehicle && selectedVehicle.vehicle_compartments && (
-                    <Grid container spacing={2}>
-                      {selectedVehicle.vehicle_compartments.map(
-                        (compartment) => {
-                          const compartmentDetail =
-                            form.import_detail_compartments.find(
-                              (detail) =>
-                                detail.compartment_id == compartment.id
+                          // Khi chọn xe, load thông tin xe và reset import detail compartments
+                          if (newValue) {
+                            setSelectedVehicle(newValue);
+                            setForm((prev) => ({
+                              ...prev,
+                              import_detail_compartments: [],
+                            }));
+                          } else {
+                            setSelectedVehicle(null);
+                          }
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Chọn xe"
+                            required
+                            variant="outlined"
+                            sx={{
+                              "& .MuiOutlinedInput-root": {
+                                borderRadius: 2,
+                              },
+                            }}
+                          />
+                        )}
+                        disabled={formLoading}
+                        sx={{ minWidth: "300px" }}
+                      />
+                    </Box>
+
+                    {selectedVehicle && selectedVehicle.vehicle_compartments && (
+                      <Grid container spacing={2}>
+                        {selectedVehicle.vehicle_compartments.map(
+                          (compartment) => {
+                            const compartmentDetail =
+                              form.import_detail_compartments.find(
+                                (detail) =>
+                                  detail.compartment_id == compartment.id
+                              );
+                            return (
+                              <Grid
+                                item
+                                size={{ xs: 12, sm: 6, md: 4 }}
+                                key={compartment.id}
+                              >
+                                <Card
+                                  variant="outlined"
+                                  sx={{
+                                    borderRadius: 2,
+                                    border: compartmentDetail
+                                      ? "2px solid #1976d2"
+                                      : "1px solid #e3f2fd",
+                                    backgroundColor: compartmentDetail
+                                      ? "#e3f2fd"
+                                      : "#fafbfc",
+                                  }}
+                                >
+                                  <CardContent sx={{ p: 2 }}>
+                                    <Stack
+                                      direction="row"
+                                      alignItems="center"
+                                      spacing={1}
+                                    >
+                                      <Checkbox
+                                        checked={!!compartmentDetail}
+                                        onChange={(e) =>
+                                          handleCompartmentToggle(
+                                            compartment,
+                                            e.target.checked
+                                          )
+                                        }
+                                        size="small"
+                                      />
+                                      <Box flex={1}>
+                                        <Typography
+                                          variant="subtitle2"
+                                          fontWeight={600}
+                                        >
+                                          Ngăn {compartment.slot_number}
+                                        </Typography>
+                                        <Typography
+                                          variant="body2"
+                                          color="text.secondary"
+                                        >
+                                          Dung tích: {compartment.capacity} L
+                                        </Typography>
+                                        {compartmentDetail && (
+                                          <TextField
+                                            label="Số lượng"
+                                            type="number"
+                                            value={
+                                              compartmentDetail.quantity || 0
+                                            }
+                                            onChange={(e) => {
+                                              setForm((prev) => ({
+                                                ...prev,
+                                                import_detail_compartments:
+                                                  prev.import_detail_compartments.map(
+                                                    (detail) =>
+                                                      detail.compartment_id ==
+                                                      compartment.id
+                                                        ? {
+                                                            ...detail,
+                                                            quantity:
+                                                              e.target.value,
+                                                          }
+                                                        : detail
+                                                  ),
+                                              }));
+                                            }}
+                                            size="small"
+                                            fullWidth
+                                            sx={{ mt: 2, backgroundColor: "#FFFFFF", borderRadius: 2 }}
+                                            required
+                                            inputProps={{
+                                              step: 0.01,
+                                              min: 0.01,
+                                              max: compartment.capacity,
+                                            }}
+                                          />
+                                        )}
+                                      </Box>
+                                    </Stack>
+                                  </CardContent>
+                                </Card>
+                              </Grid>
                             );
-                          return (
-                            <Grid
-                              item
-                              xs={12}
-                              sm={6}
-                              md={4}
-                              key={compartment.id}
-                            >
+                          }
+                        )}
+                      </Grid>
+                    )}
+
+                    {(!selectedVehicle ||
+                      !selectedVehicle.vehicle_compartments ||
+                      selectedVehicle.vehicle_compartments.length == 0) && (
+                      <Typography
+                        color="text.secondary"
+                        textAlign="center"
+                        py={4}
+                      >
+                        {!selectedVehicle
+                          ? "Vui lòng chọn xe để xem thông tin ngăn xe"
+                          : "Xe này không có ngăn xe nào"}
+                      </Typography>
+                    )}
+                  </Box>
+                )}
+
+                {/* Tab 4: Tệp đính kèm */}
+                {activeTab === 3 && (
+                  <Box>
+                    <Typography
+                      variant="h6"
+                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                    >
+                      Tệp đính kèm
+                    </Typography>
+
+                    {/* File selection section */}
+                    <Box sx={{ mb: 3 }}>
+                      <Stack
+                        direction="row"
+                        spacing={2}
+                        alignItems="center"
+                        mb={2}
+                      >
+                        <input
+                          type="file"
+                          multiple
+                          onChange={handleFileSelect}
+                          style={{ display: "none" }}
+                          id="file-upload"
+                          accept="*/*"
+                        />
+                        <label htmlFor="file-upload">
+                          <Button
+                            variant="outlined"
+                            component="span"
+                            startIcon={<IconPlus size={16} />}
+                          >
+                            Chọn file
+                          </Button>
+                        </label>
+                      </Stack>
+
+                      {selectedFiles.length > 0 && (
+                        <Box sx={{ mb: 2 }}>
+                          <Typography variant="subtitle2" mb={1}>
+                            Files đã chọn ({selectedFiles.length}):
+                          </Typography>
+                          <Grid container spacing={2}>
+                          {selectedFiles.map((file, index) => (
+                              <Grid item size={{ xs: 12, sm: 6, md: 4 }} key={index}>
+
                               <Card
                                 variant="outlined"
                                 sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  p: 1,
+                                  minWidth: 0,
+                                  maxWidth: "100%",
+                                  height: 100,
+                                  boxSizing: "border-box",
+                                  boxShadow: "none",
                                   borderRadius: 2,
-                                  border: compartmentDetail
-                                    ? "2px solid #1976d2"
-                                    : "1px solid #e3f2fd",
-                                  backgroundColor: compartmentDetail
-                                    ? "#e3f2fd"
-                                    : "#fafbfc",
+                                  background: "#f5f5f5",
+                                  position: "relative",
                                 }}
                               >
-                                <CardContent sx={{ p: 2 }}>
-                                  <Stack
-                                    direction="row"
-                                    alignItems="center"
-                                    spacing={1}
+                                <Box sx={{ mr: 1, display: "flex", alignItems: "center" }}>
+                                  {(() => {
+                                    const ext = file.name.split('.').pop().toLowerCase();
+                                    if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext)) {
+                                      return <img src={jpgLogo} alt="jpg" style={{ width: 50, height: 50 }} />;
+                                    }
+                                    if (["pdf"].includes(ext)) {
+                                      return <img src={pdfLogo} alt="pdf" style={{ width: 50, height: 50 }} />;
+                                    }
+                                    if (["doc", "docx"].includes(ext)) {
+                                      return <img src={docLogo} alt="doc" style={{ width: 50, height: 50 }} />;
+                                    }
+                                    if (["xls", "xlsx"].includes(ext)) {
+                                      return <img src={xlsLogo} alt="xls" style={{ width: 50, height: 50 }} />;
+                                    }
+                                    if (["zip", "rar", "7z"].includes(ext)) {
+                                      return <img src={zipLogo} alt="zip" style={{ width: 50, height: 50 }} />;
+                                    }
+                                    if (["txt"].includes(ext)) {
+                                      return <img src={txtLogo} alt="zip" style={{ width: 50, height: 50 }} />;
+                                    }
+                                    return <IconFile size={50} color="#757575" />;
+                                  })()}
+                                </Box>
+                                <Box sx={{ flex: 1, minWidth: 0 }}>
+                                  <Typography
+                                    variant="body2"
+                                    sx={{
+                                      fontWeight: 500,
+                                      maxWidth: "100%",
+                                      wordBreak: "break-all",
+                                      whiteSpace: "normal",
+                                      overflowWrap: "break-word",
+                                    }}
+                                    title={file.name}
                                   >
-                                    <Checkbox
-                                      checked={!!compartmentDetail}
-                                      onChange={(e) =>
-                                        handleCompartmentToggle(
-                                          compartment,
-                                          e.target.checked
-                                        )
-                                      }
-                                      size="small"
-                                    />
-                                    <Box flex={1}>
-                                      <Typography
-                                        variant="subtitle2"
-                                        fontWeight={600}
-                                      >
-                                        Ngăn {compartment.slot_number}
-                                      </Typography>
-                                      <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                      >
-                                        Dung tích: {compartment.capacity} L
-                                      </Typography>
-                                      {compartmentDetail && (
-                                        <TextField
-                                          label="Số lượng"
-                                          type="number"
-                                          value={
-                                            compartmentDetail.quantity || 0
-                                          }
-                                          onChange={(e) => {
-                                            setForm((prev) => ({
-                                              ...prev,
-                                              import_detail_compartments:
-                                                prev.import_detail_compartments.map(
-                                                  (detail) =>
-                                                    detail.compartment_id ==
-                                                    compartment.id
-                                                      ? {
-                                                          ...detail,
-                                                          quantity:
-                                                            e.target.value,
-                                                        }
-                                                      : detail
-                                                ),
-                                            }));
-                                          }}
-                                          size="small"
-                                          fullWidth
-                                          sx={{ mt: 1 }}
-                                          required
-                                          inputProps={{
-                                            step: 0.01,
-                                            min: 0.01,
-                                            max: compartment.capacity,
-                                          }}
-                                        />
-                                      )}
-                                    </Box>
-                                  </Stack>
-                                </CardContent>
+                                    {file.name}
+                                  </Typography>
+                                </Box>
+                                <IconButton
+                                  size="small"
+                                  sx={{
+                                    position: "absolute",
+                                    top: 2,
+                                    right: 2,
+                                    // color: "secondary.main",
+                                  }}
+                                  onClick={() => handleFileRemove(index)}
+                                >
+                                  <IconFileX size={16} />
+                                </IconButton>
                               </Card>
-                            </Grid>
-                          );
-                        }
+                              </Grid>
+                            ))}
+                          </Grid>
+                        </Box>
                       )}
-                    </Grid>
-                  )}
+                    </Box>
 
-                  {(!selectedVehicle ||
-                    !selectedVehicle.vehicle_compartments ||
-                    selectedVehicle.vehicle_compartments.length == 0) && (
-                    <Typography
-                      color="text.secondary"
-                      textAlign="center"
-                      py={4}
-                    >
-                      {!selectedVehicle
-                        ? "Vui lòng chọn xe để xem thông tin ngăn xe"
-                        : "Xe này không có ngăn xe nào"}
-                    </Typography>
-                  )}
-                </Box>
-              )}
-
-              {/* Tab 4: Tệp đính kèm */}
-              {activeTab === 3 && (
-                <Box>
-                  <Typography
-                    variant="h6"
-                    sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
-                  >
-                    Tệp đính kèm
-                  </Typography>
-
-                  {/* File selection section */}
-                  <Box sx={{ mb: 3 }}>
-                    <Stack
-                      direction="row"
-                      spacing={2}
-                      alignItems="center"
-                      mb={2}
-                    >
-                      <input
-                        type="file"
-                        multiple
-                        onChange={handleFileSelect}
-                        style={{ display: "none" }}
-                        id="file-upload"
-                        accept="*/*"
-                      />
-                      <label htmlFor="file-upload">
-                        <Button
-                          variant="outlined"
-                          component="span"
-                          startIcon={<IconPlus size={16} />}
-                        >
-                          Chọn file
-                        </Button>
-                      </label>
-                    </Stack>
-
-                    {selectedFiles.length > 0 && (
-                      <Box sx={{ mb: 2 }}>
-                        <Typography variant="subtitle2" mb={1}>
-                          Files đã chọn ({selectedFiles.length}):
+                    {/* Existing files list (for edit mode) */}
+                    {isEditMode && (
+                      <Box>
+                        <Typography variant="subtitle2" mb={2}>
+                          Files hiện tại:
                         </Typography>
-                        {selectedFiles.map((file, index) => (
-                          <Chip
-                            key={index}
-                            label={file.name}
-                            size="small"
-                            sx={{ mr: 1, mb: 1 }}
-                            onDelete={() => handleFileRemove(index)}
-                          />
-                        ))}
+                        {uploadedFiles.length > 0 ? (
+                          <TableContainer component={Paper}>
+                            <Table size="small">
+                              <TableHead>
+                                <TableRow>
+                                  <TableCell>Tên file</TableCell>
+                                  <TableCell>Ngày tạo</TableCell>
+                                  <TableCell align="right">Thao tác</TableCell>
+                                </TableRow>
+                              </TableHead>
+                              <TableBody>
+                                {uploadedFiles.map((file) => (
+                                  <TableRow key={file.id}>
+                                    <TableCell>{file.file_name}</TableCell>
+                                    <TableCell>
+                                      {formatDateTime(file.created_at)}
+                                    </TableCell>
+                                    <TableCell align="right">
+                                      <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        justifyContent="flex-end"
+                                      >
+                                        <Button
+                                          size="small"
+                                          variant="outlined"
+                                          onClick={() =>
+                                            downloadFile(
+                                              file.id,
+                                              getAccessToken()
+                                            )
+                                          }
+                                          startIcon={<IconEye size={14} />}
+                                        >
+                                          Tải xuống
+                                        </Button>
+                                        <Button
+                                          size="small"
+                                          variant="outlined"
+                                          color="error"
+                                          onClick={() =>
+                                            handleFileDelete(file.id)
+                                          }
+                                          startIcon={<IconTrash size={14} />}
+                                        >
+                                          Xóa
+                                        </Button>
+                                      </Stack>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </TableContainer>
+                        ) : (
+                          <Typography
+                            color="text.secondary"
+                            textAlign="center"
+                            py={4}
+                          >
+                            Chưa có file nào được upload
+                          </Typography>
+                        )}
                       </Box>
                     )}
                   </Box>
-
-                  {/* Existing files list (for edit mode) */}
-                  {isEditMode && (
-                    <Box>
-                      <Typography variant="subtitle2" mb={2}>
-                        Files hiện tại:
-                      </Typography>
-                      {uploadedFiles.length > 0 ? (
-                        <TableContainer component={Paper}>
-                          <Table size="small">
-                            <TableHead>
-                              <TableRow>
-                                <TableCell>Tên file</TableCell>
-                                <TableCell>Ngày tạo</TableCell>
-                                <TableCell align="right">Thao tác</TableCell>
-                              </TableRow>
-                            </TableHead>
-                            <TableBody>
-                              {uploadedFiles.map((file) => (
-                                <TableRow key={file.id}>
-                                  <TableCell>{file.file_name}</TableCell>
-                                  <TableCell>
-                                    {formatDateTime(file.created_at)}
-                                  </TableCell>
-                                  <TableCell align="right">
-                                    <Stack
-                                      direction="row"
-                                      spacing={1}
-                                      justifyContent="flex-end"
-                                    >
-                                      <Button
-                                        size="small"
-                                        variant="outlined"
-                                        onClick={() =>
-                                          downloadFile(
-                                            file.id,
-                                            getAccessToken()
-                                          )
-                                        }
-                                        startIcon={<IconEye size={14} />}
-                                      >
-                                        Tải xuống
-                                      </Button>
-                                      <Button
-                                        size="small"
-                                        variant="outlined"
-                                        color="error"
-                                        onClick={() =>
-                                          handleFileDelete(file.id)
-                                        }
-                                        startIcon={<IconTrash size={14} />}
-                                      >
-                                        Xóa
-                                      </Button>
-                                    </Stack>
-                                  </TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        </TableContainer>
-                      ) : (
-                        <Typography
-                          color="text.secondary"
-                          textAlign="center"
-                          py={4}
-                        >
-                          Chưa có file nào được upload
-                        </Typography>
-                      )}
-                    </Box>
-                  )}
-                </Box>
-              )}
+                )}
+              </Box>
             </Box>
           </DialogContent>
           <DialogActions
@@ -2213,19 +2304,47 @@ export default function InventoryImportManagementPage() {
       </Dialog>
 
       {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={6000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{ width: "100%" }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
+      {typeof window !== "undefined" &&
+        ReactDOM.createPortal(
+          <Snackbar
+            open={snackbar.open}
+            autoHideDuration={6000}
+            onClose={closeSnackbar}
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            sx={{
+              position: 'fixed',
+              zIndex: 2147483647,
+              top: 24,
+              right: 24,
+              width: 'auto',
+              pointerEvents: 'auto',
+              '& .MuiSnackbar-root': {
+                position: 'fixed',
+                zIndex: 2147483647,
+                top: 24,
+                right: 24,
+              }
+            }}
+          >
+            <Alert
+              onClose={closeSnackbar}
+              severity={snackbar.severity}
+              sx={{ 
+                width: "100%",
+                minWidth: 300,
+                '& .MuiAlert-message': {
+                  fontSize: '0.875rem',
+                  fontWeight: 500,
+                }
+              }}
+              elevation={6}
+            >
+              {snackbar.message}
+            </Alert>
+          </Snackbar>,
+          document.body
+        )
+      }
     </Box>
   );
 }

@@ -52,8 +52,9 @@ import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { createMauNiemPhongIframe } from "@/app/utils/reportPaper/mauNiemPhong";
 import dayjs from "dayjs";
-
+import { IconPrint } from "@tabler/icons-react";
 // API functions
 const fetchInventoryExports = async (page, pageSize, search) => {
   const url = `/api/inventory-exports?page=${
@@ -554,12 +555,34 @@ export default function InventoryExportManagementPage() {
           <Typography variant="h6" fontWeight={600}>
             Danh sách xuất kho
           </Typography>
-          <Box width={400}>
+          <Box width={500} display="flex" alignItems="center" justifyContent="flex-end" gap={2}>
+            <Button
+              variant="contained"
+              size="small"
+              sx={{
+                height: 40,
+                minWidth: 120,
+                boxSizing: "border-box",
+                // Đảm bảo cùng chiều cao với TextField
+              }}
+              onClick={() => {
+                createMauNiemPhongIframe("mauNiemPhong", "100%", "800px");
+              }}
+            >
+              In biên bản
+            </Button>
             <TextField
               fullWidth
               placeholder="Tìm kiếm theo mã xuất kho..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              sx={{
+                height: 40,
+                "& .MuiInputBase-root": {
+                  height: 40,
+                  boxSizing: "border-box",
+                },
+              }}
             />
           </Box>
         </Stack>
@@ -698,8 +721,8 @@ export default function InventoryExportManagementPage() {
               >
                 Thông tin chung
               </Typography>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+              <Grid container spacing={2}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <TextField
                     name="order"
                     label="Mã đơn hàng"
@@ -716,7 +739,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <TextField
                     name="export_code"
                     label="Mã xuất kho"
@@ -734,7 +757,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
                       label="Ngày xuất kho"
@@ -761,7 +784,7 @@ export default function InventoryExportManagementPage() {
                     />
                   </LocalizationProvider>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <FormControl fullWidth required variant="outlined">
                     <InputLabel>Ca làm việc</InputLabel>
                     <Select
@@ -786,7 +809,7 @@ export default function InventoryExportManagementPage() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <FormControl fullWidth required variant="outlined">
                     <InputLabel>Chi nhánh</InputLabel>
                     <Select
@@ -808,7 +831,7 @@ export default function InventoryExportManagementPage() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <FormControl fullWidth required variant="outlined">
                     <InputLabel>Loại giao dịch</InputLabel>
                     <Select
@@ -827,7 +850,7 @@ export default function InventoryExportManagementPage() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <Autocomplete
                     options={magneticCards.filter((card) => {
                       // Khi edit, hiển thị thẻ rảnh + thẻ đang được sử dụng bởi record này
@@ -872,7 +895,7 @@ export default function InventoryExportManagementPage() {
                     sx={{ minWidth: "300px" }}
                   />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <Autocomplete
                     options={vehicles.filter((vehicle) => {
                       // Khi edit, hiển thị xe rảnh + xe đang được sử dụng bởi record này
@@ -933,8 +956,8 @@ export default function InventoryExportManagementPage() {
               >
                 Thông tin niêm phong
               </Typography>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+              <Grid container spacing={2}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <TextField
                     name="seal_from"
                     label="Niêm phong từ"
@@ -952,7 +975,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <TextField
                     name="seal_to"
                     label="Niêm phong đến"
@@ -970,7 +993,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <TextField
                     name="seal_sample_from"
                     label="Niêm mẫu từ"
@@ -988,7 +1011,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                  <Grid item size={{ xs: 12, sm: 6,md:4 }}>
                   <TextField
                     name="seal_sample_to"
                     label="Niêm mẫu đến"
