@@ -29,7 +29,7 @@ class ReportService:
         import_query = select(
             InventoryImport.import_date.label('date'),
             Supplier.supplier_name,
-            func.coalesce(func.sum(ImportDetail.quantity), 0).label('import_quantity')
+            func.coalesce(func.sum(ImportDetail.ltt), 0).label('import_quantity')
         ).join(
             ImportDetail, InventoryImport.id == ImportDetail.inventory_import_id
         ).join(
@@ -38,7 +38,7 @@ class ReportService:
             and_(
                 InventoryImport.import_date >= start_date,
                 InventoryImport.import_date <= end_date,
-                ImportDetail.quantity.isnot(None)
+                ImportDetail.ltt.isnot(None)
             )
         ).group_by(
             InventoryImport.import_date,
