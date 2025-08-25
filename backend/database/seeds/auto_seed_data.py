@@ -14,6 +14,7 @@ from database.seeds.global_role_seed import seed_global_roles
 from database.seeds.global_permission_seed import seed_global_modules_and_permissions
 from database.seeds.root_user_seed import seed_root_user
 from database.seeds.global_role_permission_seed import seed_global_role_permissions, seed_admin_role_permissions
+from database.seeds.vcf_tables_seed import seed_vcf_tables
 
 async def auto_seed_all(db: AsyncSession) -> None:
     """Seed tất cả dữ liệu cần thiết cho hệ thống"""
@@ -46,6 +47,10 @@ async def auto_seed_all(db: AsyncSession) -> None:
         await seed_default_roles(db, default_tenant)
         await seed_default_accounts(db, default_tenant)
         await seed_default_demos(db, default_tenant)
+        
+        # 3. Seed VCF tables (global data)
+        print("📝 Seeding VCF tables...")
+        await seed_vcf_tables(db)
         
         print("✅ Seeding completed successfully!")
         

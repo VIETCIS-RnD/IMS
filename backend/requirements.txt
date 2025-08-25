@@ -14,3 +14,8 @@ passlib[bcrypt]~=1.7.4
 email-validator~=2.1.0
 python-multipart~=0.0.6
 bcrypt~=4.0.1
+
+# Thư viện cho VCF calculation và đọc file ODS
+pandas>=2.0.0,<3.0.0
+openpyxl>=3.0.0
+odfpy>=1.4.0
