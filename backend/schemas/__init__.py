@@ -15,3 +15,4 @@ from schemas.magnetic_card import *  # noqa: F403
 from schemas.inventory_export import *  # noqa: F403
 from schemas.inventory_import import *  # noqa: F403
 from schemas.file import *  # noqa: F403
+from schemas.report import *  # noqa: F403

@@ -23,6 +23,7 @@ from api import (
     inventory_export,
     inventory_import,
     file_upload,
+    report,
 )
 from database.audit_event import register_audit_events  # Đăng ký audit event listener
 
@@ -127,6 +128,7 @@ api_router.include_router(work_shift.router)
 api_router.include_router(inventory_export.router)
 api_router.include_router(inventory_import.router)
 api_router.include_router(file_upload.router)
+api_router.include_router(report.router)
 app.include_router(api_router)
 
 

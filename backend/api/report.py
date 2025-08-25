@@ -1,0 +1,66 @@
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Optional
+from datetime import datetime
+from database.database import get_async_db
+from dependencies.auth import get_current_user
+from database.models import User
+from services.report import ReportService
+from schemas.report import InventoryReportResponse
+
+router = APIRouter(prefix="/reports", tags=["Reports"])
+
+
+@router.get("/inventory", response_model=InventoryReportResponse)
+async def get_inventory_report(
+    start_date: str = Query(..., description="Ngày bắt đầu (YYYY-MM-DD)"),
+    end_date: str = Query(..., description="Ngày kết thúc (YYYY-MM-DD)"),
+    supplier_id: Optional[int] = Query(None, description="ID nhà cung cấp (tùy chọn)"),
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lấy báo cáo xuất nhập tồn theo quantity_actual
+    
+    - **start_date**: Ngày bắt đầu (định dạng YYYY-MM-DD)
+    - **end_date**: Ngày kết thúc (định dạng YYYY-MM-DD)  
+    - **supplier_id**: ID nhà cung cấp (tùy chọn, nếu không có sẽ lấy tất cả)
+    """
+    try:
+        # Parse dates
+        try:
+            start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+            end_dt = datetime.strptime(end_date, "%Y-%m-%d")
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Định dạng ngày không hợp lệ. Sử dụng YYYY-MM-DD"
+            )
+        
+        # Validate date range
+        if start_dt > end_dt:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc"
+            )
+        
+        # Set time to start and end of day
+        start_dt = start_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+        end_dt = end_dt.replace(hour=23, minute=59, second=59, microsecond=999999)
+        
+        service = ReportService(db)
+        report = await service.get_inventory_report(
+            start_date=start_dt,
+            end_date=end_dt,
+            supplier_id=supplier_id
+        )
+        
+        return report
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi khi tạo báo cáo: {str(e)}"
+        )
