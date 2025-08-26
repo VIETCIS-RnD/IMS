@@ -22,3 +22,4 @@ from .import_detail_compartment import *
 from .file import *
 from .inventory_export import *
 from .export_detail import *
+from .vcf_tables import *

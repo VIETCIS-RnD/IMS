@@ -140,6 +140,7 @@ class InventoryExportService:
                 InventoryExport.order_no.isnot(None),
             )
             .order_by(InventoryExport.order_no.desc())
+            .limit(1)
         )
         max_order = result.scalar_one_or_none()
 
