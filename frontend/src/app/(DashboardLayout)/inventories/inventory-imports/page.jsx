@@ -57,7 +57,15 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { IconFileZip, IconFile, IconFileUpload ,IconFileX,IconFileCheck,IconFilePlus,IconFileMinus} from "@tabler/icons-react";
+import {
+  IconFileZip,
+  IconFile,
+  IconFileUpload,
+  IconFileX,
+  IconFileCheck,
+  IconFilePlus,
+  IconFileMinus,
+} from "@tabler/icons-react";
 // API functions
 const fetchInventoryImports = async (page, pageSize, search) => {
   const url = `/api/inventory-imports?page=${
@@ -235,7 +243,7 @@ export default function InventoryImportManagementPage() {
 
   // Helper function để đóng snackbar
   const closeSnackbar = () => {
-    setSnackbar(prev => ({ ...prev, open: false }));
+    setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
   // Master data
@@ -625,9 +633,11 @@ export default function InventoryImportManagementPage() {
         await updateInventoryImport(formDialog.import.id, submitData);
         handleFormClose(true, "Cập nhật nhập kho thành công");
       } else {
-
         // Khi tạo mới, gửi FormData với file
-        if(form.import_details.length == 0 || form.import_detail_compartments.length == 0){
+        if (
+          form.import_details.length == 0 ||
+          form.import_detail_compartments.length == 0
+        ) {
           showSnackbar("Vui lòng thêm mẫu nhập kho", "error");
           return;
         }
@@ -740,7 +750,6 @@ export default function InventoryImportManagementPage() {
   };
 
   return (
-    
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
       <Stack
         direction="row"
@@ -931,7 +940,10 @@ export default function InventoryImportManagementPage() {
           },
         }}
       >
-        <form onSubmit={handleFormSubmit} style={{ height: "100%",overflowY: "hidden" }}>
+        <form
+          onSubmit={handleFormSubmit}
+          style={{ height: "100%", overflowY: "hidden" }}
+        >
           <DialogTitle
             sx={{
               borderBottom: "1px solid",
@@ -1287,7 +1299,9 @@ export default function InventoryImportManagementPage() {
                                       disabled={formLoading}
                                       required
                                     >
-                                      <MenuItem value="">Chọn sản phẩm</MenuItem>
+                                      <MenuItem value="">
+                                        Chọn sản phẩm
+                                      </MenuItem>
                                       {products.map((product) => (
                                         <MenuItem
                                           key={product.id}
@@ -1303,7 +1317,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail.temperature}
+                                    value={detail?.temperature}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1527,7 +1541,9 @@ export default function InventoryImportManagementPage() {
                                           index,
                                           "appraisal_date",
                                           newValue
-                                            ? newValue.toISOString().slice(0, 16)
+                                            ? newValue
+                                                .toISOString()
+                                                .slice(0, 16)
                                             : null
                                         );
                                       }}
@@ -1668,107 +1684,112 @@ export default function InventoryImportManagementPage() {
                       />
                     </Box>
 
-                    {selectedVehicle && selectedVehicle.vehicle_compartments && (
-                      <Grid container spacing={2}>
-                        {selectedVehicle.vehicle_compartments.map(
-                          (compartment) => {
-                            const compartmentDetail =
-                              form.import_detail_compartments.find(
-                                (detail) =>
-                                  detail.compartment_id == compartment.id
-                              );
-                            return (
-                              <Grid
-                                item
-                                size={{ xs: 12, sm: 6, md: 4 }}
-                                key={compartment.id}
-                              >
-                                <Card
-                                  variant="outlined"
-                                  sx={{
-                                    borderRadius: 2,
-                                    border: compartmentDetail
-                                      ? "2px solid #1976d2"
-                                      : "1px solid #e3f2fd",
-                                    backgroundColor: compartmentDetail
-                                      ? "#e3f2fd"
-                                      : "#fafbfc",
-                                  }}
+                    {selectedVehicle &&
+                      selectedVehicle.vehicle_compartments && (
+                        <Grid container spacing={2}>
+                          {selectedVehicle.vehicle_compartments.map(
+                            (compartment) => {
+                              const compartmentDetail =
+                                form.import_detail_compartments.find(
+                                  (detail) =>
+                                    detail.compartment_id == compartment.id
+                                );
+                              return (
+                                <Grid
+                                  item
+                                  size={{ xs: 12, sm: 6, md: 4 }}
+                                  key={compartment.id}
                                 >
-                                  <CardContent sx={{ p: 2 }}>
-                                    <Stack
-                                      direction="row"
-                                      alignItems="center"
-                                      spacing={1}
-                                    >
-                                      <Checkbox
-                                        checked={!!compartmentDetail}
-                                        onChange={(e) =>
-                                          handleCompartmentToggle(
-                                            compartment,
-                                            e.target.checked
-                                          )
-                                        }
-                                        size="small"
-                                      />
-                                      <Box flex={1}>
-                                        <Typography
-                                          variant="subtitle2"
-                                          fontWeight={600}
-                                        >
-                                          Ngăn {compartment.slot_number}
-                                        </Typography>
-                                        <Typography
-                                          variant="body2"
-                                          color="text.secondary"
-                                        >
-                                          Dung tích: {compartment.capacity} L
-                                        </Typography>
-                                        {compartmentDetail && (
-                                          <TextField
-                                            label="Số lượng"
-                                            type="number"
-                                            value={
-                                              compartmentDetail.quantity || 0
-                                            }
-                                            onChange={(e) => {
-                                              setForm((prev) => ({
-                                                ...prev,
-                                                import_detail_compartments:
-                                                  prev.import_detail_compartments.map(
-                                                    (detail) =>
-                                                      detail.compartment_id ==
-                                                      compartment.id
-                                                        ? {
-                                                            ...detail,
-                                                            quantity:
-                                                              e.target.value,
-                                                          }
-                                                        : detail
-                                                  ),
-                                              }));
-                                            }}
-                                            size="small"
-                                            fullWidth
-                                            sx={{ mt: 2, backgroundColor: "#FFFFFF", borderRadius: 2 }}
-                                            required
-                                            inputProps={{
-                                              step: 0.01,
-                                              min: 0.01,
-                                              max: compartment.capacity,
-                                            }}
-                                          />
-                                        )}
-                                      </Box>
-                                    </Stack>
-                                  </CardContent>
-                                </Card>
-                              </Grid>
-                            );
-                          }
-                        )}
-                      </Grid>
-                    )}
+                                  <Card
+                                    variant="outlined"
+                                    sx={{
+                                      borderRadius: 2,
+                                      border: compartmentDetail
+                                        ? "2px solid #1976d2"
+                                        : "1px solid #e3f2fd",
+                                      backgroundColor: compartmentDetail
+                                        ? "#e3f2fd"
+                                        : "#fafbfc",
+                                    }}
+                                  >
+                                    <CardContent sx={{ p: 2 }}>
+                                      <Stack
+                                        direction="row"
+                                        alignItems="center"
+                                        spacing={1}
+                                      >
+                                        <Checkbox
+                                          checked={!!compartmentDetail}
+                                          onChange={(e) =>
+                                            handleCompartmentToggle(
+                                              compartment,
+                                              e.target.checked
+                                            )
+                                          }
+                                          size="small"
+                                        />
+                                        <Box flex={1}>
+                                          <Typography
+                                            variant="subtitle2"
+                                            fontWeight={600}
+                                          >
+                                            Ngăn {compartment.slot_number}
+                                          </Typography>
+                                          <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                          >
+                                            Dung tích: {compartment.capacity} L
+                                          </Typography>
+                                          {compartmentDetail && (
+                                            <TextField
+                                              label="Số lượng"
+                                              type="number"
+                                              value={
+                                                compartmentDetail.quantity || 0
+                                              }
+                                              onChange={(e) => {
+                                                setForm((prev) => ({
+                                                  ...prev,
+                                                  import_detail_compartments:
+                                                    prev.import_detail_compartments.map(
+                                                      (detail) =>
+                                                        detail.compartment_id ==
+                                                        compartment.id
+                                                          ? {
+                                                              ...detail,
+                                                              quantity:
+                                                                e.target.value,
+                                                            }
+                                                          : detail
+                                                    ),
+                                                }));
+                                              }}
+                                              size="small"
+                                              fullWidth
+                                              sx={{
+                                                mt: 2,
+                                                backgroundColor: "#FFFFFF",
+                                                borderRadius: 2,
+                                              }}
+                                              required
+                                              inputProps={{
+                                                step: 0.01,
+                                                min: 0.01,
+                                                max: compartment.capacity,
+                                              }}
+                                            />
+                                          )}
+                                        </Box>
+                                      </Stack>
+                                    </CardContent>
+                                  </Card>
+                                </Grid>
+                              );
+                            }
+                          )}
+                        </Grid>
+                      )}
 
                     {(!selectedVehicle ||
                       !selectedVehicle.vehicle_compartments ||
@@ -1829,77 +1850,136 @@ export default function InventoryImportManagementPage() {
                             Files đã chọn ({selectedFiles.length}):
                           </Typography>
                           <Grid container spacing={2}>
-                          {selectedFiles.map((file, index) => (
-                              <Grid item size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-
-                              <Card
-                                variant="outlined"
-                                sx={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  p: 1,
-                                  minWidth: 0,
-                                  maxWidth: "100%",
-                                  height: 100,
-                                  boxSizing: "border-box",
-                                  boxShadow: "none",
-                                  borderRadius: 2,
-                                  background: "#f5f5f5",
-                                  position: "relative",
-                                }}
+                            {selectedFiles.map((file, index) => (
+                              <Grid
+                                item
+                                size={{ xs: 12, sm: 6, md: 4 }}
+                                key={index}
                               >
-                                <Box sx={{ mr: 1, display: "flex", alignItems: "center" }}>
-                                  {(() => {
-                                    const ext = file.name.split('.').pop().toLowerCase();
-                                    if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext)) {
-                                      return <img src={jpgLogo} alt="jpg" style={{ width: 50, height: 50 }} />;
-                                    }
-                                    if (["pdf"].includes(ext)) {
-                                      return <img src={pdfLogo} alt="pdf" style={{ width: 50, height: 50 }} />;
-                                    }
-                                    if (["doc", "docx"].includes(ext)) {
-                                      return <img src={docLogo} alt="doc" style={{ width: 50, height: 50 }} />;
-                                    }
-                                    if (["xls", "xlsx"].includes(ext)) {
-                                      return <img src={xlsLogo} alt="xls" style={{ width: 50, height: 50 }} />;
-                                    }
-                                    if (["zip", "rar", "7z"].includes(ext)) {
-                                      return <img src={zipLogo} alt="zip" style={{ width: 50, height: 50 }} />;
-                                    }
-                                    if (["txt"].includes(ext)) {
-                                      return <img src={txtLogo} alt="zip" style={{ width: 50, height: 50 }} />;
-                                    }
-                                    return <IconFile size={50} color="#757575" />;
-                                  })()}
-                                </Box>
-                                <Box sx={{ flex: 1, minWidth: 0 }}>
-                                  <Typography
-                                    variant="body2"
-                                    sx={{
-                                      fontWeight: 500,
-                                      maxWidth: "100%",
-                                      wordBreak: "break-all",
-                                      whiteSpace: "normal",
-                                      overflowWrap: "break-word",
-                                    }}
-                                    title={file.name}
-                                  >
-                                    {file.name}
-                                  </Typography>
-                                </Box>
-                                <IconButton
-                                  size="small"
+                                <Card
+                                  variant="outlined"
                                   sx={{
-                                    position: "absolute",
-                                    top: 2,
-                                    right: 2,
-                                    // color: "secondary.main",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    p: 1,
+                                    minWidth: 0,
+                                    maxWidth: "100%",
+                                    height: 100,
+                                    boxSizing: "border-box",
+                                    boxShadow: "none",
+                                    borderRadius: 2,
+                                    background: "#f5f5f5",
+                                    position: "relative",
                                   }}
-                                  onClick={() => handleFileRemove(index)}
                                 >
-                                  <IconFileX size={16} />
-                                </IconButton>
-                              </Card>
+                                  <Box
+                                    sx={{
+                                      mr: 1,
+                                      display: "flex",
+                                      alignItems: "center",
+                                    }}
+                                  >
+                                    {(() => {
+                                      const ext = file.name
+                                        .split(".")
+                                        .pop()
+                                        .toLowerCase();
+                                      if (
+                                        [
+                                          "jpg",
+                                          "jpeg",
+                                          "png",
+                                          "gif",
+                                          "bmp",
+                                          "webp",
+                                        ].includes(ext)
+                                      ) {
+                                        return (
+                                          <img
+                                            src={jpgLogo}
+                                            alt="jpg"
+                                            style={{ width: 50, height: 50 }}
+                                          />
+                                        );
+                                      }
+                                      if (["pdf"].includes(ext)) {
+                                        return (
+                                          <img
+                                            src={pdfLogo}
+                                            alt="pdf"
+                                            style={{ width: 50, height: 50 }}
+                                          />
+                                        );
+                                      }
+                                      if (["doc", "docx"].includes(ext)) {
+                                        return (
+                                          <img
+                                            src={docLogo}
+                                            alt="doc"
+                                            style={{ width: 50, height: 50 }}
+                                          />
+                                        );
+                                      }
+                                      if (["xls", "xlsx"].includes(ext)) {
+                                        return (
+                                          <img
+                                            src={xlsLogo}
+                                            alt="xls"
+                                            style={{ width: 50, height: 50 }}
+                                          />
+                                        );
+                                      }
+                                      if (["zip", "rar", "7z"].includes(ext)) {
+                                        return (
+                                          <img
+                                            src={zipLogo}
+                                            alt="zip"
+                                            style={{ width: 50, height: 50 }}
+                                          />
+                                        );
+                                      }
+                                      if (["txt"].includes(ext)) {
+                                        return (
+                                          <img
+                                            src={txtLogo}
+                                            alt="zip"
+                                            style={{ width: 50, height: 50 }}
+                                          />
+                                        );
+                                      }
+                                      return (
+                                        <IconFile size={50} color="#757575" />
+                                      );
+                                    })()}
+                                  </Box>
+                                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                                    <Typography
+                                      variant="body2"
+                                      sx={{
+                                        fontWeight: 500,
+                                        maxWidth: "100%",
+                                        wordBreak: "break-all",
+                                        whiteSpace: "normal",
+                                        overflowWrap: "break-word",
+                                      }}
+                                      title={file.name}
+                                    >
+                                      {file.name}
+                                    </Typography>
+                                  </Box>
+                                  <IconButton
+                                    size="small"
+                                    sx={{
+                                      position: "absolute",
+                                      top: 2,
+                                      right: 2,
+                                      // color: "secondary.main",
+                                    }}
+                                    onClick={() => handleFileRemove(index)}
+                                  >
+                                    <IconFileX size={16} />
+                                  </IconButton>
+                                </Card>
                               </Grid>
                             ))}
                           </Grid>
@@ -1914,59 +1994,74 @@ export default function InventoryImportManagementPage() {
                           Files hiện tại:
                         </Typography>
                         {uploadedFiles.length > 0 ? (
-                          <TableContainer component={Paper}>
-                            <Table size="small">
-                              <TableHead>
-                                <TableRow>
-                                  <TableCell>Tên file</TableCell>
-                                  <TableCell>Ngày tạo</TableCell>
-                                  <TableCell align="right">Thao tác</TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {uploadedFiles.map((file) => (
-                                  <TableRow key={file.id}>
-                                    <TableCell>{file.file_name}</TableCell>
-                                    <TableCell>
-                                      {formatDateTime(file.created_at)}
-                                    </TableCell>
-                                    <TableCell align="right">
-                                      <Stack
-                                        direction="row"
-                                        spacing={1}
-                                        justifyContent="flex-end"
+                          <Table
+                            size="small"
+                            sx={{
+                              mb: 2,
+                              width: "100%",
+                              tableLayout: "fixed",
+                              border: "1px solid #e0e0e0",
+                              "& .MuiTableCell-root": {
+                                border: "1px solid #e0e0e0",
+                                p: "6px 16px 6px 8px",
+                                backgroundColor: "background.paper",
+                              },
+                              "& .MuiTableHead-root .MuiTableCell-root": {
+                                fontWeight: 600,
+                                backgroundColor: "#f5f5f5",
+                              },
+                            }}
+                          >
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Tên file</TableCell>
+                                <TableCell>Ngày tạo</TableCell>
+                                <TableCell align="right">Thao tác</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {uploadedFiles.map((file) => (
+                                <TableRow key={file.id}>
+                                  <TableCell>{file.file_name}</TableCell>
+                                  <TableCell>
+                                    {formatDateTime(file.created_at)}
+                                  </TableCell>
+                                  <TableCell align="right">
+                                    <Stack
+                                      direction="row"
+                                      spacing={1}
+                                      justifyContent="flex-end"
+                                    >
+                                      <Button
+                                        size="small"
+                                        variant="outlined"
+                                        onClick={() =>
+                                          downloadFile(
+                                            file.id,
+                                            getAccessToken()
+                                          )
+                                        }
+                                        startIcon={<IconEye size={14} />}
                                       >
-                                        <Button
-                                          size="small"
-                                          variant="outlined"
-                                          onClick={() =>
-                                            downloadFile(
-                                              file.id,
-                                              getAccessToken()
-                                            )
-                                          }
-                                          startIcon={<IconEye size={14} />}
-                                        >
-                                          Tải xuống
-                                        </Button>
-                                        <Button
-                                          size="small"
-                                          variant="outlined"
-                                          color="error"
-                                          onClick={() =>
-                                            handleFileDelete(file.id)
-                                          }
-                                          startIcon={<IconTrash size={14} />}
-                                        >
-                                          Xóa
-                                        </Button>
-                                      </Stack>
-                                    </TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </TableContainer>
+                                        Tải xuống
+                                      </Button>
+                                      <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={() =>
+                                          handleFileDelete(file.id)
+                                        }
+                                        startIcon={<IconTrash size={14} />}
+                                      >
+                                        Xóa
+                                      </Button>
+                                    </Stack>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
                         ) : (
                           <Typography
                             color="text.secondary"
@@ -2039,66 +2134,106 @@ export default function InventoryImportManagementPage() {
         >
           Chi tiết nhập kho
         </DialogTitle>
-        <DialogContent sx={{ pt: 3, pb: 2 }}>
+        <DialogContent sx={{ pt: 3, pb: 2, mt: 2 }}>
           {detailDialog.import && (
             <Box>
-              <Grid container spacing={3} mb={3}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    Mã nhập kho
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.import_code}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    Ngày nhập
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {formatDateTime(detailDialog.import.import_date)}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    Xe
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.vehicle?.license_plate || "N/A"}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    Nhà cung cấp
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.supplier?.supplier_name || "N/A"}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    Ca làm việc
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.work_shift
-                      ? `Ca ${
-                          detailDialog.import.work_shift.shift_number
-                        } - ${new Date(
-                          detailDialog.import.work_shift.shift_date
-                        ).toLocaleDateString("vi-VN")}`
-                      : `Ca ${detailDialog.import.work_shift_id}`}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="subtitle2" color="text.secondary">
-                    Chi nhánh
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {detailDialog.import.branch?.branch_name ||
-                      `Chi nhánh ${detailDialog.import.branch_id}`}
-                  </Typography>
-                </Grid>
-              </Grid>
+              <TableContainer sx={{ overflowX: "auto" }}>
+                <Table
+                  size="small"
+                  sx={{
+                    mb: 2,
+                    minWidth: 650,
+                    border: "1px solid #e0e0e0",
+                    "& .MuiTableCell-root": {
+                      border: "1px solid #e0e0e0",
+                      p: "6px 16px 6px 8px",
+                      backgroundColor: "background.paper",
+                      whiteSpace: "nowrap",
+                    },
+                    "& .MuiTableHead-root .MuiTableCell-root": {
+                      fontWeight: 600,
+                      backgroundColor: "#f5f5f5",
+                    },
+                  }}
+                >
+                  <TableBody>
+                    <TableRow>
+                      <TableCell
+                        variant="head"
+                        sx={{
+                          fontWeight: 600,
+                          width: 180,
+                          bgcolor: "#f5f5f5 !important",
+                        }}
+                        style={{ backgroundColor: "#f5f5f5" }}
+                      >
+                        Mã nhập kho
+                      </TableCell>
+                      <TableCell>{detailDialog.import.import_code}</TableCell>
+                      <TableCell
+                        variant="head"
+                        sx={{
+                          fontWeight: 600,
+                          width: 180,
+                          bgcolor: "#f5f5f5 !important",
+                        }}
+                      >
+                        Ngày nhập
+                      </TableCell>
+                      <TableCell>
+                        {formatDateTime(detailDialog.import.import_date)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell
+                        variant="head"
+                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                      >
+                        Xe
+                      </TableCell>
+                      <TableCell>
+                        {detailDialog.import.vehicle?.license_plate || "N/A"}
+                      </TableCell>
+                      <TableCell
+                        variant="head"
+                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                      >
+                        Nhà cung cấp
+                      </TableCell>
+                      <TableCell>
+                        {detailDialog.import.supplier?.supplier_name || "N/A"}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell
+                        variant="head"
+                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                      >
+                        Ca làm việc
+                      </TableCell>
+                      <TableCell>
+                        {detailDialog.import.work_shift
+                          ? `Ca ${
+                              detailDialog.import.work_shift.shift_number
+                            } - ${new Date(
+                              detailDialog.import.work_shift.shift_date
+                            ).toLocaleDateString("vi-VN")}`
+                          : `Ca ${detailDialog.import.work_shift_id}`}
+                      </TableCell>
+                      <TableCell
+                        variant="head"
+                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                      >
+                        Chi nhánh
+                      </TableCell>
+                      <TableCell>
+                        {detailDialog.import.branch?.branch_name ||
+                          `Chi nhánh ${detailDialog.import.branch_id}`}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </TableContainer>
 
               {detailDialog.import.import_details &&
                 detailDialog.import.import_details.length > 0 && (
@@ -2109,8 +2244,25 @@ export default function InventoryImportManagementPage() {
                     >
                       Chi tiết sản phẩm
                     </Typography>
-                    <TableContainer component={Paper}>
-                      <Table size="small">
+                    <TableContainer sx={{ overflowX: "auto" }}>
+                      <Table
+                        size="small"
+                        sx={{
+                          mb: 2,
+                          minWidth: 650,
+                          border: "1px solid #e0e0e0",
+                          "& .MuiTableCell-root": {
+                            border: "1px solid #e0e0e0",
+                            p: "6px 16px 6px 8px",
+                            backgroundColor: "background.paper",
+                            whiteSpace: "nowrap",
+                          },
+                          "& .MuiTableHead-root .MuiTableCell-root": {
+                            fontWeight: 600,
+                            backgroundColor: "#f5f5f5",
+                          },
+                        }}
+                      >
                         <TableHead>
                           <TableRow>
                             <TableCell>Sản phẩm</TableCell>
@@ -2163,44 +2315,60 @@ export default function InventoryImportManagementPage() {
                     >
                       Thông tin kiểm định
                     </Typography>
-                    <TableContainer component={Paper}>
-                      <Table size="small">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell>Sản phẩm</TableCell>
-                            <TableCell>Ngày kiểm định</TableCell>
-                            <TableCell>LTT</TableCell>
-                            <TableCell>L15</TableCell>
-                            <TableCell>Kilogram</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {detailDialog.import.import_details.map(
-                            (detail, index) => (
-                              <TableRow key={index}>
-                                <TableCell>
-                                  {detail.product?.product_name || "N/A"}
-                                </TableCell>
-                                <TableCell>
-                                  {detail.appraisal_date
-                                    ? formatDateTime(detail.appraisal_date)
-                                    : "N/A"}
-                                </TableCell>
-                                <TableCell>
-                                  {detail.ltt_appraisal || "N/A"}
-                                </TableCell>
-                                <TableCell>
-                                  {detail.l15_appraisal || "N/A"}
-                                </TableCell>
-                                <TableCell>
-                                  {detail.kilogram_appraisal || "N/A"}
-                                </TableCell>
-                              </TableRow>
-                            )
-                          )}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
+
+                    <Table
+                      size="small"
+                      sx={{
+                        mb: 2,
+                        width: "100%",
+                        tableLayout: "fixed",
+                        border: "1px solid #e0e0e0",
+                        "& .MuiTableCell-root": {
+                          border: "1px solid #e0e0e0",
+                          p: "6px 16px 6px 8px",
+                          backgroundColor: "background.paper",
+                        },
+                        "& .MuiTableHead-root .MuiTableCell-root": {
+                          fontWeight: 600,
+                          backgroundColor: "#f5f5f5",
+                        },
+                      }}
+                    >
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Sản phẩm</TableCell>
+                          <TableCell>Ngày kiểm định</TableCell>
+                          <TableCell>LTT</TableCell>
+                          <TableCell>L15</TableCell>
+                          <TableCell>Kilogram</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {detailDialog.import.import_details.map(
+                          (detail, index) => (
+                            <TableRow key={index}>
+                              <TableCell>
+                                {detail.product?.product_name || "N/A"}
+                              </TableCell>
+                              <TableCell>
+                                {detail.appraisal_date
+                                  ? formatDateTime(detail.appraisal_date)
+                                  : "N/A"}
+                              </TableCell>
+                              <TableCell>
+                                {detail.ltt_appraisal || "N/A"}
+                              </TableCell>
+                              <TableCell>
+                                {detail.l15_appraisal || "N/A"}
+                              </TableCell>
+                              <TableCell>
+                                {detail.kilogram_appraisal || "N/A"}
+                              </TableCell>
+                            </TableRow>
+                          )
+                        )}
+                      </TableBody>
+                    </Table>
                   </Box>
                 )}
 
@@ -2213,36 +2381,51 @@ export default function InventoryImportManagementPage() {
                     >
                       Chi tiết ngăn xe
                     </Typography>
-                    <TableContainer component={Paper}>
-                      <Table size="small">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell>Ngăn xe</TableCell>
-                            <TableCell>Dung tích (L)</TableCell>
-                            <TableCell>Số lượng</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {detailDialog.import.import_detail_compartments.map(
-                            (compartment, index) => (
-                              <TableRow key={index}>
-                                <TableCell>
-                                  Ngăn{" "}
-                                  {compartment.compartment?.slot_number ||
-                                    "N/A"}
-                                </TableCell>
-                                <TableCell>
-                                  {compartment.compartment?.capacity || "N/A"}
-                                </TableCell>
-                                <TableCell>
-                                  {compartment.quantity || "N/A"}
-                                </TableCell>
-                              </TableRow>
-                            )
-                          )}
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
+
+                    <Table
+                      size="small"
+                      sx={{
+                        mb: 2,
+                        width: "100%",
+                        tableLayout: "fixed",
+                        border: "1px solid #e0e0e0",
+                        "& .MuiTableCell-root": {
+                          border: "1px solid #e0e0e0",
+                          p: "6px 16px 6px 8px",
+                          backgroundColor: "background.paper",
+                        },
+                        "& .MuiTableHead-root .MuiTableCell-root": {
+                          fontWeight: 600,
+                          backgroundColor: "#f5f5f5",
+                        },
+                      }}
+                    >
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Ngăn xe</TableCell>
+                          <TableCell>Dung tích (L)</TableCell>
+                          <TableCell>Số lượng</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {detailDialog.import.import_detail_compartments.map(
+                          (compartment, index) => (
+                            <TableRow key={index}>
+                              <TableCell>
+                                Ngăn{" "}
+                                {compartment.compartment?.slot_number || "N/A"}
+                              </TableCell>
+                              <TableCell>
+                                {compartment.compartment?.capacity || "N/A"}
+                              </TableCell>
+                              <TableCell>
+                                {compartment.quantity || "N/A"}
+                              </TableCell>
+                            </TableRow>
+                          )
+                        )}
+                      </TableBody>
+                    </Table>
                   </Box>
                 )}
 
@@ -2255,12 +2438,29 @@ export default function InventoryImportManagementPage() {
                     >
                       Tệp đính kèm
                     </Typography>
-                    <TableContainer component={Paper}>
-                      <Table size="small">
+                    <TableContainer sx={{ overflowX: "auto" }}>
+                      <Table
+                        size="small"
+                        sx={{
+                          mb: 2,
+                          minWidth: 650,
+                          border: "1px solid #e0e0e0",
+                          "& .MuiTableCell-root": {
+                            border: "1px solid #e0e0e0",
+                            p: "6px 16px 6px 8px",
+                            backgroundColor: "background.paper",
+                            whiteSpace: "nowrap",
+                          },
+                          "& .MuiTableHead-root .MuiTableCell-root": {
+                            fontWeight: 600,
+                            backgroundColor: "#f5f5f5",
+                          },
+                        }}
+                      >
                         <TableHead>
                           <TableRow>
                             <TableCell>Tên file</TableCell>
-                            <TableCell>Ngày tạo</TableCell>
+                            <TableCell align="center">Ngày tạo</TableCell>
                             <TableCell align="right">Thao tác</TableCell>
                           </TableRow>
                         </TableHead>
@@ -2268,7 +2468,7 @@ export default function InventoryImportManagementPage() {
                           {detailDialog.import.files.map((file) => (
                             <TableRow key={file.id}>
                               <TableCell>{file.file_name}</TableCell>
-                              <TableCell>
+                              <TableCell align="center">
                                 {formatDateTime(file.created_at)}
                               </TableCell>
                               <TableCell align="right">
@@ -2310,32 +2510,32 @@ export default function InventoryImportManagementPage() {
             open={snackbar.open}
             autoHideDuration={6000}
             onClose={closeSnackbar}
-            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
             sx={{
-              position: 'fixed',
+              position: "fixed",
               zIndex: 2147483647,
               top: 24,
               right: 24,
-              width: 'auto',
-              pointerEvents: 'auto',
-              '& .MuiSnackbar-root': {
-                position: 'fixed',
+              width: "auto",
+              pointerEvents: "auto",
+              "& .MuiSnackbar-root": {
+                position: "fixed",
                 zIndex: 2147483647,
                 top: 24,
                 right: 24,
-              }
+              },
             }}
           >
             <Alert
               onClose={closeSnackbar}
               severity={snackbar.severity}
-              sx={{ 
+              sx={{
                 width: "100%",
                 minWidth: 300,
-                '& .MuiAlert-message': {
-                  fontSize: '0.875rem',
+                "& .MuiAlert-message": {
+                  fontSize: "0.875rem",
                   fontWeight: 500,
-                }
+                },
               }}
               elevation={6}
             >
@@ -2343,8 +2543,7 @@ export default function InventoryImportManagementPage() {
             </Alert>
           </Snackbar>,
           document.body
-        )
-      }
+        )}
     </Box>
   );
 }

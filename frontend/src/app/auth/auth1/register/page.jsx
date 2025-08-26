@@ -61,6 +61,7 @@ export default function Register() {
               <Image
                 src={"/images/backgrounds/login-bg.svg"}
                 alt="bg" width={500} height={500}
+                priority
                 style={{
                   width: "100%",
                   maxWidth: "500px", maxHeight: '500px',

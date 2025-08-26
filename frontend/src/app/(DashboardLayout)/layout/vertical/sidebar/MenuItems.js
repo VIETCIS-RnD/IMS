@@ -16,12 +16,14 @@ import {
   IconOld,
   IconFileExport,
   IconFileImport,
+  IconApps
+
 } from "@tabler/icons-react";
 
 const Menuitems = [
   {
     navlabel: true,
-    subheader: "Home",
+    subheader: "Tổng quan",
   },
 
   {
@@ -33,103 +35,120 @@ const Menuitems = [
   },
   {
     navlabel: true,
-    subheader: "Apps",
+    subheader: "Ứng dụng",
   },
   {
     id: uniqueId(),
-    title: "WorkShifts",
-    icon: IconClock,
+    title: "Quản lý chung",
+    icon: IconApps,
     chipColor: "secondary",
-    href: "/work-shifts",
-    permission: "work_shift.view",
+    children: [
+      {
+        id: uniqueId(),
+        title: "WorkShifts",
+        icon: IconClock,
+        chipColor: "secondary",
+        href: "/work-shifts",
+        permission: "work_shift.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Branches",
+        icon: IconBuilding,
+        chipColor: "secondary",
+        href: "/apps/branches",
+        permission: "branch.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Suppliers",
+        icon: IconOld,
+        chipColor: "secondary",
+        href: "/apps/suppliers",
+        permission: "supplier.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Customers",
+        icon: IconUsers,
+        chipColor: "secondary",
+        href: "/apps/customers",
+        permission: "customer.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Products",
+        icon: IconPackage,
+        chipColor: "secondary",
+        href: "/apps/products",
+        permission: "product.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Tanks",
+        icon: IconDeviceUsb,
+        chipColor: "secondary",
+        href: "/apps/tanks",
+        permission: "tank.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Arms",
+        icon: IconChargingPile,
+        chipColor: "secondary",
+        href: "/apps/arms",
+        permission: "arm.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Vehicles",
+        icon: IconTruck,
+        chipColor: "secondary",
+        href: "/apps/vehicles",
+        permission: "vehicle.view",
+      },
+      {
+        id: uniqueId(),
+        title: "MagneticCards",
+        icon: IconCreditCard,
+        chipColor: "secondary",
+        href: "/apps/magnetic-cards",
+        permission: "magnetic_card.view",
+      },
+    ],
   },
+  
+  // {
+  //   navlabel: true,
+  //   subheader: "Lệnh nhập, xuất kho",
+  // },
   {
     id: uniqueId(),
-    title: "Branches",
-    icon: IconBuilding,
-    chipColor: "secondary",
-    href: "/apps/branches",
-    permission: "branch.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Suppliers",
-    icon: IconOld,
-    chipColor: "secondary",
-    href: "/apps/suppliers",
-    permission: "supplier.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Customers",
-    icon: IconUsers,
-    chipColor: "secondary",
-    href: "/apps/customers",
-    permission: "customer.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Products",
-    icon: IconPackage,
-    chipColor: "secondary",
-    href: "/apps/products",
-    permission: "product.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Tanks",
-    icon: IconDeviceUsb,
-    chipColor: "secondary",
-    href: "/apps/tanks",
-    permission: "tank.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Arms",
-    icon: IconChargingPile,
-    chipColor: "secondary",
-    href: "/apps/arms",
-    permission: "arm.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Vehicles",
-    icon: IconTruck,
-    chipColor: "secondary",
-    href: "/apps/vehicles",
-    permission: "vehicle.view",
-  },
-  {
-    id: uniqueId(),
-    title: "MagneticCards",
-    icon: IconCreditCard,
-    chipColor: "secondary",
-    href: "/apps/magnetic-cards",
-    permission: "magnetic_card.view",
-  },
-  {
-    navlabel: true,
-    subheader: "Lệnh nhập, xuất kho",
-  },
-  {
-    id: uniqueId(),
-    title: "Nhập kho",
+    title: "Lệnh nhập, xuất kho",
     icon: IconFileImport,
     chipColor: "secondary",
-    href: "/inventories/inventory-imports",
-    permission: "inventory_import.view",
-  },
-  {
-    id: uniqueId(),
-    title: "Xuất kho",
-    icon: IconFileExport,
-    chipColor: "secondary",
-    href: "/inventories/inventory-exports",
-    permission: "inventory_export.view",
+    children: [
+    {
+      id: uniqueId(),
+      title: "Nhập kho",
+      icon: IconFileImport,
+      chipColor: "secondary",
+      href: "/inventories/inventory-imports",
+      permission: "inventory_import.view",
+    },
+    {
+      id: uniqueId(),
+      title: "Xuất kho",
+      icon: IconFileExport,
+      chipColor: "secondary",
+      href: "/inventories/inventory-exports",
+      permission: "inventory_export.view",
+    },
+    ]
   },
   {
     navlabel: true,
-    subheader: "Systems",
+    subheader: "Hệ thống",
   },
   {
     id: uniqueId(),
@@ -163,6 +182,7 @@ const Menuitems = [
     href: "/systems/audit-log",
     permission: "audit_log.view",
   },
+  
 ];
 
 export default Menuitems;
