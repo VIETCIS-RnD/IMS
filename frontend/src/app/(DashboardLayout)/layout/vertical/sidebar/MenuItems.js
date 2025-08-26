@@ -16,7 +16,8 @@ import {
   IconOld,
   IconFileExport,
   IconFileImport,
-  IconApps
+  IconApps,
+  IconReport
 
 } from "@tabler/icons-react";
 
@@ -25,12 +26,18 @@ const Menuitems = [
     navlabel: true,
     subheader: "Tổng quan",
   },
-
   {
     id: uniqueId(),
     title: "Modern",
     icon: IconAperture,
     href: "/",
+    chipColor: "secondary",
+  },
+  {
+    id: uniqueId(),
+    title: "Báo cáo xuất nhập tồn",
+    icon: IconReport,
+    href: "/overviews/inventory-report",
     chipColor: "secondary",
   },
   {
