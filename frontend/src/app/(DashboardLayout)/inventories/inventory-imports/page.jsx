@@ -749,6 +749,12 @@ export default function InventoryImportManagementPage() {
     return date.toLocaleString("vi-VN");
   };
 
+  const formatDateOnly = (dateTimeStr) => {
+    if (!dateTimeStr) return "";
+    const date = new Date(dateTimeStr);
+    return date.toLocaleDateString("vi-VN");
+  };
+
   return (
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
       <Stack
@@ -817,7 +823,7 @@ export default function InventoryImportManagementPage() {
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{row.import_code}</TableCell>
-                  <TableCell>{formatDateTime(row.import_date)}</TableCell>
+                  <TableCell>{formatDateOnly(row.import_date)}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>
                     {row.work_shift
@@ -2181,7 +2187,7 @@ export default function InventoryImportManagementPage() {
                         Ngày nhập
                       </TableCell>
                       <TableCell>
-                        {formatDateTime(detailDialog.import.import_date)}
+                        {formatDateOnly(detailDialog.import.import_date)}
                       </TableCell>
                     </TableRow>
                     <TableRow>

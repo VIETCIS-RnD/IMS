@@ -251,6 +251,9 @@ class InventoryExportService:
                 f"Magnetic card with ID {export_data.magnetic_card_id} is already in use"
             )
 
+        # Normalize export_date về 00:00:00
+        normalized_export_date = datetime.combine(export_data.export_date.date(), datetime.min.time())
+
         # Tự động tạo order number cho ngày hiện tại
         order_number = await self._get_next_order_number(export_data.export_date)
 
@@ -259,7 +262,7 @@ class InventoryExportService:
             branch_id=export_data.branch_id,
             vehicle_id=export_data.vehicle_id,
             magnetic_card_id=export_data.magnetic_card_id,
-            export_date=export_data.export_date,
+            export_date=normalized_export_date,
             export_code=export_data.export_code,
             trans_type=export_data.trans_type,
             order_no=order_number,  # Tự động tạo từ backend
@@ -346,7 +349,9 @@ class InventoryExportService:
         if export_data.magnetic_card_id is not None:
             export.magnetic_card_id = export_data.magnetic_card_id
         if export_data.export_date is not None:
-            export.export_date = export_data.export_date
+            # Normalize export_date về 00:00:00
+            normalized_export_date = datetime.combine(export_data.export_date.date(), datetime.min.time())
+            export.export_date = normalized_export_date
         if export_data.export_code is not None:
             export.export_code = export_data.export_code
         if export_data.trans_type is not None:

@@ -601,6 +601,12 @@ export default function InventoryExportManagementPage() {
     return date.toLocaleString("vi-VN");
   };
 
+  const formatDateOnly = (dateTimeStr) => {
+    if (!dateTimeStr) return "";
+    const date = new Date(dateTimeStr);
+    return date.toLocaleDateString("vi-VN");
+  };
+
   return (
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
       <Stack
@@ -682,7 +688,7 @@ export default function InventoryExportManagementPage() {
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{row.export_code}</TableCell>
-                  <TableCell>{formatDateTime(row.export_date)}</TableCell>
+                  <TableCell>{formatDateOnly(row.export_date)}</TableCell>
                   <TableCell>{row.order_no || "-"}</TableCell>
                   <TableCell>{row.vehicle?.license_plate || "N/A"}</TableCell>
                   <TableCell>
@@ -1506,7 +1512,7 @@ export default function InventoryExportManagementPage() {
                         {detailDialog.export.export_code}
                       </TableCell>
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatDateTime(detailDialog.export.export_date)}
+                        {formatDateOnly(detailDialog.export.export_date)}
                       </TableCell>
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
                         {detailDialog.export.work_shift

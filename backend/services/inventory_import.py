@@ -222,8 +222,12 @@ class InventoryImportService:
         if import_no is None:
             import_no = await self._get_next_import_number(import_data.import_date)
 
+        # Normalize import_date về 00:00:00
+        normalized_import_date = datetime.combine(import_data.import_date.date(), datetime.min.time())
+        normalized_voucher_date = datetime.combine(import_data.voucher_date.date(), datetime.min.time()) if import_data.voucher_date else None
+
         new_import = InventoryImport(
-            voucher_date=import_data.voucher_date,
+            voucher_date=normalized_voucher_date,
             trans_type=import_data.trans_type,
             work_shift_id=import_data.work_shift_id,
             supplier_id=import_data.supplier_id,
@@ -232,7 +236,7 @@ class InventoryImportService:
             note=import_data.note,
             import_no=import_no,
             import_code=import_data.import_code,
-            import_date=import_data.import_date,
+            import_date=normalized_import_date,
             source_product=import_data.source_product,
         )
         self.db.add(new_import)
