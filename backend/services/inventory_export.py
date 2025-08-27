@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, and_
 from sqlalchemy.orm import selectinload
 from datetime import datetime
 from database.models import (
@@ -445,6 +445,30 @@ class InventoryExportService:
 
         return True
 
+    async def _check_all_export_details_completed(self, inventory_export_id: int) -> bool:
+        """
+        Kiểm tra xem tất cả export details của một export đã hoàn thành chưa (status = 3)
+        """
+        # Đếm tổng số export details
+        total_query = select(func.count(ExportDetail.id)).where(
+            ExportDetail.inventory_export_id == inventory_export_id
+        )
+        total_result = await self.db.execute(total_query)
+        total_details = total_result.scalar_one()
+
+        # Đếm số export details có status = 3
+        completed_query = select(func.count(ExportDetail.id)).where(
+            and_(
+                ExportDetail.inventory_export_id == inventory_export_id,
+                ExportDetail.status == 3
+            )
+        )
+        completed_result = await self.db.execute(completed_query)
+        completed_details = completed_result.scalar_one()
+
+        # Trả về True nếu tất cả đều có status = 3
+        return total_details > 0 and total_details == completed_details
+
     async def update_export_details(
         self,
         export_date: str,
@@ -535,6 +559,17 @@ class InventoryExportService:
 
         await self.db.commit()
 
+        # Kiểm tra xem tất cả export details đã hoàn thành chưa (status = 3)
+        all_details_completed = await self._check_all_export_details_completed(inventory_export.id)
+        
+        # Nếu tất cả đã hoàn thành, update vehicle và magnetic card về status = 1
+        if all_details_completed:
+            await self._update_vehicle_and_card_status(
+                inventory_export.vehicle_id, 
+                inventory_export.magnetic_card_id, 
+                1  # status = 1: có thể sử dụng lại
+            )
+
         # Trigger cập nhật daily balance
         try:
             from .daily_balance_service import DailyBalanceService
@@ -548,6 +583,7 @@ class InventoryExportService:
             "export_date": export_date,
             "order_no": order_no,
             "compartment_id": compartment_id,
+            "all_details_completed": all_details_completed,
             "updated_fields": {
                 "arm_id": arm_id,
                 "quantity_actual": quantity_actual,
