@@ -135,12 +135,7 @@ const InventoryReport = () => {
     fetchData();
   }, []);
 
-  // Tự động load báo cáo khi productId thay đổi và có dữ liệu
-  useEffect(() => {
-    if (productId && dataProduct && dataProduct.length > 0 && startDate && endDate) {
-      showReport();
-    }
-  }, [productId, startDate, endDate]);
+
   const showReport = async () => {
     try {
       setLoading(true);
