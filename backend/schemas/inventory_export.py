@@ -165,3 +165,15 @@ class PaginatedInventoryExportResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class UpdateExportDetailsRequest(BaseModel):
+    """Schema cho request body của API update export details"""
+    arm_id: Optional[int] = Field(None, description="ID arm")
+    quantity_actual: Optional[float] = Field(None, description="Số lượng thực tế")
+    temperature: Optional[float] = Field(None, description="Nhiệt độ")
+    acc_before: Optional[float] = Field(None, description="Số đếm trước")
+    acc_after: Optional[float] = Field(None, description="Số đếm sau")
+    start_time: Optional[str] = Field(None, description="Thời gian bắt đầu (YYYY-MM-DD HH:MM:SS)")
+    finish_time: Optional[str] = Field(None, description="Thời gian kết thúc (YYYY-MM-DD HH:MM:SS)")
+    status: Optional[int] = Field(None, description="Trạng thái")

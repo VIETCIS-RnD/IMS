@@ -11,6 +11,7 @@ from schemas import (
     InventoryExportResponse,
     InventoryExportUpdateResponse,
     PaginatedInventoryExportResponse,
+    UpdateExportDetailsRequest,
 )
 from datetime import datetime
 from sqlalchemy import select, and_
@@ -113,14 +114,7 @@ async def update_export_details(
     export_date: str,
     order_no: int,
     compartment_id: int,
-    arm_id: Optional[int] = None,
-    quantity_actual: Optional[float] = None,
-    temperature: Optional[float] = None,
-    acc_before: Optional[float] = None,
-    acc_after: Optional[float] = None,
-    start_time: Optional[str] = None,
-    finish_time: Optional[str] = None,
-    status: Optional[int] = None,
+    update_data: UpdateExportDetailsRequest,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -147,14 +141,14 @@ async def update_export_details(
             export_date=export_date,
             order_no=order_no,
             compartment_id=compartment_id,
-            arm_id=arm_id,
-            quantity_actual=quantity_actual,
-            temperature=temperature,
-            acc_before=acc_before,
-            acc_after=acc_after,
-            start_time=start_time,
-            finish_time=finish_time,
-            status=status
+            arm_id=update_data.arm_id,
+            quantity_actual=update_data.quantity_actual,
+            temperature=update_data.temperature,
+            acc_before=update_data.acc_before,
+            acc_after=update_data.acc_after,
+            start_time=update_data.start_time,
+            finish_time=update_data.finish_time,
+            status=update_data.status
         )
         
         return result
