@@ -17,7 +17,7 @@ class InventoryReportItem(BaseModel):
 class InventoryReportRequest(BaseModel):
     """Schema cho request báo cáo xuất nhập tồn"""
     
-    supplier_id: Optional[int] = Field(None, description="ID nhà cung cấp (nếu không có thì lấy tất cả)")
+    branch_id: Optional[int] = Field(None, description="ID chi nhánh (nếu không có thì lấy tất cả)")
     start_date: datetime = Field(..., description="Ngày bắt đầu")
     end_date: datetime = Field(..., description="Ngày kết thúc")
 
@@ -29,4 +29,4 @@ class InventoryReportResponse(BaseModel):
     total_records: int = Field(..., description="Tổng số bản ghi")
     start_date: datetime = Field(..., description="Ngày bắt đầu")
     end_date: datetime = Field(..., description="Ngày kết thúc")
-    supplier_filter: Optional[str] = Field(None, description="Tên nhà cung cấp được lọc (nếu có)")
+    branch_filter: Optional[str] = Field(None, description="Tên chi nhánh được lọc (nếu có)")

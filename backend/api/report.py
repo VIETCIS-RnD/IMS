@@ -15,7 +15,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"])
 async def get_inventory_report(
     start_date: str = Query(..., description="Ngày bắt đầu (YYYY-MM-DD)"),
     end_date: str = Query(..., description="Ngày kết thúc (YYYY-MM-DD)"),
-    supplier_id: Optional[int] = Query(None, description="ID nhà cung cấp (tùy chọn)"),
+    branch_id: Optional[int] = Query(None, description="ID chi nhánh (tùy chọn)"),
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -24,7 +24,7 @@ async def get_inventory_report(
     
     - **start_date**: Ngày bắt đầu (định dạng YYYY-MM-DD)
     - **end_date**: Ngày kết thúc (định dạng YYYY-MM-DD)  
-    - **supplier_id**: ID nhà cung cấp (tùy chọn, nếu không có sẽ lấy tất cả)
+    - **branch_id**: ID chi nhánh (tùy chọn, nếu không có sẽ lấy tất cả)
     """
     try:
         # Parse dates
@@ -52,7 +52,7 @@ async def get_inventory_report(
         report = await service.get_inventory_report(
             start_date=start_dt,
             end_date=end_dt,
-            supplier_id=supplier_id
+            branch_id=branch_id
         )
         
         return report

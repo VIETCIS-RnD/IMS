@@ -5,7 +5,8 @@ from database.models import (
     ImportDetail, 
     InventoryExport, 
     ExportDetail, 
-    Supplier
+    Supplier,
+    Branch
 )
 from schemas.report import InventoryReportItem, InventoryReportResponse
 from typing import Optional
@@ -22,7 +23,7 @@ class ReportService:
         self,
         start_date: datetime,
         end_date: datetime,
-        supplier_id: Optional[int] = None
+        branch_id: Optional[int] = None
     ) -> InventoryReportResponse:
         """
         Tạo báo cáo xuất nhập tồn theo quantity_actual - Sử dụng daily balance table
@@ -45,13 +46,13 @@ class ReportService:
                 start_date_only, end_date_only
             )
 
-        # Lấy tên supplier nếu có filter
-        supplier_name = None
-        if supplier_id:
-            supplier_result = await self.db.execute(
-                select(Supplier.supplier_name).where(Supplier.id == supplier_id)
+        # Lấy tên branch nếu có filter
+        branch_name = None
+        if branch_id:
+            branch_result = await self.db.execute(
+                select(Branch.branch_name).where(Branch.id == branch_id)
             )
-            supplier_name = supplier_result.scalar_one_or_none()
+            branch_name = branch_result.scalar_one_or_none()
 
         # Tạo danh sách ngày từ start_date đến end_date
         date_list = []
@@ -93,7 +94,7 @@ class ReportService:
             total_records=len(report_items),
             start_date=start_date,
             end_date=end_date,
-            supplier_filter=supplier_name
+            branch_filter=branch_name
         )
 
     async def get_inventory_report_legacy(

@@ -26,14 +26,14 @@ import { getFetcher } from "@/app/api/globalFetcher";
 const fetchDataReport = async (
   startDate = null,
   endDate = null,
-  supplierId = null
+  branchId = null
 ) => {
   let url = `/api/reports/inventory`;
   const params = new URLSearchParams();
 
   if (startDate) params.append("start_date", startDate);
   if (endDate) params.append("end_date", endDate);
-  if (supplierId && supplierId !== "") params.append("supplier_id", supplierId);
+  if (branchId && branchId !== "") params.append("branch_id", branchId);
 
   if (params.toString()) {
     url += `?${params.toString()}`;
@@ -43,16 +43,16 @@ const fetchDataReport = async (
   if (!data) throw new Error("Lỗi khi tải danh sách báo cáo");
   return data;
 };
-const fetchDataSupplier = async () => {
-  const url = `/api/suppliers/list`;
+const fetchDataBranch = async () => {
+  const url = `/api/branches/list`;
   const data = await getFetcher(url);
-  if (!data) throw new Error("Lỗi khi tải danh sách nhà cung cấp");
+  if (!data) throw new Error("Lỗi khi tải danh sách chi nhánh");
   return data;
 };
 const InventoryReport = () => {
   const [dataReport, setDataReport] = useState([]);
-  const [dataSupplier, setDataSupplier] = useState([]);
-  const [supplierId, setSupplierId] = useState("");
+  const [dataBranch, setDataBranch] = useState([]);
+  const [branchId, setBranchId] = useState("");
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -88,7 +88,7 @@ const InventoryReport = () => {
         const dataReport = await fetchDataReport(
           startDate,
           endDate,
-          supplierId
+          branchId
         );
         setDataReport(dataReport);
       } catch (error) {
@@ -104,10 +104,10 @@ const InventoryReport = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const dataSupplier = await fetchDataSupplier();
-        setDataSupplier(dataSupplier);
+        const dataBranch = await fetchDataBranch();
+        setDataBranch(dataBranch);
       } catch (error) {
-        showSnackbar("Lỗi khi tải dữ liệu nhà cung cấp", "error");
+        showSnackbar("Lỗi khi tải dữ liệu chi nhánh", "error");
       }
     };
 
@@ -116,7 +116,7 @@ const InventoryReport = () => {
   const showReport = async () => {
     try {
       setLoading(true);
-      const dataReport = await fetchDataReport(startDate, endDate, supplierId);
+      const dataReport = await fetchDataReport(startDate, endDate, branchId);
       setDataReport(dataReport);
       showSnackbar("Tải dữ liệu báo cáo thành công", "success");
     } catch (error) {
@@ -141,29 +141,29 @@ const InventoryReport = () => {
               <Autocomplete
                 fullWidth
                 options={[
-                  { id: "", supplier_name: "Tổng hợp" },
-                  ...(dataSupplier || []),
+                  { id: "", branch_name: "Tổng hợp" },
+                  ...(dataBranch || []),
                 ]}
-                getOptionLabel={(option) => option?.supplier_name || ""}
+                getOptionLabel={(option) => option?.branch_name || ""}
                 value={
-                  supplierId === "" || !supplierId
-                    ? { id: "", supplier_name: "Tổng hợp" }
-                    : dataSupplier?.find((item) => item?.id === supplierId) ||
+                  branchId === "" || !branchId
+                    ? { id: "", branch_name: "Tổng hợp" }
+                    : dataBranch?.find((item) => item?.id === branchId) ||
                       null
                 }
                 onChange={(event, newValue) => {
-                  setSupplierId(newValue ? newValue.id : "");
+                  setBranchId(newValue ? newValue.id : "");
                 }}
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Nhà cung cấp"
+                    label="Chi nhánh"
                     variant="outlined"
                   />
                 )}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 clearOnEscape
-                noOptionsText="Không có nhà cung cấp"
+                noOptionsText="Không có chi nhánh"
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -241,7 +241,7 @@ const InventoryReport = () => {
                     STT
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
-                    Nhà cung cấp
+                    Chi nhánh
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
                     Ngày
@@ -274,7 +274,7 @@ const InventoryReport = () => {
                       {index + 1}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {item.supplier_name}
+                      {dataReport?.branch_filter || "Tổng hợp"}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
                       {item.date
