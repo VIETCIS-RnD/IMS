@@ -6,7 +6,8 @@ from database.models import (
     InventoryExport, 
     ExportDetail, 
     Supplier,
-    Branch
+    Branch,
+    Product
 )
 from schemas.report import InventoryReportItem, InventoryReportResponse
 from typing import Optional
@@ -23,6 +24,7 @@ class ReportService:
         self,
         start_date: datetime,
         end_date: datetime,
+        product_id: int,
         branch_id: Optional[int] = None
     ) -> InventoryReportResponse:
         """
@@ -32,18 +34,26 @@ class ReportService:
         start_date_only = start_date.date()
         end_date_only = end_date.date()
 
-        # Lấy dữ liệu từ daily balance table
+        # Lấy tên product
+        product_result = await self.db.execute(
+            select(Product.product_name).where(Product.id == product_id)
+        )
+        product_name = product_result.scalar_one_or_none()
+        if not product_name:
+            raise ValueError(f"Không tìm thấy product với ID {product_id}")
+
+        # Lấy dữ liệu từ daily balance table cho product này
         daily_balances = await self.daily_balance_service.get_balance_for_date_range(
-            start_date_only, end_date_only
+            start_date_only, end_date_only, product_id
         )
 
         # Nếu không có dữ liệu trong daily balance, tính toán và lưu vào
         if not daily_balances:
             await self.daily_balance_service.initialize_historical_data(
-                start_date_only, end_date_only
+                start_date_only, end_date_only, product_id
             )
             daily_balances = await self.daily_balance_service.get_balance_for_date_range(
-                start_date_only, end_date_only
+                start_date_only, end_date_only, product_id
             )
 
         # Lấy tên branch nếu có filter
@@ -71,7 +81,7 @@ class ReportService:
             if balance:
                 # Có dữ liệu trong daily balance
                 report_items.append(InventoryReportItem(
-                    supplier_name="Tổng hợp",  # Luôn là "Tổng hợp"
+                    product_name=product_name,
                     date=datetime.combine(date, datetime.min.time()),
                     opening_balance=float(balance.opening_balance),
                     import_quantity=float(balance.total_import),
@@ -81,7 +91,7 @@ class ReportService:
             else:
                 # Không có dữ liệu, tạo record với giá trị 0
                 report_items.append(InventoryReportItem(
-                    supplier_name="Tổng hợp",  # Luôn là "Tổng hợp"
+                    product_name=product_name,
                     date=datetime.combine(date, datetime.min.time()),
                     opening_balance=0.0,
                     import_quantity=0.0,
@@ -94,6 +104,7 @@ class ReportService:
             total_records=len(report_items),
             start_date=start_date,
             end_date=end_date,
+            product_filter=product_name,
             branch_filter=branch_name
         )
 

@@ -575,13 +575,16 @@ class InventoryExportService:
                 1  # status = 1: có thể sử dụng lại
             )
 
-        # Trigger cập nhật daily balance
+        # Trigger cập nhật daily balance cho product của export detail này
         try:
             from .daily_balance_service import DailyBalanceService
             daily_balance_service = DailyBalanceService(self.db)
-            await daily_balance_service.update_daily_balance_for_date(target_date.date())
+            await daily_balance_service.update_daily_balance_for_date(
+                target_date.date(), 
+                export_detail.product_id
+            )
         except Exception as e:
-            print(f"Warning: Failed to update daily balance: {e}")
+            print(f"Warning: Failed to update daily balance for product {export_detail.product_id}: {e}")
 
         return {
             "message": "Cập nhật export detail thành công",

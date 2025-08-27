@@ -7,6 +7,7 @@ if TYPE_CHECKING:
     from .tank import Tank
     from .import_detail import ImportDetail
     from .export_detail import ExportDetail
+    from .daily_inventory_balance import DailyInventoryBalance
 
 
 class Product(BaseModel):
@@ -26,4 +27,7 @@ class Product(BaseModel):
     )
     export_details: Mapped[List["ExportDetail"]] = relationship(
         "ExportDetail", back_populates="product"
+    )
+    daily_balances: Mapped[List["DailyInventoryBalance"]] = relationship(
+        "DailyInventoryBalance", back_populates="product"
     )

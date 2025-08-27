@@ -286,12 +286,24 @@ class InventoryImportService:
 
         # Load related data với eager loading
         try:
-            # Auto update daily balance for the import date
+            # Auto update daily balance for the import date - cần update cho tất cả products
             from .daily_balance_service import DailyBalanceService
             daily_balance_service = DailyBalanceService(self.db)
-            await daily_balance_service.update_daily_balance_for_date(
-                new_import.import_date.date()
-            )
+            
+            # Lấy tất cả products từ import details
+            if hasattr(import_data, "import_details") and import_data.import_details:
+                product_ids = set()
+                for detail in import_data.import_details:
+                    product_ids.add(detail.product_id)
+                
+                # Update daily balance cho từng product
+                for product_id in product_ids:
+                    try:
+                        await daily_balance_service.update_daily_balance_for_date(
+                            new_import.import_date.date(), product_id
+                        )
+                    except Exception as e:
+                        print(f"Warning: Failed to update daily balance for product {product_id}: {e}")
         except Exception as e:
             # Log error but don't fail the import
             print(f"Warning: Failed to update daily balance: {e}")
@@ -450,6 +462,33 @@ class InventoryImportService:
                 self.db.add(new_file)
 
         await self.db.commit()
+
+        # Trigger cập nhật daily balance cho tất cả products trong import
+        try:
+            from .daily_balance_service import DailyBalanceService
+            daily_balance_service = DailyBalanceService(self.db)
+            
+            # Lấy tất cả products từ import details hiện tại
+            current_details_query = select(ImportDetail).where(
+                ImportDetail.inventory_import_id == import_id
+            )
+            current_details_result = await self.db.execute(current_details_query)
+            current_details = current_details_result.scalars().all()
+            
+            product_ids = set()
+            for detail in current_details:
+                product_ids.add(detail.product_id)
+            
+            # Update daily balance cho từng product
+            for product_id in product_ids:
+                try:
+                    await daily_balance_service.update_daily_balance_for_date(
+                        import_item.import_date.date(), product_id
+                    )
+                except Exception as e:
+                    print(f"Warning: Failed to update daily balance for product {product_id}: {e}")
+        except Exception as e:
+            print(f"Warning: Failed to update daily balance: {e}")
 
         # Load related data với eager loading
         result = await self.db.execute(

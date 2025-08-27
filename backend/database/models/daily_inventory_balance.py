@@ -1,7 +1,11 @@
-from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import Numeric, Date, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Numeric, Date, UniqueConstraint, ForeignKey
 from datetime import date
 from .base import BaseModel
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .product import Product
 
 
 class DailyInventoryBalance(BaseModel):
@@ -10,15 +14,19 @@ class DailyInventoryBalance(BaseModel):
     __tablename__ = "daily_inventory_balance"
 
     balance_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False, index=True)
     opening_balance: Mapped[float] = mapped_column(Numeric(23, 2), default=0.0)
     total_import: Mapped[float] = mapped_column(Numeric(23, 2), default=0.0)
     total_export: Mapped[float] = mapped_column(Numeric(23, 2), default=0.0)
     closing_balance: Mapped[float] = mapped_column(Numeric(23, 2), default=0.0)
 
-    # Unique constraint để đảm bảo không có duplicate record cho cùng ngày
+    # Relationship với Product
+    product: Mapped["Product"] = relationship("Product", back_populates="daily_balances")
+
+    # Unique constraint để đảm bảo không có duplicate record cho cùng ngày và product
     __table_args__ = (
-        UniqueConstraint('balance_date', name='uq_daily_balance_date'),
+        UniqueConstraint('balance_date', 'product_id', name='uq_daily_balance_date_product'),
     )
 
     def __repr__(self):
-        return f"<DailyInventoryBalance(date={self.balance_date}, closing_balance={self.closing_balance})>"
+        return f"<DailyInventoryBalance(date={self.balance_date}, product_id={self.product_id}, closing_balance={self.closing_balance})>"

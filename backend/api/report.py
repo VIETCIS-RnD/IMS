@@ -15,6 +15,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"])
 async def get_inventory_report(
     start_date: str = Query(..., description="Ngày bắt đầu (YYYY-MM-DD)"),
     end_date: str = Query(..., description="Ngày kết thúc (YYYY-MM-DD)"),
+    product_id: int = Query(..., description="ID mặt hàng (bắt buộc)"),
     branch_id: Optional[int] = Query(None, description="ID chi nhánh (tùy chọn)"),
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
@@ -24,6 +25,7 @@ async def get_inventory_report(
     
     - **start_date**: Ngày bắt đầu (định dạng YYYY-MM-DD)
     - **end_date**: Ngày kết thúc (định dạng YYYY-MM-DD)  
+    - **product_id**: ID mặt hàng (bắt buộc)
     - **branch_id**: ID chi nhánh (tùy chọn, nếu không có sẽ lấy tất cả)
     """
     try:
@@ -52,6 +54,7 @@ async def get_inventory_report(
         report = await service.get_inventory_report(
             start_date=start_dt,
             end_date=end_dt,
+            product_id=product_id,
             branch_id=branch_id
         )
         

@@ -6,7 +6,7 @@ from datetime import datetime
 class InventoryReportItem(BaseModel):
     """Schema cho một dòng dữ liệu trong báo cáo xuất nhập tồn"""
     
-    supplier_name: str = Field(..., description="Tên nhà cung cấp")
+    product_name: str = Field(..., description="Tên mặt hàng")
     date: datetime = Field(..., description="Ngày")
     opening_balance: float = Field(..., description="Tồn đầu ngày (quantity_actual)")
     import_quantity: float = Field(..., description="Số lượng nhập (quantity_actual)")
@@ -17,6 +17,7 @@ class InventoryReportItem(BaseModel):
 class InventoryReportRequest(BaseModel):
     """Schema cho request báo cáo xuất nhập tồn"""
     
+    product_id: int = Field(..., description="ID mặt hàng (bắt buộc)")
     branch_id: Optional[int] = Field(None, description="ID chi nhánh (nếu không có thì lấy tất cả)")
     start_date: datetime = Field(..., description="Ngày bắt đầu")
     end_date: datetime = Field(..., description="Ngày kết thúc")
@@ -29,4 +30,5 @@ class InventoryReportResponse(BaseModel):
     total_records: int = Field(..., description="Tổng số bản ghi")
     start_date: datetime = Field(..., description="Ngày bắt đầu")
     end_date: datetime = Field(..., description="Ngày kết thúc")
+    product_filter: Optional[str] = Field(None, description="Tên mặt hàng được lọc (nếu có)")
     branch_filter: Optional[str] = Field(None, description="Tên chi nhánh được lọc (nếu có)")

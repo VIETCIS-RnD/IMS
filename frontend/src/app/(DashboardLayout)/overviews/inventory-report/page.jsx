@@ -26,6 +26,7 @@ import { getFetcher } from "@/app/api/globalFetcher";
 const fetchDataReport = async (
   startDate = null,
   endDate = null,
+  productId = null,
   branchId = null
 ) => {
   let url = `/api/reports/inventory`;
@@ -33,6 +34,7 @@ const fetchDataReport = async (
 
   if (startDate) params.append("start_date", startDate);
   if (endDate) params.append("end_date", endDate);
+  if (productId && productId !== "") params.append("product_id", productId);
   if (branchId && branchId !== "") params.append("branch_id", branchId);
 
   if (params.toString()) {
@@ -49,10 +51,19 @@ const fetchDataBranch = async () => {
   if (!data) throw new Error("Lỗi khi tải danh sách chi nhánh");
   return data;
 };
+
+const fetchDataProduct = async () => {
+  const url = `/api/products/list`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi tải danh sách mặt hàng");
+  return data;
+};
 const InventoryReport = () => {
   const [dataReport, setDataReport] = useState([]);
   const [dataBranch, setDataBranch] = useState([]);
+  const [dataProduct, setDataProduct] = useState([]);
   const [branchId, setBranchId] = useState("");
+  const [productId, setProductId] = useState("");
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -88,6 +99,7 @@ const InventoryReport = () => {
         const dataReport = await fetchDataReport(
           startDate,
           endDate,
+          productId,
           branchId
         );
         setDataReport(dataReport);
@@ -104,19 +116,35 @@ const InventoryReport = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const dataBranch = await fetchDataBranch();
+        const [dataBranch, dataProduct] = await Promise.all([
+          fetchDataBranch(),
+          fetchDataProduct()
+        ]);
         setDataBranch(dataBranch);
+        setDataProduct(dataProduct);
+        
+        // Mặc định chọn mặt hàng đầu tiên
+        if (dataProduct && dataProduct.length > 0 && !productId) {
+          setProductId(dataProduct[0].id);
+        }
       } catch (error) {
-        showSnackbar("Lỗi khi tải dữ liệu chi nhánh", "error");
+        showSnackbar("Lỗi khi tải dữ liệu chi nhánh hoặc mặt hàng", "error");
       }
     };
 
     fetchData();
   }, []);
+
+  // Tự động load báo cáo khi productId thay đổi và có dữ liệu
+  useEffect(() => {
+    if (productId && dataProduct && dataProduct.length > 0 && startDate && endDate) {
+      showReport();
+    }
+  }, [productId, startDate, endDate]);
   const showReport = async () => {
     try {
       setLoading(true);
-      const dataReport = await fetchDataReport(startDate, endDate, branchId);
+      const dataReport = await fetchDataReport(startDate, endDate, productId, branchId);
       setDataReport(dataReport);
       showSnackbar("Tải dữ liệu báo cáo thành công", "success");
     } catch (error) {
@@ -137,7 +165,24 @@ const InventoryReport = () => {
         />
         <CardContent>
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <FormControl fullWidth>
+                <InputLabel>Mặt hàng *</InputLabel>
+                <Select
+                  value={productId || ""}
+                  onChange={(e) => setProductId(e.target.value)}
+                  label="Mặt hàng *"
+                  required
+                >
+                  {dataProduct?.map((product) => (
+                    <MenuItem key={product.id} value={product.id}>
+                      {product.product_name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <Autocomplete
                 fullWidth
                 options={[
@@ -166,7 +211,7 @@ const InventoryReport = () => {
                 noOptionsText="Không có chi nhánh"
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 label="Từ ngày"
@@ -182,7 +227,7 @@ const InventoryReport = () => {
                 sx={{ height: 56 }}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 fullWidth
                 label="Đến ngày"
@@ -211,7 +256,7 @@ const InventoryReport = () => {
               variant="contained"
               color="primary"
               onClick={showReport}
-              disabled={loading}
+              disabled={loading || !productId}
             >
               Xem báo cáo
             </Button>
@@ -241,7 +286,7 @@ const InventoryReport = () => {
                     STT
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
-                    Chi nhánh
+                    Mặt hàng
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
                     Ngày
@@ -274,7 +319,7 @@ const InventoryReport = () => {
                       {index + 1}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {dataReport?.branch_filter || "Tổng hợp"}
+                      {dataReport?.product_filter || ""}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
                       {item.date
