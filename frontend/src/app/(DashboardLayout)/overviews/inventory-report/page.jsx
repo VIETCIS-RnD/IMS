@@ -91,28 +91,7 @@ const InventoryReport = () => {
     });
   };
 
-  // Load dữ liệu ban đầu khi component mount
-  useEffect(() => {
-    const fetchInitialData = async () => {
-      try {
-        setLoading(true);
-        const dataReport = await fetchDataReport(
-          startDate,
-          endDate,
-          productId,
-          branchId
-        );
-        setDataReport(dataReport);
-      } catch (error) {
-        console.error(error);
-        showSnackbar("Lỗi khi tải dữ liệu báo cáo ban đầu", "error");
-      } finally {
-        setLoading(false);
-      }
-    };
 
-    fetchInitialData();
-  }, []);
   useEffect(() => {
     const fetchData = async () => {
       try {
