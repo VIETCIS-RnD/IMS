@@ -9,7 +9,7 @@ export function generateMauNiemPhongHTML() {
     <style>
       @page {
         size: A4;
-        margin: 20mm;
+        margin: 8mm 0mm 8mm 0mm;
       }
       body {
         font-family: "Times New Roman", Times, serif;

@@ -47,7 +47,7 @@ const Search = () => {
     if (rotr.length > 1)
       return rotr.filter((t) =>
         t.title
-          ? t.href.toLocaleLowerCase().includes(cSearch.toLocaleLowerCase())
+          ? t.href?.toLocaleLowerCase().includes(cSearch.toLocaleLowerCase())
           : ""
       );
     return rotr;

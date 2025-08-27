@@ -98,7 +98,7 @@ const Header = () => {
             alignItems: "center",
           }}
         >
-           <Image src="/images/logos/vietcis-logo.png" alt="logo" width={120} height={50} style={{marginRight:"10px"}} />
+           <Image src="/images/logos/vietcis-logo.png" priority alt="logo" width={120} height={50} style={{marginRight:"10px"}} />
           <Language />
           {/* <Cart /> */}
 
