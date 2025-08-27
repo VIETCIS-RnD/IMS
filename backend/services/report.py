@@ -25,7 +25,52 @@ class ReportService:
         """
         Tạo báo cáo xuất nhập tồn theo quantity_actual
         """
-        # Xây dựng query cơ bản cho import
+        # Tính tồn kho đầu kỳ (tất cả import/export trước start_date)
+        # Tính tổng import trước start_date
+        opening_import_query = select(
+            func.coalesce(func.sum(ImportDetail.ltt), 0)
+        ).join(
+            InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
+        ).where(
+            and_(
+                InventoryImport.import_date < start_date,
+                ImportDetail.ltt.isnot(None)
+            )
+        )
+
+        # Tính tổng export trước start_date
+        opening_export_query = select(
+            func.coalesce(func.sum(ExportDetail.quantity_actual), 0)
+        ).join(
+            InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
+        ).where(
+            and_(
+                InventoryExport.export_date < start_date,
+                ExportDetail.quantity_actual.isnot(None)
+            )
+        )
+
+        # Thêm filter supplier cho opening balance nếu có
+        if supplier_id:
+            opening_import_query = opening_import_query.where(
+                InventoryImport.supplier_id == supplier_id
+            )
+            # Export không có supplier_id nên không cần filter
+
+        # Thực thi queries tính tồn kho đầu kỳ
+        opening_import_result = await self.db.execute(opening_import_query)
+        opening_export_result = await self.db.execute(opening_export_query)
+        
+        opening_import = opening_import_result.scalar_one() or 0.0
+        opening_export = opening_export_result.scalar_one() or 0.0
+        
+        # Convert to float to avoid type mismatch
+        opening_import = float(opening_import)
+        opening_export = float(opening_export)
+        
+        opening_balance = opening_import - opening_export
+
+        # Xây dựng query cơ bản cho import trong kỳ
         import_query = select(
             InventoryImport.import_date.label('date'),
             Supplier.supplier_name,
@@ -45,7 +90,7 @@ class ReportService:
             Supplier.supplier_name
         )
 
-        # Xây dựng query cơ bản cho export
+        # Xây dựng query cơ bản cho export trong kỳ
         export_query = select(
             InventoryExport.export_date.label('date'),
             func.coalesce(func.sum(ExportDetail.quantity_actual), 0).label('export_quantity')
@@ -97,7 +142,7 @@ class ReportService:
             current_date += timedelta(days=1)
 
         # Tính toán tồn kho và tạo kết quả
-        running_balance = 0.0
+        running_balance = opening_balance  # Bắt đầu với tồn kho đầu kỳ
         report_items = []
 
         for date in date_list:
@@ -113,8 +158,8 @@ class ReportService:
             # Tính export cho ngày này
             daily_export = export_data.get(date, 0.0)
             
-            # Cập nhật tồn kho
-            running_balance += daily_import - daily_export
+            # Cập nhật tồn kho: tồn kho đầu ngày + nhập - xuất = tồn kho cuối ngày
+            ending_balance = running_balance + daily_import - daily_export
             
             # Tạo item cho báo cáo
             if supplier_id:
@@ -125,18 +170,20 @@ class ReportService:
                         report_items.append(InventoryReportItem(
                             supplier_name=supplier_name,
                             date=datetime.combine(date, datetime.min.time()),
+                            opening_balance=running_balance,
                             import_quantity=supplier_import,
                             export_quantity=daily_export,
-                            ending_balance=running_balance
+                            ending_balance=ending_balance
                         ))
-                elif daily_export > 0:
-                    # Nếu không có import nhưng có export
+                else:
+                    # Hiển thị ngày ngay cả khi không có import/export
                     report_items.append(InventoryReportItem(
                         supplier_name=supplier_name or "Tổng hợp",
                         date=datetime.combine(date, datetime.min.time()),
+                        opening_balance=running_balance,
                         import_quantity=0.0,
                         export_quantity=daily_export,
-                        ending_balance=running_balance
+                        ending_balance=ending_balance
                     ))
             else:
                 # Nếu không có filter supplier
@@ -147,19 +194,24 @@ class ReportService:
                         report_items.append(InventoryReportItem(
                             supplier_name=supplier_name,
                             date=datetime.combine(date, datetime.min.time()),
+                            opening_balance=running_balance,
                             import_quantity=supplier_import,
                             export_quantity=daily_export,
-                            ending_balance=running_balance
+                            ending_balance=ending_balance
                         ))
-                elif daily_export > 0:
-                    # Nếu không có import nhưng có export
+                else:
+                    # Hiển thị ngày ngay cả khi không có import/export
                     report_items.append(InventoryReportItem(
                         supplier_name="Tổng hợp",
                         date=datetime.combine(date, datetime.min.time()),
+                        opening_balance=running_balance,
                         import_quantity=0.0,
                         export_quantity=daily_export,
-                        ending_balance=running_balance
+                        ending_balance=ending_balance
                     ))
+            
+            # Cập nhật tồn kho cho ngày tiếp theo
+            running_balance = ending_balance
 
         return InventoryReportResponse(
             data=report_items,

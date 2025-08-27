@@ -8,6 +8,7 @@ class InventoryReportItem(BaseModel):
     
     supplier_name: str = Field(..., description="Tên nhà cung cấp")
     date: datetime = Field(..., description="Ngày")
+    opening_balance: float = Field(..., description="Tồn đầu ngày (quantity_actual)")
     import_quantity: float = Field(..., description="Số lượng nhập (quantity_actual)")
     export_quantity: float = Field(..., description="Số lượng xuất (quantity_actual)")
     ending_balance: float = Field(..., description="Tồn cuối ngày (quantity_actual)")

@@ -247,6 +247,9 @@ const InventoryReport = () => {
                     Ngày
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
+                    Tồn đầu ngày
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
                     Nhập
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
@@ -260,7 +263,7 @@ const InventoryReport = () => {
               <TableBody>
                 {dataReport?.data?.length === 0 && !loading && (
                   <TableRow>
-                    <TableCell colSpan={6} sx={{ textAlign: "center" }}>
+                    <TableCell colSpan={7} sx={{ textAlign: "center" }}>
                       Không có dữ liệu
                     </TableCell>
                   </TableRow>
@@ -277,6 +280,9 @@ const InventoryReport = () => {
                       {item.date
                         ? new Date(item.date).toLocaleDateString("vi-VN")
                         : ""}
+                    </TableCell>
+                    <TableCell sx={{ textAlign: "center" }}>
+                      {item.opening_balance}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
                       {item.import_quantity}
