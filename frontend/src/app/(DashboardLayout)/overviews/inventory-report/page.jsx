@@ -120,28 +120,7 @@ const InventoryReport = () => {
     saveAs(blob, "demo.xlsx");
   };
 
-  // Load dữ liệu ban đầu khi component mount
-  useEffect(() => {
-    const fetchInitialData = async () => {
-      try {
-        setLoading(true);
-        const dataReport = await fetchDataReport(
-          startDate,
-          endDate,
-          productId,
-          branchId
-        );
-        setDataReport(dataReport);
-      } catch (error) {
-        console.error(error);
-        showSnackbar("Lỗi khi tải dữ liệu báo cáo ban đầu", "error");
-      } finally {
-        setLoading(false);
-      }
-    };
 
-    fetchInitialData();
-  }, []);
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -164,12 +143,7 @@ const InventoryReport = () => {
     fetchData();
   }, []);
 
-  // Tự động load báo cáo khi productId thay đổi và có dữ liệu
-  useEffect(() => {
-    if (productId && dataProduct && dataProduct.length > 0 && startDate && endDate) {
-      showReport();
-    }
-  }, [productId, startDate, endDate]);
+
   const showReport = async () => {
     try {
       setLoading(true);
