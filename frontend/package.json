@@ -35,6 +35,8 @@
     "apexcharts": "3.48.0",
     "chance": "^1.1.11",
     "date-fns": "^2.30.0",
+    "exceljs": "^4.4.0",
+    "file-saver": "^2.0.5",
     "formik": "^2.4.5",
     "formik-mui": "^5.0.0-alpha.0",
     "framer-motion": "^10.16.4",

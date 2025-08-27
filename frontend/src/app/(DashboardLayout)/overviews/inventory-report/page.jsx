@@ -21,6 +21,8 @@ import {
   Alert,
   Autocomplete,
 } from "@mui/material";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
 const fetchDataReport = async (
@@ -89,6 +91,33 @@ const InventoryReport = () => {
       message,
       severity,
     });
+  };
+
+  const exportReport = async () => {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Demo Sheet");
+
+    // Thêm header
+    worksheet.columns = [
+      { header: "STT", key: "stt", width: 10 },
+      { header: "Nhà cung cấp", key: "supplier_name", width: 30 },
+      { header: "Ngày", key: "date", width: 10 },
+      { header: "Nhập", key: "import_quantity", width: 10 },
+      { header: "Xuất", key: "export_quantity", width: 10 },
+      { header: "Tồn cuối ngày", key: "ending_balance", width: 10 },
+    ];
+
+    // Thêm dữ liệu
+    worksheet.addRow({ stt: 1, supplier_name: "Nguyễn Văn A", date: "2021-01-01", import_quantity: 100, export_quantity: 50, ending_balance: 50 });
+    worksheet.addRow({ stt: 2, supplier_name: "Trần Thị B", date: "2021-01-02", import_quantity: 100, export_quantity: 50, ending_balance: 50 });
+    worksheet.addRow({ stt: 3, supplier_name: "Lê Văn C", date: "2021-01-03", import_quantity: 100, export_quantity: 50, ending_balance: 50 });
+
+    // Xuất ra Blob
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+
+    // Download
+    saveAs(blob, "demo.xlsx");
   };
 
   // Load dữ liệu ban đầu khi component mount
@@ -252,6 +281,14 @@ const InventoryReport = () => {
               marginTop: 16,
             }}
           >
+            <Button
+              variant="contained"
+              color="primary"
+              style={{ marginRight: 16 }}
+              onClick={exportReport}
+            >
+              Xuất file
+            </Button>
             <Button
               variant="contained"
               color="primary"
