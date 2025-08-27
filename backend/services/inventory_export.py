@@ -271,16 +271,7 @@ class InventoryExportService:
         self.db.add(new_export)
         await self.db.commit()
 
-        # Auto update daily balance for the export date
-        try:
-            from .daily_balance_service import DailyBalanceService
-            daily_balance_service = DailyBalanceService(self.db)
-            await daily_balance_service.update_daily_balance_for_date(
-                new_export.export_date.date()
-            )
-        except Exception as e:
-            # Log error but don't fail the export
-            print(f"Warning: Failed to update daily balance: {e}")
+
 
         await self.db.refresh(new_export)
 
@@ -453,3 +444,118 @@ class InventoryExportService:
         await self._update_vehicle_and_card_status(vehicle_id, magnetic_card_id, 1)
 
         return True
+
+    async def update_export_details(
+        self,
+        export_date: str,
+        order_no: int,
+        compartment_id: int,
+        arm_id: Optional[int] = None,
+        quantity_actual: Optional[float] = None,
+        temperature: Optional[float] = None,
+        acc_before: Optional[float] = None,
+        acc_after: Optional[float] = None,
+        start_time: Optional[str] = None,
+        finish_time: Optional[str] = None,
+        status: Optional[int] = None,
+    ) -> dict:
+        """
+        Cập nhật các trường của export_detail và trigger daily balance update
+        """
+        # Parse export_date
+        try:
+            target_date = datetime.strptime(export_date, "%Y-%m-%d")
+        except ValueError:
+            raise ValueError("Định dạng ngày không hợp lệ. Sử dụng YYYY-MM-DD")
+
+        # Parse start_time và finish_time nếu có
+        parsed_start_time = None
+        parsed_finish_time = None
+        
+        if start_time:
+            try:
+                parsed_start_time = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                raise ValueError("Định dạng start_time không hợp lệ. Sử dụng YYYY-MM-DD HH:MM:SS")
+        
+        if finish_time:
+            try:
+                parsed_finish_time = datetime.strptime(finish_time, "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                raise ValueError("Định dạng finish_time không hợp lệ. Sử dụng YYYY-MM-DD HH:MM:SS")
+
+        # Tìm inventory_export theo export_date và order_no
+        from sqlalchemy import and_
+        
+        export_query = select(InventoryExport).where(
+            and_(
+                InventoryExport.export_date >= datetime.combine(target_date, datetime.min.time()),
+                InventoryExport.export_date <= datetime.combine(target_date, datetime.max.time()),
+                InventoryExport.order_no == order_no
+            )
+        )
+        
+        export_result = await self.db.execute(export_query)
+        inventory_export = export_result.scalar_one_or_none()
+        
+        if not inventory_export:
+            raise ValueError(f"Không tìm thấy inventory export với export_date={export_date} và order_no={order_no}")
+
+        # Tìm export_detail theo inventory_export_id và compartment_id
+        detail_query = select(ExportDetail).where(
+            and_(
+                ExportDetail.inventory_export_id == inventory_export.id,
+                ExportDetail.compartment_id == compartment_id
+            )
+        )
+        
+        detail_result = await self.db.execute(detail_query)
+        export_detail = detail_result.scalar_one_or_none()
+        
+        if not export_detail:
+            raise ValueError(f"Không tìm thấy export detail với compartment_id={compartment_id}")
+
+        # Cập nhật các trường
+        if arm_id is not None:
+            export_detail.arm_id = arm_id
+        if quantity_actual is not None:
+            export_detail.quantity_actual = quantity_actual
+        if temperature is not None:
+            export_detail.temperature = temperature
+        if acc_before is not None:
+            export_detail.acc_before = acc_before
+        if acc_after is not None:
+            export_detail.acc_after = acc_after
+        if parsed_start_time is not None:
+            export_detail.start_time = parsed_start_time
+        if parsed_finish_time is not None:
+            export_detail.finish_time = parsed_finish_time
+        if status is not None:
+            export_detail.status = status
+
+        await self.db.commit()
+
+        # Trigger cập nhật daily balance
+        try:
+            from .daily_balance_service import DailyBalanceService
+            daily_balance_service = DailyBalanceService(self.db)
+            await daily_balance_service.update_daily_balance_for_date(target_date.date())
+        except Exception as e:
+            print(f"Warning: Failed to update daily balance: {e}")
+
+        return {
+            "message": "Cập nhật export detail thành công",
+            "export_date": export_date,
+            "order_no": order_no,
+            "compartment_id": compartment_id,
+            "updated_fields": {
+                "arm_id": arm_id,
+                "quantity_actual": quantity_actual,
+                "temperature": temperature,
+                "acc_before": acc_before,
+                "acc_after": acc_after,
+                "start_time": start_time,
+                "finish_time": finish_time,
+                "status": status
+            }
+        }

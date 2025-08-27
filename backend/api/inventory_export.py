@@ -12,6 +12,9 @@ from schemas import (
     InventoryExportUpdateResponse,
     PaginatedInventoryExportResponse,
 )
+from datetime import datetime
+from sqlalchemy import select, and_
+from database.models import InventoryExport, ExportDetail
 
 router = APIRouter(prefix="/inventory-exports", tags=["Inventory Exports"])
 
@@ -102,6 +105,69 @@ async def create_inventory_export(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
+
+@router.put("/update-export-details")
+async def update_export_details(
+    export_date: str,
+    order_no: int,
+    compartment_id: int,
+    arm_id: Optional[int] = None,
+    quantity_actual: Optional[float] = None,
+    temperature: Optional[float] = None,
+    acc_before: Optional[float] = None,
+    acc_after: Optional[float] = None,
+    start_time: Optional[str] = None,
+    finish_time: Optional[str] = None,
+    status: Optional[int] = None,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Cập nhật các trường của export_detail và trigger daily balance update
+    
+    - **export_date**: Ngày xuất kho (YYYY-MM-DD)
+    - **order_no**: Số thứ tự đơn hàng
+    - **compartment_id**: ID khoang xe
+    - **arm_id**: ID arm (tùy chọn)
+    - **quantity_actual**: Số lượng thực tế (tùy chọn)
+    - **temperature**: Nhiệt độ (tùy chọn)
+    - **acc_before**: Số đếm trước (tùy chọn)
+    - **acc_after**: Số đếm sau (tùy chọn)
+    - **start_time**: Thời gian bắt đầu (YYYY-MM-DD HH:MM:SS) (tùy chọn)
+    - **finish_time**: Thời gian kết thúc (YYYY-MM-DD HH:MM:SS) (tùy chọn)
+    - **status**: Trạng thái (tùy chọn)
+    """
+    try:
+        from services.inventory_export import InventoryExportService
+        
+        service = InventoryExportService(db)
+        result = await service.update_export_details(
+            export_date=export_date,
+            order_no=order_no,
+            compartment_id=compartment_id,
+            arm_id=arm_id,
+            quantity_actual=quantity_actual,
+            temperature=temperature,
+            acc_before=acc_before,
+            acc_after=acc_after,
+            start_time=start_time,
+            finish_time=finish_time,
+            status=status
+        )
+        
+        return result
+        
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Lỗi khi cập nhật export detail: {str(e)}"
         )
 
 

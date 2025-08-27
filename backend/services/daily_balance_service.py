@@ -51,11 +51,19 @@ class DailyBalanceService:
         total_import = float(import_result.scalar_one() or 0.0)
         total_export = float(export_result.scalar_one() or 0.0)
 
+        # Debug: In ra kết quả để kiểm tra
+        print(f"DEBUG: Date {balance_date}")
+        print(f"DEBUG: Total import = {total_import}")
+        print(f"DEBUG: Total export = {total_export}")
+
         # Tính tồn kho đầu ngày (từ ngày trước đó)
         opening_balance = await self._get_opening_balance(balance_date)
 
         # Tính tồn kho cuối ngày
         closing_balance = opening_balance + total_import - total_export
+
+        print(f"DEBUG: Opening balance = {opening_balance}")
+        print(f"DEBUG: Closing balance = {closing_balance}")
 
         # Cập nhật hoặc tạo mới record
         await self._upsert_daily_balance(
