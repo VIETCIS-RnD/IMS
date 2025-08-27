@@ -23,3 +23,4 @@ from .file import *
 from .inventory_export import *
 from .export_detail import *
 from .vcf_tables import *
+from .daily_inventory_balance import *

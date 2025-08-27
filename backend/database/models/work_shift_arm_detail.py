@@ -19,12 +19,12 @@ class WorkShiftArmDetail(BaseModel):
     arm_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("arms.id"), index=True)
 
     # Chỉ số đầu, cuối và xuất thử
-    initial_reading: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
-    final_reading: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
-    trial_export: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
+    initial_reading: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
+    final_reading: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
+    trial_export: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
 
     # Lượng xuất (tính toán từ final - initial - trial)
-    export_quantity: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
+    export_quantity: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
 
     # Cached fields từ arm relationship
     arm_code: Mapped[Optional[str]] = mapped_column(nullable=True)

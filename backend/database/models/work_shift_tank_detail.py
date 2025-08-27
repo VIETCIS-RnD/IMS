@@ -20,35 +20,35 @@ class WorkShiftTankDetail(BaseModel):
 
     # Chiều cao (mm)
     height_overall: Mapped[float] = mapped_column(
-        Numeric(10, 2), default=0
+        Numeric(23, 2), default=0
     )  # Chiều cao chung
     height_water: Mapped[Optional[float]] = mapped_column(
-        Numeric(10, 2), nullable=True
+        Numeric(23, 2), nullable=True
     )  # Chiều cao nước
 
     # Nhiệt độ
-    temperature: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
+    temperature: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
 
     # Tỷ trọng
-    specific_gravity: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
+    specific_gravity: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
 
     # VCF (Volume Correction Factor)
-    vcf: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
+    vcf: Mapped[float] = mapped_column(Numeric(23, 2), default=0)
 
     # Thể tích (Lít)
     volume_overall: Mapped[float] = mapped_column(
-        Numeric(10, 2), default=0
+        Numeric(23, 2), default=0
     )  # Thể tích chung
     volume_water: Mapped[Optional[float]] = mapped_column(
-        Numeric(10, 2), nullable=True
+        Numeric(23, 2), nullable=True
     )  # Thể tích nước
     volume_pipeline: Mapped[Optional[float]] = mapped_column(
-        Numeric(10, 2), nullable=True
+        Numeric(23, 2), nullable=True
     )  # Thể tích đường ống
 
     # Quy đổi
-    conversion_ltt: Mapped[float] = mapped_column(Numeric(10, 2), default=0)  # LTT
-    conversion_l15: Mapped[float] = mapped_column(Numeric(10, 2), default=0)  # L15
+    conversion_ltt: Mapped[float] = mapped_column(Numeric(23, 2), default=0)  # LTT
+    conversion_l15: Mapped[float] = mapped_column(Numeric(23, 2), default=0)  # L15
 
     # Cached fields từ tank relationship
     tank_code: Mapped[Optional[str]] = mapped_column(nullable=True)

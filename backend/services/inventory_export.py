@@ -270,6 +270,18 @@ class InventoryExportService:
         )
         self.db.add(new_export)
         await self.db.commit()
+
+        # Auto update daily balance for the export date
+        try:
+            from .daily_balance_service import DailyBalanceService
+            daily_balance_service = DailyBalanceService(self.db)
+            await daily_balance_service.update_daily_balance_for_date(
+                new_export.export_date.date()
+            )
+        except Exception as e:
+            # Log error but don't fail the export
+            print(f"Warning: Failed to update daily balance: {e}")
+
         await self.db.refresh(new_export)
 
         # Cập nhật trạng thái vehicle và magnetic_card thành "đang sử dụng" (0)

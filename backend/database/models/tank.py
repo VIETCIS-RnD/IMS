@@ -15,7 +15,7 @@ class Tank(BaseModel):
 
     tank_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
     tank_name: Mapped[str] = mapped_column(String(300))
-    capacity: Mapped[float] = mapped_column(Numeric(10, 2))
+    capacity: Mapped[float] = mapped_column(Numeric(23, 2))
     tank_type: Mapped[int] = mapped_column(Integer)
     product_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("products.id"), index=True

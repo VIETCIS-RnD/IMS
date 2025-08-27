@@ -18,7 +18,7 @@ class VehicleCompartment(BaseModel):
         BigInteger, ForeignKey("vehicles.id"), index=True
     )
     slot_number: Mapped[int] = mapped_column(Integer)
-    capacity: Mapped[float] = mapped_column(Numeric(10, 2))
+    capacity: Mapped[float] = mapped_column(Numeric(23, 2))
 
     # Relationships
     vehicle: Mapped["Vehicle"] = relationship(

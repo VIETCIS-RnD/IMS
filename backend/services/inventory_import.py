@@ -282,6 +282,18 @@ class InventoryImportService:
 
         # Load related data với eager loading
         try:
+            # Auto update daily balance for the import date
+            from .daily_balance_service import DailyBalanceService
+            daily_balance_service = DailyBalanceService(self.db)
+            await daily_balance_service.update_daily_balance_for_date(
+                new_import.import_date.date()
+            )
+        except Exception as e:
+            # Log error but don't fail the import
+            print(f"Warning: Failed to update daily balance: {e}")
+
+        # Load related data với eager loading
+        try:
             result = await self.db.execute(
                 select(InventoryImport)
                 .options(

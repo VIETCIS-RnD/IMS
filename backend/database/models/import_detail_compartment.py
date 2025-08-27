@@ -23,7 +23,7 @@ class ImportDetailCompartment(BaseModel):
     vehicle_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("vehicles.id"), index=True
     )
-    quantity: Mapped[float] = mapped_column(Numeric(10, 2))
+    quantity: Mapped[float] = mapped_column(Numeric(23, 2))
 
     # Relationships
     compartment: Mapped["VehicleCompartment"] = relationship(

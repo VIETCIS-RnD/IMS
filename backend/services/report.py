@@ -10,11 +10,13 @@ from database.models import (
 from schemas.report import InventoryReportItem, InventoryReportResponse
 from typing import Optional
 from datetime import datetime, timedelta
+from .daily_balance_service import DailyBalanceService
 
 
 class ReportService:
     def __init__(self, db: AsyncSession):
         self.db = db
+        self.daily_balance_service = DailyBalanceService(db)
 
     async def get_inventory_report(
         self,
@@ -23,10 +25,88 @@ class ReportService:
         supplier_id: Optional[int] = None
     ) -> InventoryReportResponse:
         """
-        Tạo báo cáo xuất nhập tồn theo quantity_actual
+        Tạo báo cáo xuất nhập tồn theo quantity_actual - Sử dụng daily balance table
+        """
+        # Chuyển đổi datetime sang date
+        start_date_only = start_date.date()
+        end_date_only = end_date.date()
+
+        # Lấy dữ liệu từ daily balance table
+        daily_balances = await self.daily_balance_service.get_balance_for_date_range(
+            start_date_only, end_date_only
+        )
+
+        # Nếu không có dữ liệu trong daily balance, tính toán và lưu vào
+        if not daily_balances:
+            await self.daily_balance_service.initialize_historical_data(
+                start_date_only, end_date_only
+            )
+            daily_balances = await self.daily_balance_service.get_balance_for_date_range(
+                start_date_only, end_date_only
+            )
+
+        # Lấy tên supplier nếu có filter
+        supplier_name = None
+        if supplier_id:
+            supplier_result = await self.db.execute(
+                select(Supplier.supplier_name).where(Supplier.id == supplier_id)
+            )
+            supplier_name = supplier_result.scalar_one_or_none()
+
+        # Tạo danh sách ngày từ start_date đến end_date
+        date_list = []
+        current_date = start_date_only
+        while current_date <= end_date_only:
+            date_list.append(current_date)
+            current_date += timedelta(days=1)
+
+        # Tạo report items từ daily balance data
+        report_items = []
+        daily_balance_dict = {balance.balance_date: balance for balance in daily_balances}
+
+        for date in date_list:
+            balance = daily_balance_dict.get(date)
+            
+            if balance:
+                # Có dữ liệu trong daily balance
+                report_items.append(InventoryReportItem(
+                    supplier_name="Tổng hợp",  # Luôn là "Tổng hợp"
+                    date=datetime.combine(date, datetime.min.time()),
+                    opening_balance=float(balance.opening_balance),
+                    import_quantity=float(balance.total_import),
+                    export_quantity=float(balance.total_export),
+                    ending_balance=float(balance.closing_balance)
+                ))
+            else:
+                # Không có dữ liệu, tạo record với giá trị 0
+                report_items.append(InventoryReportItem(
+                    supplier_name="Tổng hợp",  # Luôn là "Tổng hợp"
+                    date=datetime.combine(date, datetime.min.time()),
+                    opening_balance=0.0,
+                    import_quantity=0.0,
+                    export_quantity=0.0,
+                    ending_balance=0.0
+                ))
+
+        return InventoryReportResponse(
+            data=report_items,
+            total_records=len(report_items),
+            start_date=start_date,
+            end_date=end_date,
+            supplier_filter=supplier_name
+        )
+
+    async def get_inventory_report_legacy(
+        self,
+        start_date: datetime,
+        end_date: datetime,
+        supplier_id: Optional[int] = None
+    ) -> InventoryReportResponse:
+        """
+        Tạo báo cáo xuất nhập tồn theo quantity_actual - Phiên bản cũ (để so sánh)
         """
         # Tính tồn kho đầu kỳ (tất cả import/export trước start_date)
-        # Tính tổng import trước start_date
+        # Tối ưu: Sử dụng index trên import_date và export_date
         opening_import_query = select(
             func.coalesce(func.sum(ImportDetail.ltt), 0)
         ).join(
@@ -58,6 +138,10 @@ class ReportService:
             # Export không có supplier_id nên không cần filter
 
         # Thực thi queries tính tồn kho đầu kỳ
+        # TODO: Với dữ liệu lớn, có thể cân nhắc:
+        # 1. Tạo bảng tổng hợp daily_balance để cache tồn kho theo ngày
+        # 2. Sử dụng materialized view
+        # 3. Tính tồn kho đầu kỳ từ bảng cache thay vì scan toàn bộ
         opening_import_result = await self.db.execute(opening_import_query)
         opening_export_result = await self.db.execute(opening_export_query)
         

@@ -32,13 +32,13 @@ class ExportDetail(BaseModel):
     compartment_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("vehicle_compartments.id"), index=True
     )
-    quantity: Mapped[float] = mapped_column(Numeric(10, 2))
+    quantity: Mapped[float] = mapped_column(Numeric(23, 2))
     quantity_actual: Mapped[Optional[float]] = mapped_column(
-        Numeric(10, 2), nullable=True
+        Numeric(23, 2), nullable=True
     )
-    temperature: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
-    acc_before: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
-    acc_after: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
+    temperature: Mapped[Optional[float]] = mapped_column(Numeric(23, 2), nullable=True)
+    acc_before: Mapped[Optional[float]] = mapped_column(Numeric(23, 2), nullable=True)
+    acc_after: Mapped[Optional[float]] = mapped_column(Numeric(23, 2), nullable=True)
     start_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     finish_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     status: Mapped[int] = mapped_column(Integer, nullable=False)
