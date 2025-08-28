@@ -2149,16 +2149,34 @@ export default function InventoryImportManagementPage() {
                   sx={{
                     mb: 2,
                     minWidth: 650,
-                    border: "1px solid #e0e0e0",
+                    border: (theme) =>
+                      `1px solid ${
+                        theme.palette.mode === "dark"
+                          ? theme.palette.divider
+                          : "#e0e0e0"
+                      }`,
                     "& .MuiTableCell-root": {
-                      border: "1px solid #e0e0e0",
+                      border: (theme) =>
+                        `1px solid ${
+                          theme.palette.mode === "dark"
+                            ? theme.palette.divider
+                            : "#e0e0e0"
+                        }`,
                       p: "6px 16px 6px 8px",
-                      backgroundColor: "background.paper",
+                      backgroundColor: (theme) =>
+                        theme.palette.background.paper,
                       whiteSpace: "nowrap",
                     },
                     "& .MuiTableHead-root .MuiTableCell-root": {
                       fontWeight: 600,
-                      backgroundColor: "#f5f5f5",
+                      backgroundColor: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.background.default
+                          : "#f5f5f5",
+                      color: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.text.primary
+                          : "inherit",
                     },
                   }}
                 >
@@ -2169,9 +2187,11 @@ export default function InventoryImportManagementPage() {
                         sx={{
                           fontWeight: 600,
                           width: 180,
-                          bgcolor: "#f5f5f5 !important",
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
                         }}
-                        style={{ backgroundColor: "#f5f5f5" }}
                       >
                         Mã nhập kho
                       </TableCell>
@@ -2181,7 +2201,10 @@ export default function InventoryImportManagementPage() {
                         sx={{
                           fontWeight: 600,
                           width: 180,
-                          bgcolor: "#f5f5f5 !important",
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
                         }}
                       >
                         Ngày nhập
@@ -2193,7 +2216,13 @@ export default function InventoryImportManagementPage() {
                     <TableRow>
                       <TableCell
                         variant="head"
-                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                        sx={{
+                          fontWeight: 600,
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
+                        }}
                       >
                         Xe
                       </TableCell>
@@ -2202,7 +2231,13 @@ export default function InventoryImportManagementPage() {
                       </TableCell>
                       <TableCell
                         variant="head"
-                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                        sx={{
+                          fontWeight: 600,
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
+                        }}
                       >
                         Nhà cung cấp
                       </TableCell>
@@ -2213,7 +2248,13 @@ export default function InventoryImportManagementPage() {
                     <TableRow>
                       <TableCell
                         variant="head"
-                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                        sx={{
+                          fontWeight: 600,
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
+                        }}
                       >
                         Ca làm việc
                       </TableCell>
@@ -2228,7 +2269,13 @@ export default function InventoryImportManagementPage() {
                       </TableCell>
                       <TableCell
                         variant="head"
-                        sx={{ fontWeight: 600, bgcolor: "#f5f5f5 !important" }}
+                        sx={{
+                          fontWeight: 600,
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
+                        }}
                       >
                         Chi nhánh
                       </TableCell>
@@ -2256,16 +2303,34 @@ export default function InventoryImportManagementPage() {
                         sx={{
                           mb: 2,
                           minWidth: 650,
-                          border: "1px solid #e0e0e0",
+                          border: (theme) =>
+                            `1px solid ${
+                              theme.palette.mode === "dark"
+                                ? theme.palette.divider
+                                : "#e0e0e0"
+                            }`,
                           "& .MuiTableCell-root": {
-                            border: "1px solid #e0e0e0",
+                            border: (theme) =>
+                              `1px solid ${
+                                theme.palette.mode === "dark"
+                                  ? theme.palette.divider
+                                  : "#e0e0e0"
+                              }`,
                             p: "6px 16px 6px 8px",
-                            backgroundColor: "background.paper",
+                            backgroundColor: (theme) =>
+                              theme.palette.background.paper,
                             whiteSpace: "nowrap",
                           },
                           "& .MuiTableHead-root .MuiTableCell-root": {
                             fontWeight: 600,
-                            backgroundColor: "#f5f5f5",
+                            backgroundColor: (theme) =>
+                              theme.palette.mode === "dark"
+                                ? theme.palette.background.default
+                                : "#f5f5f5",
+                            color: (theme) =>
+                              theme.palette.mode === "dark"
+                                ? theme.palette.text.primary
+                                : "inherit",
                           },
                         }}
                       >

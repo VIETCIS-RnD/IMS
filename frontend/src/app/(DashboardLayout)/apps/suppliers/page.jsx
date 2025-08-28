@@ -15,6 +15,7 @@ import {
   DialogActions,
   TextField,
   CircularProgress,
+  Card,
 } from "@mui/material";
 import { IconEdit, IconTrash } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -186,37 +187,49 @@ export default function SupplierManagementPage() {
 
   return (
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-      >
-        <Typography variant="h4" fontWeight={700} color="primary.main">
-          Quản lý nhà cung cấp
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-          disabled={!canCreate}
-        >
-          Thêm nhà cung cấp
-        </Button>
-      </Stack>
+    
+        <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ minHeight: 64 }} // đảm bảo chiều cao tối thiểu để căn giữa đẹp hơn
+          >
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="primary.main"
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Quản lý nhà cung cấp
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={!canCreate}
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Thêm nhà cung cấp
+            </Button>
+          </Stack>
+        </Card>
       <Box
         sx={{
           borderRadius: 2,
-          boxShadow: 1,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
+          mt: 2,
           p: 2,
           bgcolor: "background.paper",
         }}
       >
         <Stack
           direction="row"
-          spacing={1}
-          mb={2}
           alignItems="center"
+          mb={2}
           justifyContent={"space-between"}
         >
           <Typography variant="h6" fontWeight={600}>
