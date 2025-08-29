@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, date
 
 
 class InventoryReportItem(BaseModel):
@@ -32,3 +32,25 @@ class InventoryReportResponse(BaseModel):
     end_date: datetime = Field(..., description="Ngày kết thúc")
     product_filter: Optional[str] = Field(None, description="Tên mặt hàng được lọc (nếu có)")
     branch_filter: Optional[str] = Field(None, description="Tên chi nhánh được lọc (nếu có)")
+
+
+class ImportReportRequest(BaseModel):
+    start_date: date
+    end_date: date
+    product_id: int
+    branch_id: Optional[int] = None
+
+class ImportReportItem(BaseModel):
+    product_name: str
+    date: datetime
+    import_quantity: float
+    supplier_name: str
+    vehicle_plate: str
+    import_code: str
+    import_date: datetime
+
+class ImportReportResponse(BaseModel):
+    items: List[ImportReportItem]
+    product_filter: str
+    branch_filter: Optional[str] = None
+    total_import: float

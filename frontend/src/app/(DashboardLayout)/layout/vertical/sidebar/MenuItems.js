@@ -35,6 +35,13 @@ const Menuitems = [
   },
   {
     id: uniqueId(),
+    title: "Báo cáo nhập kho",
+    icon: IconReport,
+    href: "/overviews/import-report",
+    chipColor: "secondary",
+  },
+  {
+    id: uniqueId(),
     title: "Báo cáo xuất nhập tồn",
     icon: IconReport,
     href: "/overviews/inventory-report",
