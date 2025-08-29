@@ -52,7 +52,23 @@ const Header = () => {
 
   return (
     // ...existing code...
-    <AppBarStyled position="sticky" color="default">
+    <AppBarStyled
+      position="sticky"
+      color="default"
+      sx={{
+        borderBottom: activeMode === "dark" ? "1px solid #333" : "1px solid #e0e0e0",
+        boxShadow:
+          activeMode === "dark"
+            ? "0 2px 8px 0 rgba(0,0,0,0.12), 0 1.5px 4px 0 rgba(0,0,0,0.10)"
+            : "0 2px 8px 0 rgba(0,0,0,0.06), 0 1.5px 4px 0 rgba(0,0,0,0.03)",
+        zIndex: 1100,
+        backgroundColor:
+          activeMode === "dark"
+            ? "rgba(30, 32, 36, 0.85)" // màu nhạt nhạt cho darkmode
+            : undefined,
+        backdropFilter: "blur(4px)",
+      }}
+    >
       <ToolbarStyled>
         {/* ------------------------------------------- */}
         {/* Toggle Button Sidebar */}
@@ -98,7 +114,14 @@ const Header = () => {
             alignItems: "center",
           }}
         >
-           <Image src="/images/logos/vietcis-logo.png" priority alt="logo" width={120} height={50} style={{marginRight:"10px"}} />
+          <Image
+            src="/images/logos/vietcis-logo.png"
+            priority
+            alt="logo"
+            width={100}
+            height={40}
+            style={{ marginRight: "10px" }}
+          />
           <Language />
           {/* <Cart /> */}
 

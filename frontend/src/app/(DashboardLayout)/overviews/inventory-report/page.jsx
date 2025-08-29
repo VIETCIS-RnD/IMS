@@ -21,6 +21,8 @@ import {
   Alert,
   Autocomplete,
 } from "@mui/material";
+import ExcelJS from "exceljs";
+import saveAs from "file-saver";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
 const fetchDataReport = async (
@@ -70,6 +72,7 @@ const InventoryReport = () => {
     severity: "info",
   });
   const [loading, setLoading] = useState(false);
+  const [loadingExport, setLoadingExport] = useState(false);
   const getTodayString = () => {
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -91,17 +94,84 @@ const InventoryReport = () => {
     });
   };
 
+  const exportReport = async () => {
+    try {
+      setLoadingExport(true);
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Báo cáo xuất nhập tồn");
+      worksheet.columns = [
+        { header: "STT", key: "stt", width: 10 },
+        { header: "Mặt hàng", key: "product_name", width: 30 },
+        { header: "Ngày", key: "date", width: 15 },
+        { header: "Tồn đầu ngày", key: "opening_balance", width: 15 },
+        { header: "Nhập", key: "import_quantity", width: 10 },
+        { header: "Xuất", key: "export_quantity", width: 10 },
+        { header: "Tồn cuối ngày", key: "ending_balance", width: 15 },
+      ];
+
+      dataReport?.data?.forEach((item, index) => {
+        worksheet.addRow({
+          stt: index + 1,
+          product_name: item.product_name,
+          date: item.date ? new Date(item.date).toLocaleDateString("vi-VN") : "",
+          opening_balance: item.opening_balance,
+          import_quantity: item.import_quantity,
+          export_quantity: item.export_quantity,
+          ending_balance: item.ending_balance,
+        });
+      });
+      worksheet.getRow(1).eachCell((cell) => {
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+        cell.font = { bold: true };
+        cell.alignment = { vertical: "middle", horizontal: "center" };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFD3D3D3" },
+        };
+      });
+
+      worksheet.eachRow((row, rowNumber) => {
+        row.eachCell((cell) => {
+          cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+          cell.alignment = { vertical: "middle", horizontal: "center" };
+        });
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+
+      // Download
+      saveAs(blob, "BaoCaoXuatNhapTon.xlsx");
+    } catch (error) {
+      showSnackbar("Lỗi khi xuất báo cáo", "error");
+    } finally {
+      setLoadingExport(false);
+    }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [dataBranch, dataProduct] = await Promise.all([
           fetchDataBranch(),
-          fetchDataProduct()
+          fetchDataProduct(),
         ]);
         setDataBranch(dataBranch);
         setDataProduct(dataProduct);
-        
+
         // Mặc định chọn mặt hàng đầu tiên
         if (dataProduct && dataProduct.length > 0 && !productId) {
           setProductId(dataProduct[0].id);
@@ -114,11 +184,15 @@ const InventoryReport = () => {
     fetchData();
   }, []);
 
-
   const showReport = async () => {
     try {
       setLoading(true);
-      const dataReport = await fetchDataReport(startDate, endDate, productId, branchId);
+      const dataReport = await fetchDataReport(
+        startDate,
+        endDate,
+        productId,
+        branchId
+      );
       setDataReport(dataReport);
       showSnackbar("Tải dữ liệu báo cáo thành công", "success");
     } catch (error) {
@@ -127,6 +201,9 @@ const InventoryReport = () => {
       setLoading(false);
     }
   };
+  useEffect(() => {
+    showReport();
+  }, [startDate, endDate, productId, branchId]);
   return (
     <div>
       <Card variant="outlined">
@@ -167,18 +244,13 @@ const InventoryReport = () => {
                 value={
                   branchId === "" || !branchId
                     ? { id: "", branch_name: "Tổng hợp" }
-                    : dataBranch?.find((item) => item?.id === branchId) ||
-                      null
+                    : dataBranch?.find((item) => item?.id === branchId) || null
                 }
                 onChange={(event, newValue) => {
                   setBranchId(newValue ? newValue.id : "");
                 }}
                 renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Chi nhánh"
-                    variant="outlined"
-                  />
+                  <TextField {...params} label="Chi nhánh" variant="outlined" />
                 )}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 clearOnEscape
@@ -229,11 +301,20 @@ const InventoryReport = () => {
             <Button
               variant="contained"
               color="primary"
+              onClick={exportReport}
+              disabled={loading || !productId}
+              loading={loadingExport}
+            >
+              Xuất file
+            </Button>
+            {/* <Button
+              variant="contained"
+              color="primary"
               onClick={showReport}
               disabled={loading || !productId}
             >
               Xem báo cáo
-            </Button>
+            </Button> */}
           </div>
           <TableContainer sx={{ overflowX: "auto", marginTop: 2 }}>
             <Table
@@ -241,16 +322,34 @@ const InventoryReport = () => {
               sx={{
                 mb: 2,
                 minWidth: 650,
-                border: "1px solid #e0e0e0",
+                border: (theme) =>
+                  `1px solid ${
+                    theme.palette.mode === "dark"
+                      ? theme.palette.divider
+                      : "#e0e0e0"
+                  }`,
                 "& .MuiTableCell-root": {
-                  border: "1px solid #e0e0e0",
+                  border: (theme) =>
+                    `1px solid ${
+                      theme.palette.mode === "dark"
+                        ? theme.palette.divider
+                        : "#e0e0e0"
+                    }`,
                   p: "6px 16px 6px 8px",
-                  backgroundColor: "background.paper",
+                  backgroundColor: (theme) =>
+                    theme.palette.background.paper,
                   whiteSpace: "nowrap",
                 },
                 "& .MuiTableHead-root .MuiTableCell-root": {
                   fontWeight: 600,
-                  backgroundColor: "#f5f5f5",
+                  backgroundColor: (theme) =>
+                    theme.palette.mode === "dark"
+                      ? theme.palette.background.default
+                      : "#f5f5f5",
+                  color: (theme) =>
+                    theme.palette.mode === "dark"
+                      ? theme.palette.text.primary
+                      : "inherit",
                 },
               }}
             >
