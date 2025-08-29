@@ -48,6 +48,7 @@ class ImportReportItem(BaseModel):
     vehicle_plate: str
     import_code: str
     import_date: datetime
+    branch_name: str
 
 class ImportReportResponse(BaseModel):
     items: List[ImportReportItem]
@@ -68,6 +69,7 @@ class ExportReportItem(BaseModel):
     vehicle_plate: str
     export_code: str
     export_date: datetime
+    branch_name: str
 
 class ExportReportResponse(BaseModel):
     items: List[ExportReportItem]
