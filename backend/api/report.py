@@ -8,7 +8,8 @@ from database.models import User
 from services.report import ReportService
 from schemas.report import (
     InventoryReportResponse,
-    ImportReportRequest, ImportReportResponse
+    ImportReportRequest, ImportReportResponse,
+    ExportReportRequest, ExportReportResponse
 )
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -93,3 +94,26 @@ async def get_import_report(
     
     report_service = ReportService(db)
     return await report_service.get_import_report(request)
+
+
+@router.get("/export", response_model=ExportReportResponse)
+async def get_export_report(
+    start_date: date,
+    end_date: date,
+    product_id: int,
+    branch_id: Optional[int] = None,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Lấy báo cáo xuất kho theo mặt hàng
+    """
+    request = ExportReportRequest(
+        start_date=start_date,
+        end_date=end_date,
+        product_id=product_id,
+        branch_id=branch_id
+    )
+    
+    report_service = ReportService(db)
+    return await report_service.get_export_report(request)

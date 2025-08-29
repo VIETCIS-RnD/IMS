@@ -54,3 +54,23 @@ class ImportReportResponse(BaseModel):
     product_filter: str
     branch_filter: Optional[str] = None
     total_import: float
+
+class ExportReportRequest(BaseModel):
+    start_date: date
+    end_date: date
+    product_id: int
+    branch_id: Optional[int] = None
+
+class ExportReportItem(BaseModel):
+    product_name: str
+    date: datetime
+    export_quantity: float
+    vehicle_plate: str
+    export_code: str
+    export_date: datetime
+
+class ExportReportResponse(BaseModel):
+    items: List[ExportReportItem]
+    product_filter: str
+    branch_filter: Optional[str] = None
+    total_export: float
