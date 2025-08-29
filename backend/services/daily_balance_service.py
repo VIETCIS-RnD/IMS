@@ -53,19 +53,11 @@ class DailyBalanceService:
         total_import = float(import_result.scalar_one() or 0.0)
         total_export = float(export_result.scalar_one() or 0.0)
 
-        # Debug: In ra kết quả để kiểm tra
-        print(f"DEBUG: Date {balance_date}, Product {product_id}")
-        print(f"DEBUG: Total import = {total_import}")
-        print(f"DEBUG: Total export = {total_export}")
-
         # Tính tồn kho đầu ngày (từ ngày trước đó)
         opening_balance = await self._get_opening_balance(balance_date, product_id)
 
         # Tính tồn kho cuối ngày
         closing_balance = opening_balance + total_import - total_export
-
-        print(f"DEBUG: Opening balance = {opening_balance}")
-        print(f"DEBUG: Closing balance = {closing_balance}")
 
         # Cập nhật hoặc tạo mới record
         await self._upsert_daily_balance(
@@ -221,13 +213,13 @@ class DailyBalanceService:
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def initialize_historical_data(self, start_date: date, end_date: date):
+    async def initialize_historical_data(self, start_date: date, end_date: date, product_id: int):
         """
-        Khởi tạo dữ liệu lịch sử cho bảng daily_balance
+        Khởi tạo dữ liệu lịch sử cho bảng daily_balance cho một mặt hàng cụ thể
         """
         from datetime import timedelta
         
         current_date = start_date
         while current_date <= end_date:
-            await self.update_daily_balance_for_date(current_date)
+            await self.update_daily_balance_for_date(current_date, product_id)
             current_date += timedelta(days=1)
