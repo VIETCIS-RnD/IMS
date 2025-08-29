@@ -1,12 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, date
 from database.database import get_async_db
 from dependencies.auth import get_current_user
 from database.models import User
 from services.report import ReportService
-from schemas.report import InventoryReportResponse
+from schemas.report import (
+    InventoryReportResponse,
+    ImportReportRequest, ImportReportResponse
+)
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -67,3 +70,26 @@ async def get_inventory_report(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Lỗi khi tạo báo cáo: {str(e)}"
         )
+
+
+@router.get("/import", response_model=ImportReportResponse)
+async def get_import_report(
+    start_date: date,
+    end_date: date,
+    product_id: int,
+    branch_id: Optional[int] = None,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Lấy báo cáo nhập kho theo mặt hàng
+    """
+    request = ImportReportRequest(
+        start_date=start_date,
+        end_date=end_date,
+        product_id=product_id,
+        branch_id=branch_id
+    )
+    
+    report_service = ReportService(db)
+    return await report_service.get_import_report(request)

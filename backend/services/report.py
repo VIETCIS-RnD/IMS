@@ -1,18 +1,23 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
+from sqlalchemy.orm import selectinload
 from database.models import (
     InventoryImport, 
     ImportDetail, 
     InventoryExport, 
-    ExportDetail, 
+    ExportDetail,   
     Supplier,
     Branch,
     Product
 )
-from schemas.report import InventoryReportItem, InventoryReportResponse
+
 from typing import Optional
 from datetime import datetime, timedelta
 from .daily_balance_service import DailyBalanceService
+from schemas.report import (
+    InventoryReportResponse, InventoryReportItem,
+    ImportReportRequest, ImportReportResponse, ImportReportItem
+)
 
 
 class ReportService:
@@ -315,4 +320,69 @@ class ReportService:
             start_date=start_date,
             end_date=end_date,
             supplier_filter=supplier_name
+        )
+
+    async def get_import_report(self, request: ImportReportRequest) -> ImportReportResponse:
+        """
+        Lấy báo cáo nhập kho theo mặt hàng
+        """
+        from database.models import ImportDetail, InventoryImport, Product, Branch
+        
+        # Lấy tên mặt hàng
+        product_query = select(Product.product_name).where(Product.id == request.product_id)
+        product_result = await self.db.execute(product_query)
+        product_name = product_result.scalar_one()
+        
+        # Lấy tên chi nhánh nếu có
+        branch_name = None
+        if request.branch_id:
+            branch_query = select(Branch.branch_name).where(Branch.id == request.branch_id)
+            branch_result = await self.db.execute(branch_query)
+            branch_name = branch_result.scalar_one()
+        
+        
+        query = select(ImportDetail).options(
+            selectinload(ImportDetail.inventory_import).selectinload(InventoryImport.supplier),
+            selectinload(ImportDetail.inventory_import).selectinload(InventoryImport.vehicle),
+            selectinload(ImportDetail.product)
+        ).join(InventoryImport).where(
+            and_(
+                ImportDetail.product_id == request.product_id,
+                InventoryImport.import_date >= datetime.combine(request.start_date, datetime.min.time()),
+                InventoryImport.import_date <= datetime.combine(request.end_date, datetime.max.time()),
+                ImportDetail.ltt.isnot(None),
+                ImportDetail.ltt > 0
+            )
+        )
+        
+        # Thêm filter theo chi nhánh nếu có
+        if request.branch_id:
+            query = query.where(InventoryImport.branch_id == request.branch_id)
+        
+        query = query.order_by(InventoryImport.import_date.desc())
+        
+        result = await self.db.execute(query)
+        import_details = result.scalars().all()
+        
+        # Tạo danh sách items
+        import_items = []
+        total_import = 0.0
+        
+        for import_detail in import_details:
+            import_items.append(ImportReportItem(
+                product_name=product_name,
+                date=import_detail.inventory_import.import_date,
+                import_quantity=float(import_detail.ltt),
+                supplier_name=import_detail.inventory_import.supplier.supplier_name,
+                vehicle_plate=import_detail.inventory_import.vehicle.license_plate,
+                import_code=import_detail.inventory_import.import_code,
+                import_date=import_detail.inventory_import.import_date
+            ))
+            total_import += float(import_detail.ltt)
+        
+        return ImportReportResponse(
+            items=import_items,
+            product_filter=product_name,
+            branch_filter=branch_name,
+            total_import=total_import
         )
