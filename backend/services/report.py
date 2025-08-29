@@ -16,7 +16,8 @@ from datetime import datetime, timedelta
 from .daily_balance_service import DailyBalanceService
 from schemas.report import (
     InventoryReportResponse, InventoryReportItem,
-    ImportReportRequest, ImportReportResponse, ImportReportItem
+    ImportReportRequest, ImportReportResponse, ImportReportItem,
+    ExportReportRequest, ExportReportResponse, ExportReportItem
 )
 
 
@@ -341,17 +342,15 @@ class ReportService:
             branch_name = branch_result.scalar_one()
         
         
-        query = select(ImportDetail).options(
-            selectinload(ImportDetail.inventory_import).selectinload(InventoryImport.supplier),
-            selectinload(ImportDetail.inventory_import).selectinload(InventoryImport.vehicle),
-            selectinload(ImportDetail.product)
-        ).join(InventoryImport).where(
+        # Query để lấy dữ liệu nhập kho với eager loading - lấy theo InventoryImport
+        query = select(InventoryImport).options(
+            selectinload(InventoryImport.supplier),
+            selectinload(InventoryImport.vehicle),
+            selectinload(InventoryImport.import_details).selectinload(ImportDetail.product)
+        ).where(
             and_(
-                ImportDetail.product_id == request.product_id,
                 InventoryImport.import_date >= datetime.combine(request.start_date, datetime.min.time()),
-                InventoryImport.import_date <= datetime.combine(request.end_date, datetime.max.time()),
-                ImportDetail.ltt.isnot(None),
-                ImportDetail.ltt > 0
+                InventoryImport.import_date <= datetime.combine(request.end_date, datetime.max.time())
             )
         )
         
@@ -362,27 +361,107 @@ class ReportService:
         query = query.order_by(InventoryImport.import_date.desc())
         
         result = await self.db.execute(query)
-        import_details = result.scalars().all()
+        inventory_imports = result.scalars().all()
         
         # Tạo danh sách items
         import_items = []
         total_import = 0.0
         
-        for import_detail in import_details:
-            import_items.append(ImportReportItem(
-                product_name=product_name,
-                date=import_detail.inventory_import.import_date,
-                import_quantity=float(import_detail.ltt),
-                supplier_name=import_detail.inventory_import.supplier.supplier_name,
-                vehicle_plate=import_detail.inventory_import.vehicle.license_plate,
-                import_code=import_detail.inventory_import.import_code,
-                import_date=import_detail.inventory_import.import_date
-            ))
-            total_import += float(import_detail.ltt)
+        for inventory_import in inventory_imports:
+            # Tìm ImportDetail cho product_id này
+            product_import_details = [
+                detail for detail in inventory_import.import_details 
+                if detail.product_id == request.product_id and detail.ltt and detail.ltt > 0
+            ]
+            
+            if product_import_details:
+                # Tính tổng ltt cho product này trong lệnh nhập này
+                import_quantity = sum(float(detail.ltt) for detail in product_import_details)
+                
+                import_items.append(ImportReportItem(
+                    product_name=product_name,
+                    date=inventory_import.import_date,
+                    import_quantity=import_quantity,
+                    supplier_name=inventory_import.supplier.supplier_name,
+                    vehicle_plate=inventory_import.vehicle.license_plate,
+                    import_code=inventory_import.import_code,
+                    import_date=inventory_import.import_date
+                ))
+                total_import += import_quantity
         
         return ImportReportResponse(
             items=import_items,
             product_filter=product_name,
             branch_filter=branch_name,
             total_import=total_import
+        )
+
+    async def get_export_report(self, request: ExportReportRequest) -> ExportReportResponse:
+        """
+        Lấy báo cáo xuất kho theo mặt hàng
+        """
+        from database.models import ExportDetail, InventoryExport, Product, Branch
+        
+        # Lấy tên mặt hàng
+        product_query = select(Product.product_name).where(Product.id == request.product_id)
+        product_result = await self.db.execute(product_query)
+        product_name = product_result.scalar_one()
+        
+        # Lấy tên chi nhánh nếu có
+        branch_name = None
+        if request.branch_id:
+            branch_query = select(Branch.branch_name).where(Branch.id == request.branch_id)
+            branch_result = await self.db.execute(branch_query)
+            branch_name = branch_result.scalar_one()
+        
+        # Query để lấy dữ liệu xuất kho với eager loading - lấy theo InventoryExport
+        query = select(InventoryExport).options(
+            selectinload(InventoryExport.vehicle),
+            selectinload(InventoryExport.export_details).selectinload(ExportDetail.product)
+        ).where(
+            and_(
+                InventoryExport.export_date >= datetime.combine(request.start_date, datetime.min.time()),
+                InventoryExport.export_date <= datetime.combine(request.end_date, datetime.max.time())
+            )
+        )
+        
+        # Thêm filter theo chi nhánh nếu có
+        if request.branch_id:
+            query = query.where(InventoryExport.branch_id == request.branch_id)
+        
+        query = query.order_by(InventoryExport.export_date.desc())
+        
+        result = await self.db.execute(query)
+        inventory_exports = result.scalars().all()
+        
+        # Tạo danh sách items
+        export_items = []
+        total_export = 0.0
+        
+        for inventory_export in inventory_exports:
+            # Tìm ExportDetail cho product_id này
+            product_export_details = [
+                detail for detail in inventory_export.export_details 
+                if detail.product_id == request.product_id and detail.quantity_actual and detail.quantity_actual > 0
+            ]
+            
+            if product_export_details:
+                # Tính tổng quantity cho product này trong lệnh xuất này
+                export_quantity = sum(float(detail.quantity_actual) for detail in product_export_details)
+                
+                export_items.append(ExportReportItem(
+                    product_name=product_name,
+                    date=inventory_export.export_date,
+                    export_quantity=export_quantity,
+                    vehicle_plate=inventory_export.vehicle.license_plate,
+                    export_code=inventory_export.export_code,
+                    export_date=inventory_export.export_date
+                ))
+                total_export += export_quantity
+        
+        return ExportReportResponse(
+            items=export_items,
+            product_filter=product_name,
+            branch_filter=branch_name,
+            total_export=total_export
         )
