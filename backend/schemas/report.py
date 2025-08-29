@@ -12,6 +12,7 @@ class InventoryReportItem(BaseModel):
     import_quantity: float = Field(..., description="Số lượng nhập (quantity_actual)")
     export_quantity: float = Field(..., description="Số lượng xuất (quantity_actual)")
     ending_balance: float = Field(..., description="Tồn cuối ngày (quantity_actual)")
+    branch_name: str = Field(..., description="Tên chi nhánh")
 
 
 class InventoryReportRequest(BaseModel):

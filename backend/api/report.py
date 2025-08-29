@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional
 from datetime import datetime, date
 from database.database import get_async_db
 from dependencies.auth import get_current_user
@@ -20,7 +19,7 @@ async def get_inventory_report(
     start_date: str = Query(..., description="Ngày bắt đầu (YYYY-MM-DD)"),
     end_date: str = Query(..., description="Ngày kết thúc (YYYY-MM-DD)"),
     product_id: int = Query(..., description="ID mặt hàng (bắt buộc)"),
-    branch_id: Optional[int] = Query(None, description="ID chi nhánh (tùy chọn)"),
+    branch_id: int = Query(..., description="ID chi nhánh (bắt buộc)"),
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -30,7 +29,7 @@ async def get_inventory_report(
     - **start_date**: Ngày bắt đầu (định dạng YYYY-MM-DD)
     - **end_date**: Ngày kết thúc (định dạng YYYY-MM-DD)  
     - **product_id**: ID mặt hàng (bắt buộc)
-    - **branch_id**: ID chi nhánh (tùy chọn, nếu không có sẽ lấy tất cả)
+    - **branch_id**: ID chi nhánh (bắt buộc)
     """
     try:
         # Parse dates
@@ -78,7 +77,7 @@ async def get_import_report(
     start_date: date,
     end_date: date,
     product_id: int,
-    branch_id: Optional[int] = None,
+    branch_id: int,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -101,7 +100,7 @@ async def get_export_report(
     start_date: date,
     end_date: date,
     product_id: int,
-    branch_id: Optional[int] = None,
+    branch_id: int,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user)
 ):

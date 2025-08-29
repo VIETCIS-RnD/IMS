@@ -108,6 +108,7 @@ const ExportReport = () => {
       worksheet.columns = [
         { header: "STT", key: "stt", width: 10 },
         { header: "Mặt hàng", key: "product_name", width: 30 },
+        { header: "Chi nhánh", key: "branch_name", width: 20 },
         { header: "Ngày xuất", key: "export_date", width: 20 },
         { header: "Mã chứng từ", key: "export_code", width: 20 },
         { header: "Biển số xe", key: "vehicle_plate", width: 15 },
@@ -118,6 +119,7 @@ const ExportReport = () => {
         worksheet.addRow({
           stt: index + 1,
           product_name: item.product_name,
+          branch_name: item.branch_name,
           export_date: item.export_date ? new Date(item.export_date).toLocaleDateString("vi-VN") : "",
           export_code: item.export_code,
           vehicle_plate: item.vehicle_plate,
@@ -129,6 +131,7 @@ const ExportReport = () => {
       worksheet.addRow({
         stt: "Tổng cộng:",
         product_name: "",
+        branch_name: "",
         export_date: "",
         export_code: "",
         vehicle_plate: "",
@@ -189,6 +192,11 @@ const ExportReport = () => {
         // Mặc định chọn mặt hàng đầu tiên
         if (dataProduct && dataProduct.length > 0 && !productId) {
           setProductId(dataProduct[0].id);
+        }
+        
+        // Mặc định chọn chi nhánh đầu tiên
+        if (dataBranch && dataBranch.length > 0 && !branchId) {
+          setBranchId(dataBranch[0].id);
         }
       } catch (error) {
         showSnackbar("Lỗi khi tải dữ liệu chi nhánh hoặc mặt hàng", "error");
@@ -267,15 +275,13 @@ const ExportReport = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
               <FormControl fullWidth>
-                <InputLabel>Chi nhánh</InputLabel>
+                <InputLabel>Chi nhánh *</InputLabel>
                 <Select
-                  value={branchId}
+                  value={branchId || ""}
                   onChange={(e) => setBranchId(e.target.value)}
-                  label="Chi nhánh"
+                  label="Chi nhánh *"
+                  required
                 >
-                  <MenuItem value="">
-                    <em>Tất cả</em>
-                  </MenuItem>
                   {dataBranch.map((branch) => (
                     <MenuItem key={branch.id} value={branch.id}>
                       {branch.branch_name}
@@ -288,7 +294,7 @@ const ExportReport = () => {
               <Button
                 variant="contained"
                 onClick={showReport}
-                disabled={loading || !productId}
+                disabled={loading || !productId || !branchId}
                 sx={{ mr: 2 }}
               >
                 {loading ? "Đang tải..." : "Xem báo cáo"}
@@ -316,6 +322,7 @@ const ExportReport = () => {
                   <TableHead>
                     <TableRow>
                       <TableCell>STT</TableCell>
+                      <TableCell>Chi nhánh</TableCell>
                       <TableCell>Ngày xuất</TableCell>
                       <TableCell>Mã chứng từ</TableCell>
                       <TableCell>Biển số xe</TableCell>
@@ -326,6 +333,7 @@ const ExportReport = () => {
                     {dataReport.items.map((item, index) => (
                       <TableRow key={index}>
                         <TableCell>{index + 1}</TableCell>
+                        <TableCell>{item.branch_name}</TableCell>
                         <TableCell>
                           {item.export_date ? new Date(item.export_date).toLocaleDateString("vi-VN") : ""}
                         </TableCell>
@@ -337,7 +345,7 @@ const ExportReport = () => {
                       </TableRow>
                     ))}
                     <TableRow>
-                      <TableCell colSpan={4} align="left">
+                      <TableCell colSpan={5} align="left">
                         <strong>Tổng cộng:</strong>
                       </TableCell>
                       <TableCell align="right">

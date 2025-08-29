@@ -31,11 +31,12 @@ class ReportService:
         start_date: datetime,
         end_date: datetime,
         product_id: int,
-        branch_id: Optional[int] = None
+        branch_id: int
     ) -> InventoryReportResponse:
         """
         Tạo báo cáo xuất nhập tồn theo quantity_actual - Sử dụng daily balance table
         """
+
         # Chuyển đổi datetime sang date
         start_date_only = start_date.date()
         end_date_only = end_date.date()
@@ -48,27 +49,33 @@ class ReportService:
         if not product_name:
             raise ValueError(f"Không tìm thấy product với ID {product_id}")
 
-        # Lấy dữ liệu từ daily balance table cho product này
-        daily_balances = await self.daily_balance_service.get_balance_for_date_range(
-            start_date_only, end_date_only, product_id
-        )
+        # Lấy dữ liệu từ daily balance table cho product này và branch này
+        try:
+            daily_balances = await self.daily_balance_service.get_balance_for_date_range(
+                start_date_only, end_date_only, product_id, branch_id
+            )
+        except Exception as e:
+            print(f"Error in get_balance_for_date_range: {e}")
+            daily_balances = []
 
         # Nếu không có dữ liệu trong daily balance, tính toán và lưu vào
         if not daily_balances:
-            await self.daily_balance_service.initialize_historical_data(
-                start_date_only, end_date_only, product_id
-            )
-            daily_balances = await self.daily_balance_service.get_balance_for_date_range(
-                start_date_only, end_date_only, product_id
-            )
+            try:
+                await self.daily_balance_service.initialize_historical_data(
+                    start_date_only, end_date_only, product_id, branch_id
+                )
+                daily_balances = await self.daily_balance_service.get_balance_for_date_range(
+                    start_date_only, end_date_only, product_id, branch_id
+                )
+            except Exception as e:
+                print(f"Error in initialize_historical_data: {e}")
+                daily_balances = []
 
-        # Lấy tên branch nếu có filter
-        branch_name = None
-        if branch_id:
-            branch_result = await self.db.execute(
-                select(Branch.branch_name).where(Branch.id == branch_id)
-            )
-            branch_name = branch_result.scalar_one_or_none()
+        # Lấy tên branch
+        branch_result = await self.db.execute(
+            select(Branch.branch_name).where(Branch.id == branch_id)
+        )
+        branch_name = branch_result.scalar_one_or_none()
 
         # Tạo danh sách ngày từ start_date đến end_date
         date_list = []
@@ -92,7 +99,8 @@ class ReportService:
                     opening_balance=float(balance.opening_balance),
                     import_quantity=float(balance.total_import),
                     export_quantity=float(balance.total_export),
-                    ending_balance=float(balance.closing_balance)
+                    ending_balance=float(balance.closing_balance),
+                    branch_name=branch_name or "Không xác định"
                 ))
             else:
                 # Không có dữ liệu, tạo record với giá trị 0
@@ -102,17 +110,30 @@ class ReportService:
                     opening_balance=0.0,
                     import_quantity=0.0,
                     export_quantity=0.0,
-                    ending_balance=0.0
+                    ending_balance=0.0,
+                    branch_name=branch_name or "Không xác định"
                 ))
 
-        return InventoryReportResponse(
-            data=report_items,
-            total_records=len(report_items),
-            start_date=start_date,
-            end_date=end_date,
-            product_filter=product_name,
-            branch_filter=branch_name
-        )
+        try:
+            return InventoryReportResponse(
+                data=report_items,
+                total_records=len(report_items),
+                start_date=start_date,
+                end_date=end_date,
+                product_filter=product_name,
+                branch_filter=branch_name
+            )
+        except Exception as e:
+            print(f"Error creating response: {e}")
+            # Fallback response
+            return InventoryReportResponse(
+                data=[],
+                total_records=0,
+                start_date=start_date,
+                end_date=end_date,
+                product_filter=product_name or "Unknown",
+                branch_filter=branch_name or "Unknown"
+            )
 
     async def get_inventory_report_legacy(
         self,

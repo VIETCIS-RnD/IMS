@@ -300,7 +300,7 @@ class InventoryImportService:
                 for product_id in product_ids:
                     try:
                         await daily_balance_service.update_daily_balance_for_date(
-                            new_import.import_date.date(), product_id
+                            new_import.import_date.date(), product_id, new_import.branch_id
                         )
                     except Exception as e:
                         print(f"Warning: Failed to update daily balance for product {product_id}: {e}")
@@ -483,7 +483,7 @@ class InventoryImportService:
             for product_id in product_ids:
                 try:
                     await daily_balance_service.update_daily_balance_for_date(
-                        import_item.import_date.date(), product_id
+                        import_item.import_date.date(), product_id, import_item.branch_id
                     )
                 except Exception as e:
                     print(f"Warning: Failed to update daily balance for product {product_id}: {e}")

@@ -14,11 +14,11 @@ class DailyBalanceService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def update_daily_balance_for_date(self, balance_date: date, product_id: int):
+    async def update_daily_balance_for_date(self, balance_date: date, product_id: int, branch_id: int):
         """
-        Cập nhật tồn kho cho một ngày cụ thể và một mặt hàng cụ thể
+        Cập nhật tồn kho cho một ngày cụ thể, một mặt hàng cụ thể và một chi nhánh cụ thể
         """
-        # Tính tổng import cho ngày này và product này
+        # Tính tổng import cho ngày này, product này và branch này
         import_query = select(
             func.coalesce(func.sum(ImportDetail.ltt), 0)
         ).join(
@@ -28,11 +28,12 @@ class DailyBalanceService:
                 InventoryImport.import_date >= datetime.combine(balance_date, datetime.min.time()),
                 InventoryImport.import_date <= datetime.combine(balance_date, datetime.max.time()),
                 ImportDetail.product_id == product_id,
+                InventoryImport.branch_id == branch_id,
                 ImportDetail.ltt.isnot(None)
             )
         )
 
-        # Tính tổng export cho ngày này và product này
+        # Tính tổng export cho ngày này, product này và branch này
         export_query = select(
             func.coalesce(func.sum(ExportDetail.quantity_actual), 0)
         ).join(
@@ -42,6 +43,7 @@ class DailyBalanceService:
                 InventoryExport.export_date >= datetime.combine(balance_date, datetime.min.time()),
                 InventoryExport.export_date <= datetime.combine(balance_date, datetime.max.time()),
                 ExportDetail.product_id == product_id,
+                InventoryExport.branch_id == branch_id,
                 ExportDetail.quantity_actual.isnot(None)
             )
         )
@@ -54,7 +56,7 @@ class DailyBalanceService:
         total_export = float(export_result.scalar_one() or 0.0)
 
         # Tính tồn kho đầu ngày (từ ngày trước đó)
-        opening_balance = await self._get_opening_balance(balance_date, product_id)
+        opening_balance = await self._get_opening_balance(balance_date, product_id, branch_id)
 
         # Tính tồn kho cuối ngày
         closing_balance = opening_balance + total_import - total_export
@@ -63,6 +65,7 @@ class DailyBalanceService:
         await self._upsert_daily_balance(
             balance_date=balance_date,
             product_id=product_id,
+            branch_id=branch_id,
             opening_balance=opening_balance,
             total_import=total_import,
             total_export=total_export,
@@ -70,17 +73,18 @@ class DailyBalanceService:
         )
 
         # Cập nhật tồn kho cho các ngày tiếp theo
-        await self._update_future_balances(balance_date, product_id)
+        await self._update_future_balances(balance_date, product_id, branch_id)
 
-    async def _get_opening_balance(self, balance_date: date, product_id: int) -> float:
+    async def _get_opening_balance(self, balance_date: date, product_id: int, branch_id: int) -> float:
         """
-        Lấy tồn kho đầu ngày từ bảng daily_balance cho một mặt hàng cụ thể
+        Lấy tồn kho đầu ngày từ bảng daily_balance cho một mặt hàng cụ thể và chi nhánh cụ thể
         """
-        # Tìm record gần nhất trước ngày này cho product này
+        # Tìm record gần nhất trước ngày này cho product này và branch này
         query = select(DailyInventoryBalance.closing_balance).where(
             and_(
                 DailyInventoryBalance.balance_date < balance_date,
-                DailyInventoryBalance.product_id == product_id
+                DailyInventoryBalance.product_id == product_id,
+                DailyInventoryBalance.branch_id == branch_id
             )
         ).order_by(DailyInventoryBalance.balance_date.desc()).limit(1)
 
@@ -91,13 +95,13 @@ class DailyBalanceService:
             return float(balance)
         
         # Nếu không có record trước đó, tính từ đầu
-        return await self._calculate_historical_balance(balance_date, product_id)
+        return await self._calculate_historical_balance(balance_date, product_id, branch_id)
 
-    async def _calculate_historical_balance(self, balance_date: date, product_id: int) -> float:
+    async def _calculate_historical_balance(self, balance_date: date, product_id: int, branch_id: int) -> float:
         """
-        Tính tồn kho từ đầu đến ngày trước balance_date cho một mặt hàng cụ thể
+        Tính tồn kho từ đầu đến ngày trước balance_date cho một mặt hàng cụ thể và chi nhánh cụ thể
         """
-        # Tính tổng import từ đầu đến ngày trước cho product này
+        # Tính tổng import từ đầu đến ngày trước cho product này và branch này
         import_query = select(
             func.coalesce(func.sum(ImportDetail.ltt), 0)
         ).join(
@@ -106,11 +110,12 @@ class DailyBalanceService:
             and_(
                 InventoryImport.import_date < datetime.combine(balance_date, datetime.min.time()),
                 ImportDetail.product_id == product_id,
+                InventoryImport.branch_id == branch_id,
                 ImportDetail.ltt.isnot(None)
             )
         )
 
-        # Tính tổng export từ đầu đến ngày trước cho product này
+        # Tính tổng export từ đầu đến ngày trước cho product này và branch này
         export_query = select(
             func.coalesce(func.sum(ExportDetail.quantity_actual), 0)
         ).join(
@@ -119,6 +124,7 @@ class DailyBalanceService:
             and_(
                 InventoryExport.export_date < datetime.combine(balance_date, datetime.min.time()),
                 ExportDetail.product_id == product_id,
+                InventoryExport.branch_id == branch_id,
                 ExportDetail.quantity_actual.isnot(None)
             )
         )
@@ -135,19 +141,21 @@ class DailyBalanceService:
         self,
         balance_date: date,
         product_id: int,
+        branch_id: int,
         opening_balance: float,
         total_import: float,
         total_export: float,
         closing_balance: float
     ):
         """
-        Cập nhật hoặc tạo mới record trong daily_balance cho một mặt hàng cụ thể
+        Cập nhật hoặc tạo mới record trong daily_balance cho một mặt hàng cụ thể và chi nhánh cụ thể
         """
-        # Tìm record hiện tại cho product này
+        # Tìm record hiện tại cho product này và branch này
         existing_query = select(DailyInventoryBalance).where(
             and_(
                 DailyInventoryBalance.balance_date == balance_date,
-                DailyInventoryBalance.product_id == product_id
+                DailyInventoryBalance.product_id == product_id,
+                DailyInventoryBalance.branch_id == branch_id
             )
         )
         
@@ -165,6 +173,7 @@ class DailyBalanceService:
             new_record = DailyInventoryBalance(
                 balance_date=balance_date,
                 product_id=product_id,
+                branch_id=branch_id,
                 opening_balance=opening_balance,
                 total_import=total_import,
                 total_export=total_export,
@@ -174,15 +183,16 @@ class DailyBalanceService:
 
         await self.db.commit()
 
-    async def _update_future_balances(self, from_date: date, product_id: int):
+    async def _update_future_balances(self, from_date: date, product_id: int, branch_id: int):
         """
-        Cập nhật tồn kho cho tất cả các ngày sau from_date cho một mặt hàng cụ thể
+        Cập nhật tồn kho cho tất cả các ngày sau from_date cho một mặt hàng cụ thể và chi nhánh cụ thể
         """
-        # Lấy tất cả records sau from_date cho product này
+        # Lấy tất cả records sau from_date cho product này và branch này
         future_records_query = select(DailyInventoryBalance).where(
             and_(
                 DailyInventoryBalance.balance_date > from_date,
-                DailyInventoryBalance.product_id == product_id
+                DailyInventoryBalance.product_id == product_id,
+                DailyInventoryBalance.branch_id == branch_id
             )
         ).order_by(DailyInventoryBalance.balance_date)
 
@@ -191,35 +201,37 @@ class DailyBalanceService:
 
         # Cập nhật từng ngày
         for record in future_records:
-            await self.update_daily_balance_for_date(record.balance_date, product_id)
+            await self.update_daily_balance_for_date(record.balance_date, product_id, branch_id)
 
     async def get_balance_for_date_range(
         self,
         start_date: date,
         end_date: date,
-        product_id: int
+        product_id: int,
+        branch_id: int
     ):
         """
-        Lấy tồn kho cho một khoảng thời gian và một mặt hàng cụ thể
+        Lấy tồn kho cho một khoảng thời gian, một mặt hàng cụ thể và một chi nhánh cụ thể
         """
         query = select(DailyInventoryBalance).where(
             and_(
                 DailyInventoryBalance.balance_date >= start_date,
                 DailyInventoryBalance.balance_date <= end_date,
-                DailyInventoryBalance.product_id == product_id
+                DailyInventoryBalance.product_id == product_id,
+                DailyInventoryBalance.branch_id == branch_id
             )
         ).order_by(DailyInventoryBalance.balance_date)
 
         result = await self.db.execute(query)
         return result.scalars().all()
 
-    async def initialize_historical_data(self, start_date: date, end_date: date, product_id: int):
+    async def initialize_historical_data(self, start_date: date, end_date: date, product_id: int, branch_id: int):
         """
-        Khởi tạo dữ liệu lịch sử cho bảng daily_balance cho một mặt hàng cụ thể
+        Khởi tạo dữ liệu lịch sử cho bảng daily_balance cho một mặt hàng cụ thể và chi nhánh cụ thể
         """
         from datetime import timedelta
         
         current_date = start_date
         while current_date <= end_date:
-            await self.update_daily_balance_for_date(current_date, product_id)
+            await self.update_daily_balance_for_date(current_date, product_id, branch_id)
             current_date += timedelta(days=1)

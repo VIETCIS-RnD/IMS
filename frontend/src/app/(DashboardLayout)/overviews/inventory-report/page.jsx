@@ -102,6 +102,7 @@ const InventoryReport = () => {
       worksheet.columns = [
         { header: "STT", key: "stt", width: 10 },
         { header: "Mặt hàng", key: "product_name", width: 30 },
+        { header: "Chi nhánh", key: "branch_name", width: 20 },
         { header: "Ngày", key: "date", width: 15 },
         { header: "Tồn đầu ngày", key: "opening_balance", width: 15 },
         { header: "Nhập", key: "import_quantity", width: 10 },
@@ -113,6 +114,7 @@ const InventoryReport = () => {
         worksheet.addRow({
           stt: index + 1,
           product_name: item.product_name,
+          branch_name: item.branch_name,
           date: item.date ? new Date(item.date).toLocaleDateString("vi-VN") : "",
           opening_balance: item.opening_balance,
           import_quantity: item.import_quantity,
@@ -176,6 +178,11 @@ const InventoryReport = () => {
         if (dataProduct && dataProduct.length > 0 && !productId) {
           setProductId(dataProduct[0].id);
         }
+        
+        // Mặc định chọn chi nhánh đầu tiên
+        if (dataBranch && dataBranch.length > 0 && !branchId) {
+          setBranchId(dataBranch[0].id);
+        }
       } catch (error) {
         showSnackbar("Lỗi khi tải dữ liệu chi nhánh hoặc mặt hàng", "error");
       }
@@ -202,7 +209,9 @@ const InventoryReport = () => {
     }
   };
   useEffect(() => {
-    showReport();
+    if (productId && branchId) {
+      showReport();
+    }
   }, [startDate, endDate, productId, branchId]);
   return (
     <div>
@@ -234,28 +243,21 @@ const InventoryReport = () => {
               </FormControl>
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Autocomplete
-                fullWidth
-                options={[
-                  { id: "", branch_name: "Tổng hợp" },
-                  ...(dataBranch || []),
-                ]}
-                getOptionLabel={(option) => option?.branch_name || ""}
-                value={
-                  branchId === "" || !branchId
-                    ? { id: "", branch_name: "Tổng hợp" }
-                    : dataBranch?.find((item) => item?.id === branchId) || null
-                }
-                onChange={(event, newValue) => {
-                  setBranchId(newValue ? newValue.id : "");
-                }}
-                renderInput={(params) => (
-                  <TextField {...params} label="Chi nhánh" variant="outlined" />
-                )}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                clearOnEscape
-                noOptionsText="Không có chi nhánh"
-              />
+              <FormControl fullWidth>
+                <InputLabel>Chi nhánh *</InputLabel>
+                <Select
+                  value={branchId || ""}
+                  onChange={(e) => setBranchId(e.target.value)}
+                  label="Chi nhánh *"
+                  required
+                >
+                  {dataBranch?.map((branch) => (
+                    <MenuItem key={branch.id} value={branch.id}>
+                      {branch.branch_name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
@@ -359,6 +361,9 @@ const InventoryReport = () => {
                     STT
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
+                    Chi nhánh
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
                     Mặt hàng
                   </TableCell>
                   <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>
@@ -381,7 +386,7 @@ const InventoryReport = () => {
               <TableBody>
                 {dataReport?.data?.length === 0 && !loading && (
                   <TableRow>
-                    <TableCell colSpan={7} sx={{ textAlign: "center" }}>
+                    <TableCell colSpan={8} sx={{ textAlign: "center" }}>
                       Không có dữ liệu
                     </TableCell>
                   </TableRow>
@@ -392,7 +397,10 @@ const InventoryReport = () => {
                       {index + 1}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {dataReport?.product_filter || ""}
+                      {item.branch_name}
+                    </TableCell>
+                    <TableCell sx={{ textAlign: "center" }}>
+                      {item.product_name}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
                       {item.date

@@ -581,7 +581,8 @@ class InventoryExportService:
             daily_balance_service = DailyBalanceService(self.db)
             await daily_balance_service.update_daily_balance_for_date(
                 target_date.date(), 
-                export_detail.product_id
+                export_detail.product_id,
+                inventory_export.branch_id
             )
         except Exception as e:
             print(f"Warning: Failed to update daily balance for product {export_detail.product_id}: {e}")
