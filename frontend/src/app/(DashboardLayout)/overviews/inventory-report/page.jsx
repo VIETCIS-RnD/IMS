@@ -201,9 +201,6 @@ const InventoryReport = () => {
       setLoading(false);
     }
   };
-  useEffect(() => {
-    showReport();
-  }, [startDate, endDate, productId, branchId]);
   return (
     <div>
       <Card variant="outlined">
@@ -304,17 +301,18 @@ const InventoryReport = () => {
               onClick={exportReport}
               disabled={loading || !productId}
               loading={loadingExport}
+              sx={{ mr: 1 }}
             >
               Xuất file
             </Button>
-            {/* <Button
+            <Button
               variant="contained"
               color="primary"
               onClick={showReport}
               disabled={loading || !productId}
             >
               Xem báo cáo
-            </Button> */}
+            </Button>
           </div>
           <TableContainer sx={{ overflowX: "auto", marginTop: 2 }}>
             <Table
