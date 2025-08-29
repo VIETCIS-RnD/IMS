@@ -346,6 +346,7 @@ class ReportService:
         query = select(InventoryImport).options(
             selectinload(InventoryImport.supplier),
             selectinload(InventoryImport.vehicle),
+            selectinload(InventoryImport.branch),
             selectinload(InventoryImport.import_details).selectinload(ImportDetail.product)
         ).where(
             and_(
@@ -385,7 +386,8 @@ class ReportService:
                     supplier_name=inventory_import.supplier.supplier_name,
                     vehicle_plate=inventory_import.vehicle.license_plate,
                     import_code=inventory_import.import_code,
-                    import_date=inventory_import.import_date
+                    import_date=inventory_import.import_date,
+                    branch_name=inventory_import.branch.branch_name
                 ))
                 total_import += import_quantity
         
@@ -417,6 +419,7 @@ class ReportService:
         # Query để lấy dữ liệu xuất kho với eager loading - lấy theo InventoryExport
         query = select(InventoryExport).options(
             selectinload(InventoryExport.vehicle),
+            selectinload(InventoryExport.branch),
             selectinload(InventoryExport.export_details).selectinload(ExportDetail.product)
         ).where(
             and_(
@@ -455,7 +458,8 @@ class ReportService:
                     export_quantity=export_quantity,
                     vehicle_plate=inventory_export.vehicle.license_plate,
                     export_code=inventory_export.export_code,
-                    export_date=inventory_export.export_date
+                    export_date=inventory_export.export_date,
+                    branch_name=inventory_export.branch.branch_name
                 ))
                 total_export += export_quantity
         
