@@ -24,11 +24,11 @@ import {
 const Menuitems = [
   {
     navlabel: true,
-    subheader: "Tổng quan",
+    subheader: "Báo cáo",
   },
   {
     id: uniqueId(),
-    title: "Modern",
+    title: "Tổng quan",
     icon: IconAperture,
     href: "/",
     chipColor: "secondary",
