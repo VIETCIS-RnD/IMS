@@ -14,6 +14,21 @@ from schemas.report import (
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
 
+@router.get("/overview")
+async def get_overview_report(
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Lấy báo cáo tổng quan"""
+    try:
+        service = ReportService(db)
+        report = await service.get_overview_report()
+        return report
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
 @router.get("/inventory", response_model=InventoryReportResponse)
 async def get_inventory_report(
     start_date: str = Query(..., description="Ngày bắt đầu (YYYY-MM-DD)"),

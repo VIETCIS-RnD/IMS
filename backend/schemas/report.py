@@ -77,3 +77,11 @@ class ExportReportResponse(BaseModel):
     product_filter: str
     branch_filter: Optional[str] = None
     total_export: float
+
+class OverviewReportResponse(BaseModel):
+    total_product: int
+    total_tank: int
+    total_customer: int
+    total_supplier: int
+    total_vehicle: int
+    total_magnetic_card: int
