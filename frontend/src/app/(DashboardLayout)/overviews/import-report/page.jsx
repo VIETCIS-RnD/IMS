@@ -108,6 +108,7 @@ const ImportReport = () => {
       worksheet.columns = [
         { header: "STT", key: "stt", width: 10 },
         { header: "Mặt hàng", key: "product_name", width: 30 },
+        { header: "Chi nhánh", key: "branch_name", width: 20 },
         { header: "Ngày nhập", key: "import_date", width: 20 },
         { header: "Mã chứng từ", key: "import_code", width: 20 },
         { header: "Nhà cung cấp", key: "supplier_name", width: 25 },
@@ -119,7 +120,10 @@ const ImportReport = () => {
         worksheet.addRow({
           stt: index + 1,
           product_name: item.product_name,
-          import_date: item.import_date ? new Date(item.import_date).toLocaleDateString("vi-VN") : "",
+          branch_name: item.branch_name,
+          import_date: item.import_date
+            ? new Date(item.import_date).toLocaleDateString("vi-VN")
+            : "",
           import_code: item.import_code,
           supplier_name: item.supplier_name,
           vehicle_plate: item.vehicle_plate,
@@ -131,6 +135,7 @@ const ImportReport = () => {
       worksheet.addRow({
         stt: "Tổng cộng:",
         product_name: "",
+        branch_name: "",
         import_date: "",
         import_code: "",
         supplier_name: "",
@@ -193,6 +198,11 @@ const ImportReport = () => {
         if (dataProduct && dataProduct.length > 0 && !productId) {
           setProductId(dataProduct[0].id);
         }
+        
+        // Mặc định chọn chi nhánh đầu tiên
+        if (dataBranch && dataBranch.length > 0 && !branchId) {
+          setBranchId(dataBranch[0].id);
+        }
       } catch (error) {
         showSnackbar("Lỗi khi tải dữ liệu chi nhánh hoặc mặt hàng", "error");
       }
@@ -221,38 +231,31 @@ const ImportReport = () => {
 
   return (
     <div>
-      <Card>
+      <Card variant="outlined">
         <CardHeader
           title="Báo cáo nhập kho"
           subheader="Xem báo cáo nhập kho theo mặt hàng và chi nhánh"
         />
         <CardContent>
           <Grid container spacing={3}>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField
-                fullWidth
-                label="Từ ngày"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
+            <Grid item size={{ xs: 12, sm: 6, md: 3 }}>
+              <FormControl fullWidth>
+                <InputLabel>Chi nhánh *</InputLabel>
+                <Select
+                  value={branchId || ""}
+                  onChange={(e) => setBranchId(e.target.value)}
+                  label="Chi nhánh *"
+                  required
+                >
+                  {dataBranch.map((branch) => (
+                    <MenuItem key={branch.id} value={branch.id}>
+                      {branch.branch_name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField
-                fullWidth
-                label="Đến ngày"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth>
                 <InputLabel>Mặt hàng *</InputLabel>
                 <Select
@@ -268,53 +271,96 @@ const ImportReport = () => {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <FormControl fullWidth>
-                <InputLabel>Chi nhánh</InputLabel>
-                <Select
-                  value={branchId}
-                  onChange={(e) => setBranchId(e.target.value)}
-                  label="Chi nhánh"
-                >
-                  <MenuItem value="">
-                    <em>Tất cả</em>
-                  </MenuItem>
-                  {dataBranch.map((branch) => (
-                    <MenuItem key={branch.id} value={branch.id}>
-                      {branch.branch_name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+            <Grid item size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                fullWidth
+                label="Từ ngày"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
             </Grid>
-            <Grid item xs={12}>
-              <Button
-                variant="contained"
-                onClick={showReport}
-                disabled={loading || !productId}
-                sx={{ mr: 2 }}
-              >
-                {loading ? "Đang tải..." : "Xem báo cáo"}
-              </Button>
-              {dataReport?.items && dataReport.items.length > 0 && (
+            <Grid item size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                fullWidth
+                label="Đến ngày"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+            </Grid>
+            <Grid item size={{ xs: 12 }}>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Button
-                  variant="outlined"
-                  onClick={exportReport}
-                  disabled={loadingExport}
+                  variant="contained"
+                  onClick={showReport}
+                  disabled={loading || !productId}
                 >
-                  {loadingExport ? "Đang xuất..." : "Xuất Excel"}
+                  {loading ? "Đang tải..." : "Xem báo cáo"}
                 </Button>
-              )}
+                {dataReport?.items && dataReport.items.length > 0 && (
+                  <Button
+                    variant="outlined"
+                    onClick={exportReport}
+                    disabled={loadingExport}
+                    sx={{ ml: 2 }}
+                  >
+                    {loadingExport ? "Đang xuất..." : "Xuất Excel"}
+                  </Button>
+                )}
+              </div>
             </Grid>
           </Grid>
 
           {dataReport?.items && dataReport.items.length > 0 && (
             <div style={{ marginTop: "20px" }}>
               <TableContainer>
-                <Table>
+                <Table
+                  size="small"
+                  sx={{
+                    mb: 2,
+                    minWidth: 650,
+                    border: (theme) =>
+                      `1px solid ${
+                        theme.palette.mode === "dark"
+                          ? theme.palette.divider
+                          : "#e0e0e0"
+                      }`,
+                    "& .MuiTableCell-root": {
+                      border: (theme) =>
+                        `1px solid ${
+                          theme.palette.mode === "dark"
+                            ? theme.palette.divider
+                            : "#e0e0e0"
+                        }`,
+                      p: "6px 16px 6px 8px",
+                      backgroundColor: (theme) =>
+                        theme.palette.background.paper,
+                      whiteSpace: "nowrap",
+                    },
+                    "& .MuiTableHead-root .MuiTableCell-root": {
+                      fontWeight: 600,
+                      backgroundColor: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.background.default
+                          : "#f5f5f5",
+                      color: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.text.primary
+                          : "inherit",
+                    },
+                  }}
+                >
                   <TableHead>
                     <TableRow>
                       <TableCell>STT</TableCell>
+                      <TableCell>Chi nhánh</TableCell>
                       <TableCell>Ngày nhập</TableCell>
                       <TableCell>Mã chứng từ</TableCell>
                       <TableCell>Nhà cung cấp</TableCell>
@@ -326,23 +372,34 @@ const ImportReport = () => {
                     {dataReport.items.map((item, index) => (
                       <TableRow key={index}>
                         <TableCell>{index + 1}</TableCell>
+                        <TableCell>{item.branch_name}</TableCell>
                         <TableCell>
-                          {item.import_date ? new Date(item.import_date).toLocaleDateString("vi-VN") : ""}
+                          {item.import_date
+                            ? new Date(item.import_date).toLocaleDateString(
+                                "vi-VN"
+                              )
+                            : ""}
                         </TableCell>
                         <TableCell>{item.import_code}</TableCell>
                         <TableCell>{item.supplier_name}</TableCell>
                         <TableCell>{item.vehicle_plate}</TableCell>
                         <TableCell align="right">
-                          {new Intl.NumberFormat("vi-VN").format(item.import_quantity)}
+                          {new Intl.NumberFormat("vi-VN").format(
+                            item.import_quantity
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
                     <TableRow>
-                      <TableCell colSpan={5} align="left">
+                      <TableCell colSpan={6} align="left">
                         <strong>Tổng cộng:</strong>
                       </TableCell>
                       <TableCell align="right">
-                        <strong>{new Intl.NumberFormat("vi-VN").format(dataReport.total_import)}</strong>
+                        <strong>
+                          {new Intl.NumberFormat("vi-VN").format(
+                            dataReport.total_import
+                          )}
+                        </strong>
                       </TableCell>
                     </TableRow>
                   </TableBody>
@@ -357,6 +414,7 @@ const ImportReport = () => {
         open={snackbar.open}
         autoHideDuration={6000}
         onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
       >
         <Alert
           onClose={handleCloseSnackbar}

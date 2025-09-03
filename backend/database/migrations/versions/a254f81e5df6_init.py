@@ -1,8 +1,8 @@
 """init
 
-Revision ID: c881f053ebfd
+Revision ID: a254f81e5df6
 Revises: 
-Create Date: 2025-08-27 15:42:22.889202
+Create Date: 2025-08-29 16:09:08.752819
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'c881f053ebfd'
+revision: str = 'a254f81e5df6'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -723,6 +723,7 @@ def upgrade() -> None:
     op.create_table('daily_inventory_balance',
     sa.Column('balance_date', sa.Date(), nullable=False),
     sa.Column('product_id', sa.BigInteger(), nullable=False),
+    sa.Column('branch_id', sa.BigInteger(), nullable=False),
     sa.Column('opening_balance', sa.Numeric(precision=23, scale=2), nullable=False),
     sa.Column('total_import', sa.Numeric(precision=23, scale=2), nullable=False),
     sa.Column('total_export', sa.Numeric(precision=23, scale=2), nullable=False),
@@ -731,12 +732,14 @@ def upgrade() -> None:
     sa.Column('tenant_id', sa.BigInteger(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.ForeignKeyConstraint(['branch_id'], ['branches.id'], ),
     sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('balance_date', 'product_id', name='uq_daily_balance_date_product')
+    sa.UniqueConstraint('balance_date', 'product_id', 'branch_id', name='uq_daily_balance_date_product_branch')
     )
     op.create_index(op.f('ix_daily_inventory_balance_balance_date'), 'daily_inventory_balance', ['balance_date'], unique=False)
+    op.create_index(op.f('ix_daily_inventory_balance_branch_id'), 'daily_inventory_balance', ['branch_id'], unique=False)
     op.create_index(op.f('ix_daily_inventory_balance_id'), 'daily_inventory_balance', ['id'], unique=False)
     op.create_index(op.f('ix_daily_inventory_balance_product_id'), 'daily_inventory_balance', ['product_id'], unique=False)
     op.create_index(op.f('ix_daily_inventory_balance_tenant_id'), 'daily_inventory_balance', ['tenant_id'], unique=False)
@@ -1085,6 +1088,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_daily_inventory_balance_tenant_id'), table_name='daily_inventory_balance')
     op.drop_index(op.f('ix_daily_inventory_balance_product_id'), table_name='daily_inventory_balance')
     op.drop_index(op.f('ix_daily_inventory_balance_id'), table_name='daily_inventory_balance')
+    op.drop_index(op.f('ix_daily_inventory_balance_branch_id'), table_name='daily_inventory_balance')
     op.drop_index(op.f('ix_daily_inventory_balance_balance_date'), table_name='daily_inventory_balance')
     op.drop_table('daily_inventory_balance')
     op.drop_index(op.f('ix_audit_logs_user_id'), table_name='audit_logs')
