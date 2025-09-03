@@ -173,13 +173,9 @@ const InventoryReport = () => {
         ]);
         setDataBranch(dataBranch);
         setDataProduct(dataProduct);
-
-        // Mặc định chọn mặt hàng đầu tiên
         if (dataProduct && dataProduct.length > 0 && !productId) {
           setProductId(dataProduct[0].id);
         }
-        
-        // Mặc định chọn chi nhánh đầu tiên
         if (dataBranch && dataBranch.length > 0 && !branchId) {
           setBranchId(dataBranch[0].id);
         }
@@ -208,23 +204,33 @@ const InventoryReport = () => {
       setLoading(false);
     }
   };
-  useEffect(() => {
-    if (productId && branchId) {
-      showReport();
-    }
-  }, [startDate, endDate, productId, branchId]);
   return (
     <div>
       <Card variant="outlined">
         <CardHeader
-          title={
-            <Typography variant="h6" component="div">
-              Báo cáo xuất nhập tồn
-            </Typography>
-          }
+          title="Báo cáo xuất nhập tồn"
+          subheader="Xem báo cáo xuất nhập tồn theo mặt hàng và chi nhánh"
         />
         <CardContent>
+          
           <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <FormControl fullWidth>
+                <InputLabel>Chi nhánh *</InputLabel>
+                <Select
+                  value={branchId || ""}
+                  onChange={(e) => setBranchId(e.target.value)}
+                  label="Chi nhánh *"
+                  required
+                >
+                  {dataBranch?.map((branch) => (
+                    <MenuItem key={branch.id} value={branch.id}>
+                      {branch.branch_name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth>
                 <InputLabel>Mặt hàng *</InputLabel>
@@ -237,23 +243,6 @@ const InventoryReport = () => {
                   {dataProduct?.map((product) => (
                     <MenuItem key={product.id} value={product.id}>
                       {product.product_name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <FormControl fullWidth>
-                <InputLabel>Chi nhánh *</InputLabel>
-                <Select
-                  value={branchId || ""}
-                  onChange={(e) => setBranchId(e.target.value)}
-                  label="Chi nhánh *"
-                  required
-                >
-                  {dataBranch?.map((branch) => (
-                    <MenuItem key={branch.id} value={branch.id}>
-                      {branch.branch_name}
                     </MenuItem>
                   ))}
                 </Select>
@@ -300,24 +289,26 @@ const InventoryReport = () => {
               marginTop: 16,
             }}
           >
+              {dataReport?.data && dataReport.data.length > 0 && (
+                <Button
+                  variant="outlined"
+                  onClick={exportReport}
+                  disabled={loadingExport}
+                  sx={{ mr: 1 }}
+                >
+                  {loadingExport ? "Đang xuất..." : "Xuất Excel"}
+                </Button>
+              )}
             <Button
-              variant="contained"
-              color="primary"
-              onClick={exportReport}
-              disabled={loading || !productId}
-              loading={loadingExport}
-            >
-              Xuất file
-            </Button>
-            {/* <Button
               variant="contained"
               color="primary"
               onClick={showReport}
               disabled={loading || !productId}
             >
               Xem báo cáo
-            </Button> */}
+            </Button>
           </div>
+          {dataReport?.data && dataReport.data.length > 0 && (
           <TableContainer sx={{ overflowX: "auto", marginTop: 2 }}>
             <Table
               size="small"
@@ -424,6 +415,7 @@ const InventoryReport = () => {
               </TableBody>
             </Table>
           </TableContainer>
+          )}
         </CardContent>
       </Card>
       <Snackbar
