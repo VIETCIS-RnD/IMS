@@ -26,6 +26,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TablePagination,
   Paper,
   IconButton,
   Checkbox,
@@ -853,33 +854,34 @@ export default function InventoryImportManagementPage() {
           </Table>
         </TableContainer>
 
-        {/* Pagination */}
-        <Stack
-          direction="row"
-          justifyContent="flex-end"
-          alignItems="center"
-          spacing={2}
-          mt={2}
-        >
-          <Typography>Trang:</Typography>
-          <Button
-            size="small"
-            disabled={page == 0}
-            onClick={() => setPage(page - 1)}
-          >
-            Trước
-          </Button>
-          <Typography>
-            {page + 1} / {Math.ceil(rowCount / pageSize)}
-          </Typography>
-          <Button
-            size="small"
-            disabled={page >= Math.ceil(rowCount / pageSize) - 1}
-            onClick={() => setPage(page + 1)}
-          >
-            Sau
-          </Button>
-        </Stack>
+        {/* Material-UI TablePagination */}
+        <TablePagination
+          component="div"
+          count={rowCount}
+          page={page}
+          onPageChange={(event, newPage) => setPage(newPage)}
+          rowsPerPage={pageSize}
+          onRowsPerPageChange={(event) => {
+            setPageSize(parseInt(event.target.value, 10));
+            setPage(0);
+          }}
+          rowsPerPageOptions={[5, 10, 25, 50]}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} của ${count !== -1 ? count : `nhiều hơn ${to}`}`}
+          labelRowsPerPage="Số dòng mỗi trang:"
+          slotProps={{
+            select: {
+              native: true,
+            },
+          }}
+          sx={{
+            borderTop: 1,
+            borderColor: 'divider',
+            '& .MuiTablePagination-toolbar': {
+              paddingLeft: 0,
+              paddingRight: 0,
+            },
+          }}
+        />
       </Box>
 
       {/* Menu */}

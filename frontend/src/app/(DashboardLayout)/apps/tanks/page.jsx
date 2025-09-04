@@ -30,6 +30,7 @@ import {
 import TankThemeTable from "./TankThemeTable";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 import { getProducts } from "@/app/api/products";
+import { TablePagination } from "@mui/material";
 
 const fetchTanks = async (page, pageSize, search) => {
   const url = `/api/tanks?page=${page + 1}&page_size=${pageSize}&search=${
@@ -256,27 +257,34 @@ export default function TankManagementPage() {
           loading={loading}
           onMenuClick={handleMenuClick}
         />
-        {/* Pagination */}
-        <Stack
-          direction="row"
-          justifyContent="flex-end"
-          alignItems="center"
-          spacing={2}
-          mt={2}
-        >
-          <Typography>Trang:</Typography>
-          <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            Trước
-          </Button>
-          <Typography>{page + 1}</Typography>
-          <Button
-            disabled={(page + 1) * pageSize >= rowCount}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Sau
-          </Button>
-          <Typography>Tổng: {rowCount}</Typography>
-        </Stack>
+        {/* Material-UI TablePagination */}
+        <TablePagination
+          component="div"
+          count={rowCount}
+          page={page}
+          onPageChange={(event, newPage) => setPage(newPage)}
+          rowsPerPage={pageSize}
+          onRowsPerPageChange={(event) => {
+            setPageSize(parseInt(event.target.value, 10));
+            setPage(0);
+          }}
+          rowsPerPageOptions={[5, 10, 25, 50]}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} của ${count !== -1 ? count : `nhiều hơn ${to}`}`}
+          labelRowsPerPage="Số dòng mỗi trang:"
+          slotProps={{
+            select: {
+              native: true,
+            },
+          }}
+          sx={{
+            borderTop: 1,
+            borderColor: 'divider',
+            '& .MuiTablePagination-toolbar': {
+              paddingLeft: 0,
+              paddingRight: 0,
+            },
+          }}
+        />
         {/* Menu for actions */}
         <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
           <MenuItem

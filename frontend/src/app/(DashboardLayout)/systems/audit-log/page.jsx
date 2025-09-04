@@ -16,6 +16,7 @@ import {
   TextField,
   Stack,
   Button,
+  TablePagination,
 } from "@mui/material";
 import { getFetcher } from "@/app/api/globalFetcher";
 
@@ -131,27 +132,34 @@ export default function AuditLogPage() {
       ) : (
         <Alert severity="info">Không có dữ liệu audit log.</Alert>
       )}
-      {/* Pagination giống màn demos */}
-      <Stack
-        direction="row"
-        justifyContent="flex-end"
-        alignItems="center"
-        spacing={2}
-        mt={2}
-      >
-        <Typography>Trang:</Typography>
-        <Button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
-          Trước
-        </Button>
-        <Typography>{page}</Typography>
-        <Button
-          disabled={page * pageSize >= total}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          Sau
-        </Button>
-        <Typography>Tổng: {total}</Typography>
-      </Stack>
+      {/* Material-UI TablePagination */}
+      <TablePagination
+        component="div"
+        count={total}
+        page={page - 1} // Convert to 0-based index
+        onPageChange={(event, newPage) => setPage(newPage + 1)} // Convert back to 1-based
+        rowsPerPage={pageSize}
+        onRowsPerPageChange={(event) => {
+          setPageSize(parseInt(event.target.value, 10));
+          setPage(1); // Reset to first page
+        }}
+        rowsPerPageOptions={[5, 10, 25, 50]}
+        labelDisplayedRows={({ from, to, count }) => `${from}-${to} của ${count !== -1 ? count : `nhiều hơn ${to}`}`}
+        labelRowsPerPage="Số dòng mỗi trang:"
+        slotProps={{
+          select: {
+            native: true,
+          },
+        }}
+        sx={{
+          borderTop: 1,
+          borderColor: 'divider',
+          '& .MuiTablePagination-toolbar': {
+            paddingLeft: 0,
+            paddingRight: 0,
+          },
+        }}
+      />
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}
