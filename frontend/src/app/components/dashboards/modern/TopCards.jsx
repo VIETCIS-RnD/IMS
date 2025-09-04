@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { Box, CardContent, Grid, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
@@ -170,7 +169,7 @@ const TopCards = () => {
               variant="subtitle1"
               fontWeight={600}
             >
-              Thẻ magnetic
+              Thẻ từ
             </Typography>
             <Typography color={"error"} variant="h4" fontWeight={600}>
               {overviewReport.total_magnetic_card}

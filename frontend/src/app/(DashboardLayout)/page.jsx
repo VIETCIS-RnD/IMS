@@ -1,135 +1,70 @@
-'use client';
-import Box from '@mui/material/Box';
-import { Grid } from '@mui/material';
-import { useEffect, useState } from 'react';
-
-import PageContainer from '@/app/components/container/PageContainer';
-// components
-import YearlyBreakup from '@/app/components/dashboards/modern/YearlyBreakup';
-import MonthlyEarnings from '@/app/components/dashboards/modern/MonthlyEarnings';
-import TopCards from '@/app/components/dashboards/modern/TopCards';
-import RevenueUpdates from '@/app/components/dashboards/modern/RevenueUpdates';
-import EmployeeSalary from '@/app/components/dashboards/modern/EmployeeSalary';
-import Customers from '@/app/components/dashboards/modern/Customers';
-import Projects from '@/app/components/dashboards/modern/Projects';
-import Social from '@/app/components/dashboards/modern/Social';
-import SellingProducts from '@/app/components/dashboards/modern/SellingProducts';
-import WeeklyStats from '@/app/components/dashboards/modern/WeeklyStats';
-import TopPerformers from '@/app/components/dashboards/modern/TopPerformers';
+"use client";
+import Box from "@mui/material/Box";
+import { Grid } from "@mui/material";
+import { useEffect, useState } from "react";
+import PageContainer from "@/app/components/container/PageContainer";
+import TopCards from "@/app/components/dashboards/modern/TopCards";
+import ProductChart from "@/app/components/dashboards/modern/ProductChart";
+import dayjs from "dayjs";
 
 export default function Dashboard() {
-  const [isLoading, setLoading] = useState(true);
-  useEffect(() => {
-    setLoading(false);
-  }, []);
+  const today = dayjs(); 
+  const sevenDaysAgo = today.subtract(7, "day");
+
+  const [startDateImport, setStartDateImport] = useState(sevenDaysAgo);
+  const [endDateImport, setEndDateImport] = useState(today);
+  const [startDateExport, setStartDateExport] = useState(sevenDaysAgo);
+  const [endDateExport, setEndDateExport] = useState(today);
 
   return (
-    (<PageContainer title="Dashboard" description="this is Dashboard">
-      <Box sx={{
-        mt: 3
-      }}>
+    <PageContainer title="Dashboard" description="this is Dashboard">
+      <Box
+        sx={{
+          mt: 3,
+        }}
+      >
         <Grid container spacing={3}>
           {/* column */}
           <Grid
             size={{
               xs: 12,
-              lg: 12
-            }}>
+              lg: 12,
+            }}
+          >
             <TopCards />
           </Grid>
-          {/* column */}
+
+          {/* Charts section */}
           <Grid
             size={{
               xs: 12,
-              lg: 8
-            }}>
-            <RevenueUpdates isLoading={isLoading} />
+              lg: 6,
+            }}
+          >
+            <ProductChart
+              title="Thống kê nhập kho"
+              startDate={startDateImport}
+              endDate={endDateImport}
+              setStartDate={setStartDateImport}
+              setEndDate={setEndDateImport}
+            />
           </Grid>
-          {/* column */}
           <Grid
             size={{
               xs: 12,
-              lg: 4
-            }}>
-            <Grid container spacing={3}>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                  lg: 12
-                }}>
-                <YearlyBreakup isLoading={isLoading} />
-              </Grid>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                  lg: 12
-                }}>
-                <MonthlyEarnings isLoading={isLoading} />
-              </Grid>
-            </Grid>
-          </Grid>
-          {/* column */}
-          <Grid
-            size={{
-              xs: 12,
-              lg: 4
-            }}>
-            <EmployeeSalary isLoading={isLoading} />
-          </Grid>
-          {/* column */}
-          <Grid
-            size={{
-              xs: 12,
-              lg: 4
-            }}>
-            <Grid container spacing={3}>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6
-                }}>
-                <Customers isLoading={isLoading} />
-              </Grid>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6
-                }}>
-                <Projects isLoading={isLoading} />
-              </Grid>
-              <Grid size={12}>
-                <Social />
-              </Grid>
-            </Grid>
-          </Grid>
-          {/* column */}
-          <Grid
-            size={{
-              xs: 12,
-              lg: 4
-            }}>
-            <SellingProducts />
-          </Grid>
-          {/* column */}
-          <Grid
-            size={{
-              xs: 12,
-              lg: 4
-            }}>
-            <WeeklyStats isLoading={isLoading} />
-          </Grid>
-          {/* column */}
-          <Grid
-            size={{
-              xs: 12,
-              lg: 8
-            }}>
-            <TopPerformers />
+              lg: 6,
+            }}
+          >
+            <ProductChart
+              title="Thống kê xuất kho"
+              startDate={startDateExport}
+              endDate={endDateExport}
+              setStartDate={setStartDateExport}
+              setEndDate={setEndDateExport}
+            />
           </Grid>
         </Grid>
       </Box>
-    </PageContainer>)
+    </PageContainer>
   );
 }
