@@ -26,6 +26,7 @@ from api import (
     report,
     vcf_calculation,
     daily_balance,
+    initial_inventory,
 )
 from database.audit_event import register_audit_events  # Đăng ký audit event listener
 
@@ -133,6 +134,7 @@ api_router.include_router(file_upload.router)
 api_router.include_router(report.router)
 api_router.include_router(vcf_calculation.router)
 api_router.include_router(daily_balance.router)
+api_router.include_router(initial_inventory.router)
 app.include_router(api_router)
 
 

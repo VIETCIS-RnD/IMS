@@ -5,7 +5,8 @@ from database.models import (
     InventoryImport,
     ImportDetail,
     InventoryExport,
-    ExportDetail
+    ExportDetail,
+    InitialInventory,
 )
 from datetime import datetime, date
 
@@ -93,8 +94,60 @@ class DailyBalanceService:
         
         if balance is not None:
             return float(balance)
-        
-        # Nếu không có record trước đó, tính từ đầu
+
+        # Nếu không có record trước đó, thử lấy tồn kho ban đầu
+        initial_query = select(InitialInventory).where(
+            and_(
+                InitialInventory.product_id == product_id,
+                InitialInventory.branch_id == branch_id,
+                InitialInventory.effective_date <= balance_date,
+            )
+        ).order_by(InitialInventory.effective_date.desc()).limit(1)
+
+        initial_result = await self.db.execute(initial_query)
+        initial_record = initial_result.scalar_one_or_none()
+
+        if initial_record is not None:
+            effective_date = initial_record.effective_date
+
+            # Tính phát sinh từ ngày hiệu lực đến trước balance_date
+            import_since_initial_q = select(
+                func.coalesce(func.sum(ImportDetail.ltt), 0)
+            ).join(
+                InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
+            ).where(
+                and_(
+                    InventoryImport.import_date >= datetime.combine(effective_date, datetime.min.time()),
+                    InventoryImport.import_date < datetime.combine(balance_date, datetime.min.time()),
+                    ImportDetail.product_id == product_id,
+                    InventoryImport.branch_id == branch_id,
+                    ImportDetail.ltt.isnot(None),
+                )
+            )
+
+            export_since_initial_q = select(
+                func.coalesce(func.sum(ExportDetail.quantity_actual), 0)
+            ).join(
+                InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
+            ).where(
+                and_(
+                    InventoryExport.export_date >= datetime.combine(effective_date, datetime.min.time()),
+                    InventoryExport.export_date < datetime.combine(balance_date, datetime.min.time()),
+                    ExportDetail.product_id == product_id,
+                    InventoryExport.branch_id == branch_id,
+                    ExportDetail.quantity_actual.isnot(None),
+                )
+            )
+
+            import_rs = await self.db.execute(import_since_initial_q)
+            export_rs = await self.db.execute(export_since_initial_q)
+
+            total_import_since_initial = float(import_rs.scalar_one() or 0.0)
+            total_export_since_initial = float(export_rs.scalar_one() or 0.0)
+
+            return float(initial_record.initial_quantity) + total_import_since_initial - total_export_since_initial
+
+        # Nếu cũng không có tồn đầu, tính từ đầu lịch sử (tổng nhập - tổng xuất)
         return await self._calculate_historical_balance(balance_date, product_id, branch_id)
 
     async def _calculate_historical_balance(self, balance_date: date, product_id: int, branch_id: int) -> float:

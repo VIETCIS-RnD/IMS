@@ -168,6 +168,13 @@ const Menuitems = [
     ]
   },
   {
+    id: uniqueId(),
+    title: "Tồn kho ban đầu",
+    icon: IconReport,
+    chipColor: "secondary",
+    href: "/inventories/initial-inventory",
+  },
+  {
     navlabel: true,
     subheader: "Hệ thống",
   },
