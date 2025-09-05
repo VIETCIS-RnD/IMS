@@ -1,29 +1,99 @@
 "use client";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { Grid, Typography } from "@mui/material";
-
-const props = {
-  height: 500,
-  xAxis: [{ scaleType: "band", data: ["A", "B", "C", "D", "E", "F", "G"] }],
-  yAxis: [{ width: 50 }],
-};
+import { useState, useEffect } from "react";
+import { getFetcher } from "@/app/api/globalFetcher";
 
 export default function ProductChart({
-  title
+  title,
+  type // "import" hoặc "export"
 }) {
-  return (
-    <Grid container display={"flex"} spacing={2} sx={{ mb: 2 }}>
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchWeeklyStats = async () => {
+    try {
+      setLoading(true);
+      const response = await getFetcher("/api/reports/weekly-stats");
+      if (response && response.data) {
+        setData(response.data);
+      }
+    } catch (error) {
+      console.error("Error fetching weekly stats:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchWeeklyStats();
+  }, []);
+
+  // Chuẩn bị dữ liệu cho chart theo sản phẩm
+  const dateList = [];
+  const productMap = {};
+  
+  // Tạo danh sách ngày và map sản phẩm
+  data.forEach(item => {
+    const date = new Date(item.date);
+    const dateStr = date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+    
+    if (!dateList.includes(dateStr)) {
+      dateList.push(dateStr);
+    }
+    
+    if (!productMap[item.product_id]) {
+      productMap[item.product_id] = {
+        name: item.product_name,
+        color: item.product_color,
+        data: {}
+      };
+    }
+    
+    productMap[item.product_id].data[dateStr] = type === "import" ? item.import_quantity : item.export_quantity;
+  });
+
+  // Tạo series cho từng sản phẩm
+  const series = Object.values(productMap).map(product => {
+    const productData = dateList.map(date => product.data[date] || 0);
+    return {
+      data: productData,
+      label: product.name,
+      color: product.color
+    };
+  });
+
+  const props = {
+    height: 300,
+    xAxis: [{ scaleType: "band", data: dateList }],
+    yAxis: [{ width: 50 }],
+  };
+
+  if (loading) {
+    return (
+      <Grid container display={"flex"} spacing={2} sx={{ mb: 2 }}>
         <Grid>
           <Typography variant="h4" sx={{ mb: 2 }}>
             {title}
           </Typography>
         </Grid>
+        <Grid>
+          <Typography>Đang tải dữ liệu...</Typography>
+        </Grid>
+      </Grid>
+    );
+  }
+
+  return (
+    <Grid container display={"flex"} spacing={2} sx={{ mb: 2 }}>
+      <Grid>
+        <Typography variant="h4" sx={{ mb: 2 }}>
+          {title}
+        </Typography>
+      </Grid>
       <BarChart
         {...props}  
-        series={[
-          { data: [2400, 1398, 9800, 3908, 4800, 3800, 4300], label: "simple label" },
-          { data: [500, 2398, 4300, 3908, 4800, 3800, 4300], label: (location) => `${location} label` },
-        ]}
+        series={series}
       />
     </Grid>
   );

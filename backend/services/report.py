@@ -11,14 +11,15 @@ from database.models import (
     MagneticCard
 )
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from .daily_balance_service import DailyBalanceService
 from schemas.report import (
     InventoryReportResponse, InventoryReportItem,
     ImportReportRequest, ImportReportResponse, ImportReportItem,
     ExportReportRequest, ExportReportResponse, ExportReportItem,
-    OverviewReportResponse
+    OverviewReportResponse, WeeklyStatsResponse, ProductDailyStatsItem
 )
+from database.models import InventoryImport, ImportDetail, InventoryExport, ExportDetail
 
 
 class ReportService:
@@ -88,14 +89,14 @@ class ReportService:
         report_items = []
         daily_balance_dict = {balance.balance_date: balance for balance in daily_balances}
 
-        for date in date_list:
-            balance = daily_balance_dict.get(date)
+        for current_date in date_list:
+            balance = daily_balance_dict.get(current_date)
             
             if balance:
                 # Có dữ liệu trong daily balance
                 report_items.append(InventoryReportItem(
                     product_name=product_name,
-                    date=datetime.combine(date, datetime.min.time()),
+                    date=datetime.combine(current_date, datetime.min.time()),
                     opening_balance=float(balance.opening_balance),
                     import_quantity=float(balance.total_import),
                     export_quantity=float(balance.total_export),
@@ -105,15 +106,15 @@ class ReportService:
             else:
                 # Không có dữ liệu: cố gắng tính và upsert daily balance cho ngày này
                 try:
-                    await self.daily_balance_service.update_daily_balance_for_date(date, product_id, branch_id)
+                    await self.daily_balance_service.update_daily_balance_for_date(current_date, product_id, branch_id)
                     refreshed = await self.daily_balance_service.get_balance_for_date_range(
-                        date, date, product_id, branch_id
+                        current_date, current_date, product_id, branch_id
                     )
                     if refreshed:
                         b = refreshed[0]
                         report_items.append(InventoryReportItem(
                             product_name=product_name,
-                            date=datetime.combine(date, datetime.min.time()),
+                            date=datetime.combine(current_date, datetime.min.time()),
                             opening_balance=float(b.opening_balance),
                             import_quantity=float(b.total_import),
                             export_quantity=float(b.total_export),
@@ -122,12 +123,12 @@ class ReportService:
                         ))
                         continue
                 except Exception as e:
-                    print(f"Warning: failed to upsert daily balance for {date}: {e}")
+                    print(f"Warning: failed to upsert daily balance for {current_date}: {e}")
 
                 # Fallback: tạo record hiển thị giá trị 0 nếu vẫn không có dữ liệu
                 report_items.append(InventoryReportItem(
                     product_name=product_name,
-                    date=datetime.combine(date, datetime.min.time()),
+                    date=datetime.combine(current_date, datetime.min.time()),
                     opening_balance=0.0,
                     import_quantity=0.0,
                     export_quantity=0.0,
@@ -160,7 +161,6 @@ class ReportService:
         """
         Lấy báo cáo nhập kho theo mặt hàng
         """
-        from database.models import ImportDetail, InventoryImport, Product, Branch
         
         # Lấy tên mặt hàng
         product_query = select(Product.product_name).where(Product.id == request.product_id)
@@ -235,7 +235,6 @@ class ReportService:
         """
         Lấy báo cáo xuất kho theo mặt hàng
         """
-        from database.models import ExportDetail, InventoryExport, Product, Branch
         
         # Lấy tên mặt hàng
         product_query = select(Product.product_name).where(Product.id == request.product_id)
@@ -340,3 +339,102 @@ class ReportService:
             total_vehicle=total_vehicle,
             total_magnetic_card=total_magnetic_card
         )
+
+    async def get_weekly_stats(self) -> WeeklyStatsResponse:
+        """
+        Lấy thống kê nhập/xuất kho trong 7 ngày gần nhất theo sản phẩm
+        """
+        
+        # Tính 7 ngày gần nhất
+        end_date = date.today()
+        start_date = end_date - timedelta(days=6)
+        
+        # Tạo danh sách 7 ngày
+        date_list = []
+        current_date = start_date
+        while current_date <= end_date:
+            date_list.append(current_date)
+            current_date += timedelta(days=1)
+        
+        # Lấy tổng nhập theo sản phẩm và ngày
+        import_query = select(
+            ImportDetail.product_id,
+            Product.product_name,
+            Product.color,
+            func.date(InventoryImport.import_date).label('date'),
+            func.coalesce(func.sum(ImportDetail.ltt), 0).label('total_import')
+        ).join(
+            InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
+        ).join(
+            Product, ImportDetail.product_id == Product.id
+        ).where(
+            and_(
+                func.date(InventoryImport.import_date) >= start_date,
+                func.date(InventoryImport.import_date) <= end_date,
+                ImportDetail.ltt.isnot(None)
+            )
+        ).group_by(ImportDetail.product_id, Product.product_name, Product.color, func.date(InventoryImport.import_date))
+        
+        import_result = await self.db.execute(import_query)
+        import_data = {}
+        for row in import_result:
+            key = (row.product_id, row.date)
+            import_data[key] = {
+                'product_name': row.product_name,
+                'color_code': row.color or '#1976d2',
+                'quantity': float(row.total_import)
+            }
+        
+        # Lấy tổng xuất theo sản phẩm và ngày
+        export_query = select(
+            ExportDetail.product_id,
+            Product.product_name,
+            Product.color,
+            func.date(InventoryExport.export_date).label('date'),
+            func.coalesce(func.sum(ExportDetail.quantity_actual), 0).label('total_export')
+        ).join(
+            InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
+        ).join(
+            Product, ExportDetail.product_id == Product.id
+        ).where(
+            and_(
+                func.date(InventoryExport.export_date) >= start_date,
+                func.date(InventoryExport.export_date) <= end_date,
+                ExportDetail.quantity_actual.isnot(None)
+            )
+        ).group_by(ExportDetail.product_id, Product.product_name, Product.color, func.date(InventoryExport.export_date))
+        
+        export_result = await self.db.execute(export_query)
+        export_data = {}
+        for row in export_result:
+            key = (row.product_id, row.date)
+            export_data[key] = {
+                'product_name': row.product_name,
+                'color_code': row.color or '#d32f2f',
+                'quantity': float(row.total_export)
+            }
+        
+        # Lấy tất cả sản phẩm có hoạt động nhập/xuất
+        all_product_dates = set(import_data.keys()) | set(export_data.keys())
+        
+        # Tạo danh sách thống kê theo sản phẩm và ngày
+        stats_items = []
+        
+        for product_id, current_date in all_product_dates:
+            import_info = import_data.get((product_id, current_date), {'product_name': '', 'color_code': '#1976d2', 'quantity': 0.0})
+            export_info = export_data.get((product_id, current_date), {'product_name': '', 'color_code': '#d32f2f', 'quantity': 0.0})
+            
+            # Lấy tên sản phẩm từ import hoặc export data
+            product_name = import_info['product_name'] or export_info['product_name']
+            color_code = import_info['color_code'] or export_info['color_code']
+            
+            stats_items.append(ProductDailyStatsItem(
+                product_id=product_id,
+                product_name=product_name,
+                product_color=color_code,
+                date=current_date,
+                import_quantity=import_info['quantity'],
+                export_quantity=export_info['quantity']
+            ))
+        
+        return WeeklyStatsResponse(data=stats_items)

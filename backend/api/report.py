@@ -8,7 +8,8 @@ from services.report import ReportService
 from schemas.report import (
     InventoryReportResponse,
     ImportReportRequest, ImportReportResponse,
-    ExportReportRequest, ExportReportResponse
+    ExportReportRequest, ExportReportResponse,
+    WeeklyStatsResponse
 )
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -131,3 +132,19 @@ async def get_export_report(
     
     report_service = ReportService(db)
     return await report_service.get_export_report(request)
+
+
+@router.get("/weekly-stats", response_model=WeeklyStatsResponse)
+async def get_weekly_stats(
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Lấy thống kê nhập/xuất kho trong 7 ngày gần nhất
+    """
+    try:
+        service = ReportService(db)
+        stats = await service.get_weekly_stats()
+        return stats
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))

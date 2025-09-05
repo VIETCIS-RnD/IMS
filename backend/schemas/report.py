@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
-from datetime import datetime, date
+from datetime import datetime, date as Date
 
 
 class InventoryReportItem(BaseModel):
@@ -36,8 +36,8 @@ class InventoryReportResponse(BaseModel):
 
 
 class ImportReportRequest(BaseModel):
-    start_date: date
-    end_date: date
+    start_date: Date
+    end_date: Date
     product_id: int
     branch_id: Optional[int] = None
 
@@ -58,8 +58,8 @@ class ImportReportResponse(BaseModel):
     total_import: float
 
 class ExportReportRequest(BaseModel):
-    start_date: date
-    end_date: date
+    start_date: Date
+    end_date: Date
     product_id: int
     branch_id: Optional[int] = None
 
@@ -77,6 +77,19 @@ class ExportReportResponse(BaseModel):
     product_filter: str
     branch_filter: Optional[str] = None
     total_export: float
+
+class ProductDailyStatsItem(BaseModel):
+    """Schema cho thống kê theo sản phẩm và ngày trong 7 ngày"""
+    product_id: int = Field(..., description="ID sản phẩm")
+    product_name: str = Field(..., description="Tên sản phẩm")
+    product_color: str = Field(..., description="Mã màu sản phẩm")
+    date: Date = Field(..., description="Ngày")
+    import_quantity: float = Field(..., description="Số lượng nhập ngày (lít)")
+    export_quantity: float = Field(..., description="Số lượng xuất ngày (lít)")
+
+class WeeklyStatsResponse(BaseModel):
+    """Schema cho thống kê 7 ngày gần nhất theo sản phẩm"""
+    data: List[ProductDailyStatsItem] = Field(..., description="Dữ liệu thống kê theo sản phẩm và ngày")
 
 class OverviewReportResponse(BaseModel):
     total_product: int

@@ -34,6 +34,7 @@ export default function Dashboard() {
           >
             <ProductChart
               title="Thống kê nhập kho"
+              type="import"
             />
           </Grid>
           <Grid
@@ -44,6 +45,7 @@ export default function Dashboard() {
           >
             <ProductChart
               title="Thống kê xuất kho"
+              type="export"
             />
           </Grid>
         </Grid>
