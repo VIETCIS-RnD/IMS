@@ -56,7 +56,7 @@ export default function InitialInventoryThemeTable({ rows, loading, onMenuClick,
             <TableCell>Sản phẩm</TableCell>
             <TableCell>Chi nhánh</TableCell>
             <TableCell>Ngày hiệu lực</TableCell>
-            <TableCell align="right">Tồn ban đầu</TableCell>
+            <TableCell align="right">Tồn ban đầu (Lít)</TableCell>
             <TableCell>Ghi chú</TableCell>
             <TableCell></TableCell>
           </TableRow>
@@ -80,8 +80,16 @@ export default function InitialInventoryThemeTable({ rows, loading, onMenuClick,
                 <TableCell>{row.id}</TableCell>
                 <TableCell>{getProductName(row.product_id)}</TableCell>
                 <TableCell>{getBranchName(row.branch_id)}</TableCell>
-                <TableCell>{(row.effective_date || "").toString().slice(0, 10)}</TableCell>
-                <TableCell align="right">{row.initial_quantity}</TableCell>
+                <TableCell>
+                  {row.effective_date
+                    ? new Date(row.effective_date).toLocaleDateString("vi-VN")
+                    : ""}
+                </TableCell>
+                <TableCell align="right">
+                  {row.initial_quantity
+                    ? Number(row.initial_quantity).toLocaleString("vi-VN")
+                    : "0"}
+                </TableCell>
                 <TableCell>{row.note}</TableCell>
                 <TableCell>
                   <IconButton onClick={(e) => onMenuClick(e, row)}>
