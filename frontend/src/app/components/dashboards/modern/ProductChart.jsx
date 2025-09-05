@@ -59,7 +59,8 @@ export default function ProductChart({
     return {
       data: productData,
       label: product.name,
-      color: product.color
+      color: product.color,
+      valueFormatter: (value) => value.toLocaleString("vi-VN"),
     };
   });
 
@@ -73,10 +74,11 @@ export default function ProductChart({
     yAxis: [{ width: 50 }],
     slotProps: {
       legend: {
-        direction: 'row',
-        position: { vertical: 'bottom', horizontal: 'middle' },
+        direction: "row",
+        position: { vertical: "bottom", horizontal: "middle" },
       },
     },
+    // barLabel: (item) => item.value.toLocaleString("vi-VN"),
   };
 
   if (loading) {
