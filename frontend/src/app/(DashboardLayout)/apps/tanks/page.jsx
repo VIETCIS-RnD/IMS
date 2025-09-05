@@ -17,6 +17,7 @@ import {
   CircularProgress,
   FormControl,
   InputLabel,
+  Card,
   Select,
 } from "@mui/material";
 import { IconEdit, IconTrash } from "@tabler/icons-react";
@@ -205,29 +206,41 @@ export default function TankManagementPage() {
   const canSubmit = isEditMode ? canUpdate : canCreate;
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-      >
-        <Typography variant="h4" fontWeight={700} color="primary.main">
-          Quản lý bồn chứa
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-          disabled={!canCreate}
-        >
-          Thêm bồn chứa
-        </Button>
-      </Stack>
+    <Box>
+ <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ minHeight: 64 }}
+          >
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="primary.main"
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Quản lý bồn chứa
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={!canCreate}
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Thêm bồn chứa
+            </Button>
+          </Stack>
+        </Card>
       <Box
         sx={{
           borderRadius: 2,
-          boxShadow: 1,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
+          mt: 2,
           p: 2,
           bgcolor: "background.paper",
         }}

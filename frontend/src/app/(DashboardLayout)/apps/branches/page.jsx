@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { IconEdit, IconTrash } from "@tabler/icons-react";
 import AddIcon from "@mui/icons-material/Add";
+import { Card } from "@mui/material";
 import {
   getFetcher,
   postFetcher,
@@ -177,30 +178,42 @@ export default function BranchManagementPage() {
   const canSubmit = isEditMode ? canUpdate : canCreate;
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-      >
-        <Typography variant="h4" fontWeight={700} color="primary.main">
-          Quản lý chi nhánh
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-          disabled={!canCreate}
-        >
-          Thêm chi nhánh
-        </Button>
-      </Stack>
+    <Box>
+        <Card variant="outlined" sx={{ borderRadius: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ minHeight: 64 }} // đảm bảo chiều cao tối thiểu để căn giữa đẹp hơn
+          >
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="primary.main"
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Quản lý chi nhánh
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={!canCreate}
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Thêm chi nhánh
+            </Button>
+          </Stack>
+        </Card>
       <Box
         sx={{
           borderRadius: 2,
-          boxShadow: 1,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
           p: 2,
+          mt: 2,
           bgcolor: "background.paper",
         }}
       >

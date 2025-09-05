@@ -756,30 +756,42 @@ export default function InventoryImportManagementPage() {
   };
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-      >
-        <Typography variant="h4" fontWeight={700} color="primary.main">
-          Quản lý Nhập kho
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-          disabled={!canCreate}
-        >
-          Tạo nhập kho
-        </Button>
-      </Stack>
+    <Box>
+      <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ minHeight: 64 }}
+          >
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="primary.main"
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Quản lý nhập kho
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={!canCreate}
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Thêm nhập kho
+            </Button>
+          </Stack>
+        </Card>
 
       <Box
         sx={{
           borderRadius: 2,
-          boxShadow: 1,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
+          mt: 2,
           p: 2,
           bgcolor: "background.paper",
         }}
@@ -805,8 +817,44 @@ export default function InventoryImportManagementPage() {
         </Stack>
 
         {/* Table */}
-        <TableContainer component={Paper}>
-          <Table>
+        <TableContainer>
+          <Table size="medium"
+        sx={{
+          mb: 2,
+          minWidth: 650,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark"
+                ? theme.palette.divider
+                : "#e0e0e0"
+            }`,
+          "& .MuiTableCell-root": {
+            border: (theme) =>
+              `1px solid ${
+                theme.palette.mode === "dark"
+                  ? theme.palette.divider
+                  : "#e0e0e0"
+              }`,
+            p: "6px 16px 6px 8px",
+            backgroundColor: (theme) =>
+              theme.palette.background.paper,
+            whiteSpace: "pre-line",
+            wordBreak: "break-word",
+            overflowWrap: "break-word", 
+          },
+          "& .MuiTableHead-root .MuiTableCell-root": {
+            fontWeight: 600,
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? theme.palette.background.default
+                : "#f5f5f5",
+            color: (theme) =>
+              theme.palette.mode === "dark"
+                ? theme.palette.text.primary
+                : "inherit",
+            whiteSpace: "nowrap",
+          },
+        }}>
             <TableHead>
               <TableRow>
                 <TableCell>Mã nhập kho</TableCell>
@@ -935,7 +983,7 @@ export default function InventoryImportManagementPage() {
       <Dialog
         open={formDialog.open}
         onClose={() => handleFormClose()}
-        maxWidth="lg"
+        maxWidth="100%"
         fullWidth
         PaperProps={{
           sx: {
@@ -1323,7 +1371,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.temperature}
+                                    value={detail?.temperature ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1339,7 +1387,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.density}
+                                    value={detail?.density ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1355,7 +1403,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.vcf}
+                                    value={detail?.vcf ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1371,7 +1419,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail.wcf}
+                                    value={detail.wcf ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1387,7 +1435,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.quantity}
+                                    value={detail?.quantity ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1403,7 +1451,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.ltt}
+                                    value={detail?.ltt ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1419,7 +1467,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.l15}
+                                    value={detail?.l15 ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1435,7 +1483,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.kilogram}
+                                    value={detail?.kilogram ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -1567,7 +1615,7 @@ export default function InventoryImportManagementPage() {
                                   <TextField
                                     type="number"
                                     size="small"
-                                    value={detail?.ltt_appraisal || ""}
+                                    value={detail?.ltt_appraisal ?? ""}
                                     onChange={(e) =>
                                       handleDetailChange(
                                         index,
@@ -2301,7 +2349,6 @@ export default function InventoryImportManagementPage() {
                       <Table
                         size="small"
                         sx={{
-                          mb: 2,
                           minWidth: 650,
                           border: (theme) =>
                             `1px solid ${
@@ -2379,7 +2426,7 @@ export default function InventoryImportManagementPage() {
 
               {detailDialog.import.import_details &&
                 detailDialog.import.import_details.length > 0 && (
-                  <Box sx={{ mt: 3 }}>
+                  <Box sx={{ mt: 2 }}>
                     <Typography
                       variant="h6"
                       sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
@@ -2388,20 +2435,41 @@ export default function InventoryImportManagementPage() {
                     </Typography>
 
                     <Table
-                      size="small"
+                      size="medium"
                       sx={{
                         mb: 2,
-                        width: "100%",
-                        tableLayout: "fixed",
-                        border: "1px solid #e0e0e0",
+                        minWidth: 650,
+                        border: (theme) =>
+                          `1px solid ${
+                            theme.palette.mode === "dark"
+                              ? theme.palette.divider
+                              : "#e0e0e0"
+                          }`,
                         "& .MuiTableCell-root": {
-                          border: "1px solid #e0e0e0",
+                          border: (theme) =>
+                            `1px solid ${
+                              theme.palette.mode === "dark"
+                                ? theme.palette.divider
+                                : "#e0e0e0"
+                            }`,
                           p: "6px 16px 6px 8px",
-                          backgroundColor: "background.paper",
+                          backgroundColor: (theme) =>
+                            theme.palette.background.paper,
+                          whiteSpace: "pre-line",
+                          wordBreak: "break-word",
+                          overflowWrap: "break-word", 
                         },
                         "& .MuiTableHead-root .MuiTableCell-root": {
                           fontWeight: 600,
-                          backgroundColor: "#f5f5f5",
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
+                          color: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.text.primary
+                              : "inherit",
+                          whiteSpace: "nowrap",
                         },
                       }}
                     >
@@ -2445,7 +2513,7 @@ export default function InventoryImportManagementPage() {
 
               {detailDialog.import.import_detail_compartments &&
                 detailDialog.import.import_detail_compartments.length > 0 && (
-                  <Box sx={{ mt: 3 }}>
+                  <Box sx={{ mt: 2 }}>
                     <Typography
                       variant="h6"
                       sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
@@ -2454,20 +2522,41 @@ export default function InventoryImportManagementPage() {
                     </Typography>
 
                     <Table
-                      size="small"
+                      size="medium"
                       sx={{
                         mb: 2,
-                        width: "100%",
-                        tableLayout: "fixed",
-                        border: "1px solid #e0e0e0",
+                        minWidth: 650,
+                        border: (theme) =>
+                          `1px solid ${
+                            theme.palette.mode === "dark"
+                              ? theme.palette.divider
+                              : "#e0e0e0"
+                          }`,
                         "& .MuiTableCell-root": {
-                          border: "1px solid #e0e0e0",
+                          border: (theme) =>
+                            `1px solid ${
+                              theme.palette.mode === "dark"
+                                ? theme.palette.divider
+                                : "#e0e0e0"
+                            }`,
                           p: "6px 16px 6px 8px",
-                          backgroundColor: "background.paper",
+                          backgroundColor: (theme) =>
+                            theme.palette.background.paper,
+                          whiteSpace: "pre-line",
+                          wordBreak: "break-word",
+                          overflowWrap: "break-word", 
                         },
                         "& .MuiTableHead-root .MuiTableCell-root": {
                           fontWeight: 600,
-                          backgroundColor: "#f5f5f5",
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.background.default
+                              : "#f5f5f5",
+                          color: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? theme.palette.text.primary
+                              : "inherit",
+                          whiteSpace: "nowrap",
                         },
                       }}
                     >
@@ -2502,7 +2591,7 @@ export default function InventoryImportManagementPage() {
 
               {detailDialog.import.files &&
                 detailDialog.import.files.length > 0 && (
-                  <Box sx={{ mt: 3 }}>
+                  <Box sx={{ mt: 2 }}>
                     <Typography
                       variant="h6"
                       sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
@@ -2511,22 +2600,43 @@ export default function InventoryImportManagementPage() {
                     </Typography>
                     <TableContainer sx={{ overflowX: "auto" }}>
                       <Table
-                        size="small"
-                        sx={{
-                          mb: 2,
-                          minWidth: 650,
-                          border: "1px solid #e0e0e0",
-                          "& .MuiTableCell-root": {
-                            border: "1px solid #e0e0e0",
-                            p: "6px 16px 6px 8px",
-                            backgroundColor: "background.paper",
-                            whiteSpace: "nowrap",
-                          },
-                          "& .MuiTableHead-root .MuiTableCell-root": {
-                            fontWeight: 600,
-                            backgroundColor: "#f5f5f5",
-                          },
-                        }}
+                       size="medium"
+                       sx={{
+                         mb: 2,
+                         minWidth: 650,
+                         border: (theme) =>
+                           `1px solid ${
+                             theme.palette.mode === "dark"
+                               ? theme.palette.divider
+                               : "#e0e0e0"
+                           }`,
+                         "& .MuiTableCell-root": {
+                           border: (theme) =>
+                             `1px solid ${
+                               theme.palette.mode === "dark"
+                                 ? theme.palette.divider
+                                 : "#e0e0e0"
+                             }`,
+                           p: "6px 16px 6px 8px",
+                           backgroundColor: (theme) =>
+                             theme.palette.background.paper,
+                           whiteSpace: "pre-line",
+                           wordBreak: "break-word",
+                           overflowWrap: "break-word", 
+                         },
+                         "& .MuiTableHead-root .MuiTableCell-root": {
+                           fontWeight: 600,
+                           backgroundColor: (theme) =>
+                             theme.palette.mode === "dark"
+                               ? theme.palette.background.default
+                               : "#f5f5f5",
+                           color: (theme) =>
+                             theme.palette.mode === "dark"
+                               ? theme.palette.text.primary
+                               : "inherit",
+                           whiteSpace: "nowrap",
+                         },
+                       }}
                       >
                         <TableHead>
                           <TableRow>

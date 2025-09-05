@@ -25,6 +25,10 @@ import ExcelJS from "exceljs";
 import saveAs from "file-saver";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
 
 const fetchDataReport = async (
   startDate = null,
@@ -262,29 +266,53 @@ const ExportReport = () => {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item size={{xs: 12, sm: 6, md: 3}}>
-              <TextField
-                fullWidth
-                label="Từ ngày"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Từ ngày"
+                      format="DD/MM/YYYY"
+                      value={startDate ? dayjs(startDate) : null}
+                      onChange={(date) => {
+                        setStartDate(date ? dayjs(date).format("YYYY-MM-DD") : "");
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          required: true,
+                          disabled: false,
+                          variant: "outlined",
+                          sx: {
+                            "& .MuiOutlinedInput-root": { borderRadius: 1 },
+                            minWidth: "200px",
+                          },
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
             </Grid>
-            <Grid item size={{xs: 12, sm: 6, md: 3}}>
-              <TextField
-                fullWidth
-                label="Đến ngày"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Đến ngày"
+                      format="DD/MM/YYYY"
+                      value={endDate ? dayjs(endDate) : null}
+                      onChange={(date) => {
+                        setEndDate(date ? dayjs(date).format("YYYY-MM-DD") : "");
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          required: true,
+                          disabled: false,
+                          variant: "outlined",
+                          sx: {
+                            "& .MuiOutlinedInput-root": { borderRadius: 1 },
+                            minWidth: "200px",
+                          },
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
             </Grid>
             <Grid item size={{xs: 12}}>
               <div style={{ display: "flex", justifyContent: "flex-end"}}>
@@ -337,7 +365,9 @@ const ExportReport = () => {
                   p: "6px 16px 6px 8px",
                   backgroundColor: (theme) =>
                     theme.palette.background.paper,
-                  whiteSpace: "nowrap",
+                  whiteSpace: "pre-line",
+                  wordBreak: "break-word",
+                  overflowWrap: "break-word", 
                 },
                 "& .MuiTableHead-root .MuiTableCell-root": {
                   fontWeight: 600,
@@ -349,6 +379,7 @@ const ExportReport = () => {
                     theme.palette.mode === "dark"
                       ? theme.palette.text.primary
                       : "inherit",
+                  whiteSpace: "nowrap",
                 },
               }}>
                   <TableHead>
