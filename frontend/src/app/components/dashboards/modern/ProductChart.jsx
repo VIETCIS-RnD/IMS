@@ -64,7 +64,10 @@ export default function ProductChart({
   });
 
   const props = {
-    height: 300,
+    height: 500,
+    margin: {
+      left: 100,
+    },
     xAxis: [{ scaleType: "band", data: dateList }],
     yAxis: [{ width: 50 }],
   };
