@@ -134,7 +134,10 @@ export default function UserTableTemplate({
 
   return (
     <Box
-      sx={{ borderRadius: 2, boxShadow: 1, p: 2, bgcolor: "background.paper" }}
+      sx={{ borderRadius: 2, p: 2, bgcolor: "background.paper", mt: 2, border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`, }}
     >
       <Stack
         direction="row"

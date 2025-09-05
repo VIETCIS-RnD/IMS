@@ -1105,15 +1105,16 @@ export default function InventoryImportManagementPage() {
                     <LocalizationProvider dateAdapter={AdapterDayjs}>
                       <DatePicker
                         label="Ngày chứng từ"
-                        value={dayjs(form.voucher_date)}
+                        value={form.voucher_date ? dayjs(form.voucher_date) : null}
                         onChange={(newValue) => {
                           setForm((prev) => ({
                             ...prev,
                             voucher_date: newValue
-                              ? newValue.toISOString().slice(0, 16)
+                              ? newValue.format("YYYY-MM-DDTHH:mm")
                               : "",
                           }));
                         }}
+                        format="DD/MM/YYYY"
                         slotProps={{
                           textField: {
                             fullWidth: true,
@@ -1128,15 +1129,16 @@ export default function InventoryImportManagementPage() {
                     <LocalizationProvider dateAdapter={AdapterDayjs}>
                       <DatePicker
                         label="Ngày nhập kho"
-                        value={dayjs(form.import_date)}
+                        value={form.import_date ? dayjs(form.import_date) : null}
                         onChange={(newValue) => {
                           setForm((prev) => ({
                             ...prev,
                             import_date: newValue
-                              ? newValue.toISOString().slice(0, 16)
+                              ? newValue.format("YYYY-MM-DDTHH:mm")
                               : "",
                           }));
                         }}
+                        format="DD/MM/YYYY"
                         slotProps={{
                           textField: {
                             fullWidth: true,
@@ -1596,11 +1598,12 @@ export default function InventoryImportManagementPage() {
                                           "appraisal_date",
                                           newValue
                                             ? newValue
-                                                .toISOString()
+                                                .format("YYYY-MM-DDTHH:mm")
                                                 .slice(0, 16)
                                             : null
                                         );
                                       }}
+                                      format="DD/MM/YYYY"
                                       slotProps={{
                                         textField: {
                                           size: "small",

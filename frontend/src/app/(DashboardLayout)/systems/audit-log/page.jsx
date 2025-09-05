@@ -97,7 +97,43 @@ export default function AuditLogPage() {
           component={Paper}
           sx={{ mt: 2, borderRadius: 3, boxShadow: 2 }}
         >
-          <Table sx={{ minWidth: 900 }} size="medium">
+          <Table size="medium"
+        sx={{
+          mb: 2,
+          minWidth: 650,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark"
+                ? theme.palette.divider
+                : "#e0e0e0"
+            }`,
+          "& .MuiTableCell-root": {
+            border: (theme) =>
+              `1px solid ${
+                theme.palette.mode === "dark"
+                  ? theme.palette.divider
+                  : "#e0e0e0"
+              }`,
+            p: "6px 16px 6px 8px",
+            backgroundColor: (theme) =>
+              theme.palette.background.paper,
+            whiteSpace: "pre-line",
+            wordBreak: "break-word",
+            overflowWrap: "break-word", 
+          },
+          "& .MuiTableHead-root .MuiTableCell-root": {
+            fontWeight: 600,
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? theme.palette.background.default
+                : "#f5f5f5",
+            color: (theme) =>
+              theme.palette.mode === "dark"
+                ? theme.palette.text.primary
+                : "inherit",
+            whiteSpace: "nowrap",
+          },
+        }}>
             <TableHead>
               <TableRow>
                 <TableCell>Thời gian</TableCell>

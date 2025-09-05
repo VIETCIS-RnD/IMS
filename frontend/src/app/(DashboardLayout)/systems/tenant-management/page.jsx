@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -17,21 +17,30 @@ import {
   CircularProgress,
   FormControlLabel,
   Switch,
-} from '@mui/material';
-import { IconEdit, IconTrash } from '@tabler/icons-react';
-import AddIcon from '@mui/icons-material/Add';
-import { getFetcher, postFetcher, putFetcher, deleteFetcher } from '@/app/api/globalFetcher';
-import TenantTable from './TenantTable';
-import { useHasPermission } from '@/app/utils/auth/useHasPermission';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
+  Card,
+} from "@mui/material";
+import { IconEdit, IconTrash } from "@tabler/icons-react";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  getFetcher,
+  postFetcher,
+  putFetcher,
+  deleteFetcher,
+} from "@/app/api/globalFetcher";
+import TenantTable from "./TenantTable";
+import { useHasPermission } from "@/app/utils/auth/useHasPermission";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
 
 const fetchTenants = async (page, pageSize, search) => {
-  const url = `/api/tenant?page=${page + 1}&page_size=${pageSize}&search=${search || ''}`;
+  const url = `/api/tenant?page=${page + 1}&page_size=${pageSize}&search=${
+    search || ""
+  }`;
   const data = await getFetcher(url);
-  if (!data) throw new Error('Lỗi khi tải danh sách tenant hoặc chưa đăng nhập');
+  if (!data)
+    throw new Error("Lỗi khi tải danh sách tenant hoặc chưa đăng nhập");
   return data;
 };
 const deleteTenant = async (id) => {
@@ -46,20 +55,24 @@ export default function TenantManagementPage() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [rowCount, setRowCount] = useState(0);
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
   const [menuRow, setMenuRow] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [formDialog, setFormDialog] = useState({ open: false, tenant: null });
-  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
 
   // Quyền
-  const canCreate = useHasPermission('tenant', 'create');
-  const canUpdate = useHasPermission('tenant', 'update');
-  const canDelete = useHasPermission('tenant', 'delete');
-  const canView = useHasPermission('tenant', 'view');
+  const canCreate = useHasPermission("tenant", "create");
+  const canUpdate = useHasPermission("tenant", "update");
+  const canDelete = useHasPermission("tenant", "delete");
+  const canView = useHasPermission("tenant", "view");
 
   const openMenu = Boolean(anchorEl);
   const handleMenuClick = (event, row) => {
@@ -76,7 +89,7 @@ export default function TenantManagementPage() {
   const handleEdit = (tenant) => {
     setFormDialog({ open: true, tenant });
   };
-  const handleFormClose = (success, msg, severity = 'success') => {
+  const handleFormClose = (success, msg, severity = "success") => {
     setFormDialog({ open: false, tenant: null });
     if (msg) setSnackbar({ open: true, message: msg, severity });
     if (success) loadData();
@@ -89,10 +102,14 @@ export default function TenantManagementPage() {
   const handleDelete = async () => {
     try {
       await deleteTenant(deleteId);
-      setSnackbar({ open: true, message: 'Xoá tenant thành công', severity: 'success' });
+      setSnackbar({
+        open: true,
+        message: "Xoá tenant thành công",
+        severity: "success",
+      });
       loadData();
     } catch (e) {
-      setSnackbar({ open: true, message: e.message, severity: 'error' });
+      setSnackbar({ open: true, message: e.message, severity: "error" });
     }
     setConfirmOpen(false);
     setDeleteId(null);
@@ -108,7 +125,8 @@ export default function TenantManagementPage() {
     } catch (e) {
       setRows([]);
       setRowCount(0);
-      if (e.message) setSnackbar({ open: true, message: e.message, severity: 'error' });
+      if (e.message)
+        setSnackbar({ open: true, message: e.message, severity: "error" });
     } finally {
       setLoading(false);
     }
@@ -125,10 +143,10 @@ export default function TenantManagementPage() {
 
   // Form state
   const [form, setForm] = useState({
-    name: '',
-    tenant_code: '',
-    domain: '',
-    subdomain: '',
+    name: "",
+    tenant_code: "",
+    domain: "",
+    subdomain: "",
     expiration_date: null,
     is_active: true,
   });
@@ -136,10 +154,10 @@ export default function TenantManagementPage() {
   useEffect(() => {
     if (formDialog.open) {
       setForm({
-        name: formDialog.tenant?.name || '',
-        tenant_code: formDialog.tenant?.tenant_code || '',
-        domain: formDialog.tenant?.domain || '',
-        subdomain: formDialog.tenant?.subdomain || '',
+        name: formDialog.tenant?.name || "",
+        tenant_code: formDialog.tenant?.tenant_code || "",
+        domain: formDialog.tenant?.domain || "",
+        subdomain: formDialog.tenant?.subdomain || "",
         expiration_date: formDialog.tenant?.expiration_date || null,
         is_active: formDialog.tenant?.is_active ?? true,
       });
@@ -151,7 +169,10 @@ export default function TenantManagementPage() {
     setForm((f) => ({ ...f, [name]: value }));
   };
   const handleDateChange = (value) => {
-    setForm((f) => ({ ...f, expiration_date: value ? value.startOf('day').toISOString() : null }));
+    setForm((f) => ({
+      ...f,
+      expiration_date: value ? value.startOf("day").toISOString() : null,
+    }));
   };
   const handleSwitchChange = (e) => {
     const { checked } = e.target;
@@ -165,17 +186,28 @@ export default function TenantManagementPage() {
       if (!payload.expiration_date) delete payload.expiration_date;
       if (formDialog.tenant) {
         // Update
-        const res = await putFetcher(`/api/tenant/${formDialog.tenant.id}`, payload);
-        if (!res) throw new Error('Cập nhật tenant thất bại');
-        setSnackbar({ open: true, message: 'Cập nhật thành công', severity: 'success' });
+        const res = await putFetcher(
+          `/api/tenant/${formDialog.tenant.id}`,
+          payload
+        );
+        if (!res) throw new Error("Cập nhật tenant thất bại");
+        setSnackbar({
+          open: true,
+          message: "Cập nhật thành công",
+          severity: "success",
+        });
       } else {
         const res = await postFetcher(`/api/tenant/`, payload);
-        if (!res) throw new Error('Tạo tenant thất bại');
-        setSnackbar({ open: true, message: 'Thêm mới thành công', severity: 'success' });
+        if (!res) throw new Error("Tạo tenant thất bại");
+        setSnackbar({
+          open: true,
+          message: "Thêm mới thành công",
+          severity: "success",
+        });
       }
       handleFormClose(true);
     } catch (e) {
-      setSnackbar({ open: true, message: e.message, severity: 'error' });
+      setSnackbar({ open: true, message: e.message, severity: "error" });
       handleFormClose(false);
     } finally {
       setFormLoading(false);
@@ -186,76 +218,218 @@ export default function TenantManagementPage() {
   const canSubmit = isEditMode ? canUpdate : canCreate;
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" mb={3}>
-        <Typography variant="h4" fontWeight={700} color="primary.main">Quản lý tenant</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleAdd} disabled={!canCreate}>Thêm tenant</Button>
-      </Stack>
-      <Box sx={{ borderRadius: 2, boxShadow: 1, p: 2, bgcolor: 'background.paper' }}>
-        <Stack direction="row" spacing={1} mb={2} alignItems="center" justifyContent={'space-between'}>
-          <Typography variant="h6" fontWeight={600}>Danh sách tenant</Typography>
+    <Box>
+        <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ minHeight: 64 }}
+          >
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="primary.main"
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Quản lý tenant
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={!canCreate}
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Thêm tenant
+            </Button>
+          </Stack>
+        </Card>
+      <Box
+        sx={{
+          borderRadius: 2,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
+          p: 2,
+          bgcolor: "background.paper",
+          mt: 2,
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          mb={2}
+          alignItems="center"
+          justifyContent={"space-between"}
+        >
+          <Typography variant="h6" fontWeight={600}>
+            Danh sách tenant
+          </Typography>
           <Box width={400}>
-            <TextField fullWidth placeholder="Tìm kiếm..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            <TextField
+              fullWidth
+              placeholder="Tìm kiếm..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </Box>
         </Stack>
-        <TenantTable rows={rows} loading={loading} onMenuClick={handleMenuClick} />
+        <TenantTable
+          rows={rows}
+          loading={loading}
+          onMenuClick={handleMenuClick}
+        />
         {/* Pagination */}
-        <Stack direction="row" justifyContent="flex-end" alignItems="center" spacing={2} mt={2}>
+        <Stack
+          direction="row"
+          justifyContent="flex-end"
+          alignItems="center"
+          spacing={2}
+          mt={2}
+        >
           <Typography>Trang:</Typography>
-          <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Trước</Button>
-            <Typography>{page + 1}</Typography>
-          <Button disabled={(page + 1) * pageSize >= rowCount} onClick={() => setPage((p) => p + 1)}>Sau</Button>
+          <Button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+            Trước
+          </Button>
+          <Typography>{page + 1}</Typography>
+          <Button
+            disabled={(page + 1) * pageSize >= rowCount}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Sau
+          </Button>
           <Typography>Tổng: {rowCount}</Typography>
         </Stack>
         {/* Menu for actions */}
         <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose}>
-          <MenuItem onClick={() => { handleMenuClose(); handleEdit(menuRow); }} disabled={!canUpdate}>
-            <IconEdit width={18} style={{ marginRight: 8 }} />Sửa
+          <MenuItem
+            onClick={() => {
+              handleMenuClose();
+              handleEdit(menuRow);
+            }}
+            disabled={!canUpdate}
+          >
+            <IconEdit width={18} style={{ marginRight: 8 }} />
+            Sửa
           </MenuItem>
-          <MenuItem onClick={() => { handleMenuClose(); handleDeleteClick(menuRow); }} disabled={!canDelete}>
-            <IconTrash width={18} style={{ marginRight: 8 }} color="red" />Xoá
+          <MenuItem
+            onClick={() => {
+              handleMenuClose();
+              handleDeleteClick(menuRow);
+            }}
+            disabled={!canDelete}
+          >
+            <IconTrash width={18} style={{ marginRight: 8 }} color="red" />
+            Xoá
           </MenuItem>
         </Menu>
         {/* Confirm delete dialog */}
         <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
           <DialogTitle>Xác nhận xoá</DialogTitle>
-          <DialogContent>Bạn có chắc chắn muốn xoá tenant này? Hành động không thể hoàn tác.</DialogContent>
+          <DialogContent>
+            Bạn có chắc chắn muốn xoá tenant này? Hành động không thể hoàn tác.
+          </DialogContent>
           <DialogActions>
             <Button onClick={() => setConfirmOpen(false)}>Huỷ</Button>
-            <Button color="error" onClick={handleDelete} disabled={!canDelete}>Xoá</Button>
+            <Button color="error" onClick={handleDelete} disabled={!canDelete}>
+              Xoá
+            </Button>
           </DialogActions>
         </Dialog>
         {/* Form dialog (edit/create) */}
-        <Dialog open={formDialog.open} onClose={() => handleFormClose(false)} maxWidth="sm" fullWidth>
+        <Dialog
+          open={formDialog.open}
+          onClose={() => handleFormClose(false)}
+          maxWidth="sm"
+          fullWidth
+        >
           <form onSubmit={handleFormSubmit}>
-            <DialogTitle>{isEditMode ? 'Sửa tenant' : 'Thêm tenant'}</DialogTitle>
+            <DialogTitle>
+              {isEditMode ? "Sửa tenant" : "Thêm tenant"}
+            </DialogTitle>
             <DialogContent>
               <Stack spacing={2} mt={1}>
-                <TextField label="Mã (tenant_code)" name="tenant_code" value={form.tenant_code} onChange={handleFormChange} required fullWidth disabled={isEditMode} />
-                <TextField label="Tên" name="name" value={form.name} onChange={handleFormChange} required fullWidth />
-                <TextField label="Domain" name="domain" value={form.domain} onChange={handleFormChange} fullWidth />
-                <TextField label="Subdomain" name="subdomain" value={form.subdomain} onChange={handleFormChange} fullWidth />
+                <TextField
+                  label="Mã (tenant_code)"
+                  name="tenant_code"
+                  value={form.tenant_code}
+                  onChange={handleFormChange}
+                  required
+                  fullWidth
+                  disabled={isEditMode}
+                />
+                <TextField
+                  label="Tên"
+                  name="name"
+                  value={form.name}
+                  onChange={handleFormChange}
+                  required
+                  fullWidth
+                />
+                <TextField
+                  label="Domain"
+                  name="domain"
+                  value={form.domain}
+                  onChange={handleFormChange}
+                  fullWidth
+                />
+                <TextField
+                  label="Subdomain"
+                  name="subdomain"
+                  value={form.subdomain}
+                  onChange={handleFormChange}
+                  fullWidth
+                />
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DatePicker
                     label="Ngày hết hạn"
                     format="DD/MM/YYYY"
-                    value={form.expiration_date ? dayjs(form.expiration_date) : null}
+                    value={
+                      form.expiration_date ? dayjs(form.expiration_date) : null
+                    }
                     onChange={handleDateChange}
                     slotProps={{ textField: { fullWidth: true } }}
                   />
                 </LocalizationProvider>
-                <FormControlLabel control={<Switch checked={form.is_active} onChange={handleSwitchChange} />} label={form.is_active ? 'Active' : 'Inactive'} />
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={form.is_active}
+                      onChange={handleSwitchChange}
+                    />
+                  }
+                  label={form.is_active ? "Active" : "Inactive"}
+                />
               </Stack>
             </DialogContent>
             <DialogActions>
               <Button onClick={() => handleFormClose(false)}>Huỷ</Button>
-              <Button type="submit" variant="contained" disabled={formLoading || !canSubmit}>{formLoading ? <CircularProgress size={20} /> : 'Lưu'}</Button>
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={formLoading || !canSubmit}
+              >
+                {formLoading ? <CircularProgress size={20} /> : "Lưu"}
+              </Button>
             </DialogActions>
           </form>
         </Dialog>
         {/* Snackbar notify */}
-        <Snackbar open={snackbar.open} autoHideDuration={3000} onClose={() => setSnackbar((s) => ({ ...s, open: false }))} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
-          <Alert onClose={() => setSnackbar((s) => ({ ...s, open: false }))} severity={snackbar.severity} sx={{ width: '100%' }}>{snackbar.message}</Alert>
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={3000}
+          onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+          anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        >
+          <Alert
+            onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+            severity={snackbar.severity}
+            sx={{ width: "100%" }}
+          >
+            {snackbar.message}
+          </Alert>
         </Snackbar>
       </Box>
     </Box>
