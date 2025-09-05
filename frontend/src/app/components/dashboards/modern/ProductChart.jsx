@@ -60,7 +60,7 @@ export default function ProductChart({
       data: productData,
       label: product.name,
       color: product.color,
-      valueFormatter: (value) => value.toLocaleString("vi-VN"),
+      valueFormatter: (value) => value ? value.toLocaleString("vi-VN") : "0",
     };
   });
 
