@@ -103,7 +103,28 @@ class ReportService:
                     branch_name=branch_name or "Không xác định"
                 ))
             else:
-                # Không có dữ liệu, tạo record với giá trị 0
+                # Không có dữ liệu: cố gắng tính và upsert daily balance cho ngày này
+                try:
+                    await self.daily_balance_service.update_daily_balance_for_date(date, product_id, branch_id)
+                    refreshed = await self.daily_balance_service.get_balance_for_date_range(
+                        date, date, product_id, branch_id
+                    )
+                    if refreshed:
+                        b = refreshed[0]
+                        report_items.append(InventoryReportItem(
+                            product_name=product_name,
+                            date=datetime.combine(date, datetime.min.time()),
+                            opening_balance=float(b.opening_balance),
+                            import_quantity=float(b.total_import),
+                            export_quantity=float(b.total_export),
+                            ending_balance=float(b.closing_balance),
+                            branch_name=branch_name or "Không xác định"
+                        ))
+                        continue
+                except Exception as e:
+                    print(f"Warning: failed to upsert daily balance for {date}: {e}")
+
+                # Fallback: tạo record hiển thị giá trị 0 nếu vẫn không có dữ liệu
                 report_items.append(InventoryReportItem(
                     product_name=product_name,
                     date=datetime.combine(date, datetime.min.time()),
