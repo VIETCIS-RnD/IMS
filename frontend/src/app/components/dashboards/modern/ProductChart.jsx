@@ -66,10 +66,17 @@ export default function ProductChart({
   const props = {
     height: 500,
     margin: {
-      left: 100,
+      left: 96,
+      bottom: 96,
     },
     xAxis: [{ scaleType: "band", data: dateList }],
     yAxis: [{ width: 50 }],
+    slotProps: {
+      legend: {
+        direction: 'row',
+        position: { vertical: 'bottom', horizontal: 'middle' },
+      },
+    },
   };
 
   if (loading) {
@@ -89,15 +96,12 @@ export default function ProductChart({
 
   return (
     <Grid container display={"flex"} spacing={2} sx={{ mb: 2 }}>
-      <Grid>
-        <Typography variant="h4" sx={{ mb: 2 }}>
+      <Grid width={"100%"} border={"1px solid #ddd"} borderRadius={2} padding={2}>
+        <Typography variant="h3" sx={{ mb: 2 }}>
           {title}
         </Typography>
+        <BarChart {...props} series={series} />
       </Grid>
-      <BarChart
-        {...props}  
-        series={series}
-      />
     </Grid>
   );
 }
