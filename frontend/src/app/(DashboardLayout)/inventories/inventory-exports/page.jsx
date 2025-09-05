@@ -609,30 +609,42 @@ export default function InventoryExportManagementPage() {
   };
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-      >
-        <Typography variant="h4" fontWeight={700} color="primary.main">
-          Quản lý Xuất kho
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-          disabled={!canCreate}
+    <Box>
+      <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{ minHeight: 64 }}
         >
-          Tạo xuất kho
-        </Button>
-      </Stack>
+          <Typography
+            variant="h4"
+            fontWeight={700}
+            color="primary.main"
+            sx={{ display: "flex", alignItems: "center", height: "100%" }}
+          >
+            Quản lý xuất kho
+          </Typography>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
+            disabled={!canCreate}
+            sx={{ display: "flex", alignItems: "center", height: "100%" }}
+          >
+            Thêm xuất kho
+          </Button>
+        </Stack>
+      </Card>
 
       <Box
         sx={{
           borderRadius: 2,
-          boxShadow: 1,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
+          mt: 2,
           p: 2,
           bgcolor: "background.paper",
         }}
@@ -671,8 +683,45 @@ export default function InventoryExportManagementPage() {
         </Stack>
 
         {/* Table */}
-        <TableContainer component={Paper}>
-          <Table>
+        <TableContainer>
+          <Table
+            size="medium"
+            sx={{
+              mb: 2,
+              minWidth: 650,
+              border: (theme) =>
+                `1px solid ${
+                  theme.palette.mode === "dark"
+                    ? theme.palette.divider
+                    : "#e0e0e0"
+                }`,
+              "& .MuiTableCell-root": {
+                border: (theme) =>
+                  `1px solid ${
+                    theme.palette.mode === "dark"
+                      ? theme.palette.divider
+                      : "#e0e0e0"
+                  }`,
+                p: "6px 16px 6px 8px",
+                backgroundColor: (theme) => theme.palette.background.paper,
+                whiteSpace: "pre-line",
+                wordBreak: "break-word",
+                overflowWrap: "break-word",
+              },
+              "& .MuiTableHead-root .MuiTableCell-root": {
+                fontWeight: 600,
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? theme.palette.background.default
+                    : "#f5f5f5",
+                color: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? theme.palette.text.primary
+                    : "inherit",
+                whiteSpace: "nowrap",
+              },
+            }}
+          >
             <TableHead>
               <TableRow>
                 <TableCell>Mã xuất kho</TableCell>
@@ -768,21 +817,21 @@ export default function InventoryExportManagementPage() {
           {Array.isArray(menuRow?.export_details) &&
             menuRow?.export_details?.length > 0 &&
             menuRow?.export_details?.every((d) => d.status === 3) && (
-          <MenuItem
-            onClick={async () => {
-              // createPhieuXuatKhoIframe("phieuXuatKho", "100%", "800px");
-              
-              const detail = await fetchInventoryExportById(menuRow.id);
-              // Đảm bảo setFormDialogPhieuXuatKho nhận đúng detail, và log sau khi set xong
-              setFormDialogPhieuXuatKho({ open: true, export: detail });
-              console.log(detail);
-              console.log(formDialogPhieuXuatKho);
-            }}
-          >
-            <IconFileTypePdf size={16} style={{ marginRight: 8 }} />
-            In phiếu xuất kho
-          </MenuItem>
-          )}
+              <MenuItem
+                onClick={async () => {
+                  // createPhieuXuatKhoIframe("phieuXuatKho", "100%", "800px");
+
+                  const detail = await fetchInventoryExportById(menuRow.id);
+                  // Đảm bảo setFormDialogPhieuXuatKho nhận đúng detail, và log sau khi set xong
+                  setFormDialogPhieuXuatKho({ open: true, export: detail });
+                  console.log(detail);
+                  console.log(formDialogPhieuXuatKho);
+                }}
+              >
+                <IconFileTypePdf size={16} style={{ marginRight: 8 }} />
+                In phiếu xuất kho
+              </MenuItem>
+            )}
           {canUpdate && (
             <MenuItem
               onClick={() => {
@@ -830,7 +879,7 @@ export default function InventoryExportManagementPage() {
             {isEditMode ? "Cập nhật xuất kho" : "Tạo xuất kho mới"}
           </DialogTitle>
           <DialogContent sx={{ pt: 3, pb: 2 }}>
-            <Box sx={{ mb: 3, mt: 2 }}>
+            <Box>
               <Typography
                 variant="h6"
                 sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
@@ -1162,7 +1211,7 @@ export default function InventoryExportManagementPage() {
                       (detail) => detail.compartment_id === compartment.id
                     );
                     return (
-                      <Grid item xs={12} sm={6} md={4} key={compartment.id}>
+                      <Grid item size={{ xs: 12, sm: 6, md: 4 }} key={compartment.id}>
                         <Card
                           variant="outlined"
                           sx={{
@@ -1246,7 +1295,7 @@ export default function InventoryExportManagementPage() {
 
             {/* Chi tiết xuất kho */}
             {form.export_details.length > 0 && (
-              <Box sx={{ mb: 3 }}>
+              <Box sx={{ mb: 2 }}>
                 <Typography
                   variant="h6"
                   sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
@@ -1254,15 +1303,47 @@ export default function InventoryExportManagementPage() {
                   Chi tiết xuất kho
                 </Typography>
                 <TableContainer
-                  component={Paper}
-                  sx={{
-                    maxHeight: "300px",
-                    overflow: "auto",
-                    borderRadius: 2,
-                    border: "1px solid #e0e0e0",
-                  }}
                 >
-                  <Table size="small" stickyHeader>
+                  <Table
+                    size="small"
+                    stickyHeader
+                    sx={{
+                      mb: 2,
+                      minWidth: 650,
+                      border: (theme) =>
+                        `1px solid ${
+                          theme.palette.mode === "dark"
+                            ? theme.palette.divider
+                            : "#e0e0e0"
+                        }`,
+                      "& .MuiTableCell-root": {
+                        border: (theme) =>
+                          `1px solid ${
+                            theme.palette.mode === "dark"
+                              ? theme.palette.divider
+                              : "#e0e0e0"
+                          }`,
+                        p: "6px 16px 6px 8px",
+                        backgroundColor: (theme) =>
+                          theme.palette.background.paper,
+                        whiteSpace: "pre-line",
+                        wordBreak: "break-word",
+                        overflowWrap: "break-word",
+                      },
+                      "& .MuiTableHead-root .MuiTableCell-root": {
+                        fontWeight: 600,
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? theme.palette.background.default
+                            : "#f5f5f5",
+                        color: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? theme.palette.text.primary
+                            : "inherit",
+                        whiteSpace: "nowrap",
+                      },
+                    }}
+                  >
                     <TableHead>
                       <TableRow>
                         <TableCell sx={{ fontWeight: 600, minWidth: "60px" }}>
@@ -1462,101 +1543,122 @@ export default function InventoryExportManagementPage() {
                 <Typography
                   variant="h6"
                   sx={{ mb: 2, color: "#1976d2", mt: 2, fontWeight: 600 }}
-                >Thông tin chung
+                >
+                  Thông tin chung
                 </Typography>
                 <TableContainer sx={{ overflowX: "auto" }}>
-                <Table
-                  size="small"
-                  sx={{
-                    mb: 2,
-                    minWidth: 650, 
-                    border: "1px solid #e0e0e0",
-                    "& .MuiTableCell-root": {
-                      border: "1px solid #e0e0e0",
-                      p: "6px 16px 6px 8px",
-                      backgroundColor: "background.paper",
-                      whiteSpace: "nowrap", // giữ text 1 dòng
-                    },
-                    "& .MuiTableHead-root .MuiTableCell-root": {
-                      fontWeight: 600,
-                      backgroundColor: "#f5f5f5",
-                    },
-                  }}
-                >
-                  <TableHead>
-                    <TableRow>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Mã đơn hàng
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Mã xuất kho
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Ngày xuất kho
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Ca làm việc
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Chi nhánh
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Loại giao dịch
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Thẻ từ
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Phương tiện
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    <TableRow>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {detailDialog.export.order_no || "-"}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {detailDialog.export.export_code}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatDateOnly(detailDialog.export.export_date)}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {detailDialog.export.work_shift
-                          ? `Ca ${
-                              detailDialog.export.work_shift.shift_number
-                            } - ${new Date(
-                              detailDialog.export.work_shift.shift_date
-                            ).toLocaleDateString("vi-VN")}`
-                          : `Ca ${detailDialog.export.work_shift_id}`}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        Chi nhánh {detailDialog.export.branch_id}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {detailDialog.export.trans_type == 1
-                          ? "Xuất bộ"
-                          : "Xuất thủy"}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {detailDialog.export.magnetic_card?.card_code ||
-                          `Card${detailDialog.export.magnetic_card_id}`}
-                      </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {detailDialog.export.vehicle?.license_plate} -{" "}
-                        {detailDialog.export.vehicle?.driver_name ||
-                          "Không có tài xế"}
-                      </TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
+                  <Table
+                    size="medium"
+                    sx={{
+                      mb: 2,
+                      minWidth: 650,
+                      border: (theme) =>
+                        `1px solid ${
+                          theme.palette.mode === "dark"
+                            ? theme.palette.divider
+                            : "#e0e0e0"
+                        }`,
+                      "& .MuiTableCell-root": {
+                        border: (theme) =>
+                          `1px solid ${
+                            theme.palette.mode === "dark"
+                              ? theme.palette.divider
+                              : "#e0e0e0"
+                          }`,
+                        p: "6px 16px 6px 8px",
+                        backgroundColor: (theme) =>
+                          theme.palette.background.paper,
+                        whiteSpace: "pre-line",
+                        wordBreak: "break-word",
+                        overflowWrap: "break-word", 
+                      },
+                      "& .MuiTableHead-root .MuiTableCell-root": {
+                        fontWeight: 600,
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? theme.palette.background.default
+                            : "#f5f5f5",
+                        color: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? theme.palette.text.primary
+                            : "inherit",
+                        whiteSpace: "nowrap",
+                      },
+                    }}
+                  >
+                    <TableHead>
+                      <TableRow>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Mã đơn hàng
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Mã xuất kho
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Ngày xuất kho
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Ca làm việc
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Chi nhánh
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Loại giao dịch
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Thẻ từ
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Phương tiện
+                        </TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {detailDialog.export.order_no || "-"}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {detailDialog.export.export_code}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {formatDateOnly(detailDialog.export.export_date)}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {detailDialog.export.work_shift
+                            ? `Ca ${
+                                detailDialog.export.work_shift.shift_number
+                              } - ${new Date(
+                                detailDialog.export.work_shift.shift_date
+                              ).toLocaleDateString("vi-VN")}`
+                            : `Ca ${detailDialog.export.work_shift_id}`}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          Chi nhánh {detailDialog.export.branch_id}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {detailDialog.export.trans_type == 1
+                            ? "Xuất bộ"
+                            : "Xuất thủy"}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {detailDialog.export.magnetic_card?.card_code ||
+                            `Card${detailDialog.export.magnetic_card_id}`}
+                        </TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {detailDialog.export.vehicle?.license_plate} -{" "}
+                          {detailDialog.export.vehicle?.driver_name ||
+                            "Không có tài xế"}
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
                 </TableContainer>
               </Box>
-                  
 
               {/* Thông tin niêm phong */}
-              <Box sx={{ mb: 3 }}>
+              <Box sx={{ mb: 2 }}>
                 <Typography
                   variant="h6"
                   sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
@@ -1564,21 +1666,42 @@ export default function InventoryExportManagementPage() {
                   Thông tin niêm phong
                 </Typography>
                 <TableContainer sx={{ overflowX: "auto" }}>
-                <Table
-                    size="small"
+                  <Table
+                    size="medium"
                     sx={{
                       mb: 2,
-                      minWidth: 650, 
-                      border: "1px solid #e0e0e0",
+                      minWidth: 650,
+                      border: (theme) =>
+                        `1px solid ${
+                          theme.palette.mode === "dark"
+                            ? theme.palette.divider
+                            : "#e0e0e0"
+                        }`,
                       "& .MuiTableCell-root": {
-                        border: "1px solid #e0e0e0",
+                        border: (theme) =>
+                          `1px solid ${
+                            theme.palette.mode === "dark"
+                              ? theme.palette.divider
+                              : "#e0e0e0"
+                          }`,
                         p: "6px 16px 6px 8px",
-                        backgroundColor: "background.paper",
-                        whiteSpace: "nowrap", 
+                        backgroundColor: (theme) =>
+                          theme.palette.background.paper,
+                        whiteSpace: "pre-line",
+                        wordBreak: "break-word",
+                        overflowWrap: "break-word", 
                       },
                       "& .MuiTableHead-root .MuiTableCell-root": {
                         fontWeight: 600,
-                        backgroundColor: "#f5f5f5",
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? theme.palette.background.default
+                            : "#f5f5f5",
+                        color: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? theme.palette.text.primary
+                            : "inherit",
+                        whiteSpace: "nowrap",
                       },
                     }}
                   >
@@ -1614,7 +1737,7 @@ export default function InventoryExportManagementPage() {
                         </TableCell>
                       </TableRow>
                     </TableBody>
-                  </Table>   
+                  </Table>
                 </TableContainer>
               </Box>
 
@@ -1629,121 +1752,144 @@ export default function InventoryExportManagementPage() {
                       Chi tiết xuất kho
                     </Typography>
                     <TableContainer sx={{ overflowX: "auto" }}>
-                    <Table
-                      size="small"
-                      sx={{
-                        mb: 2,
-                        minWidth: 650, 
-                        border: "1px solid #e0e0e0",
-                        "& .MuiTableCell-root": {
-                          border: "1px solid #e0e0e0",
-                          p: "6px 16px 6px 8px",
-                          backgroundColor: "background.paper",
-                          whiteSpace: "nowrap", 
-                        },
-                        "& .MuiTableHead-root .MuiTableCell-root": {
-                          fontWeight: 600,
-                          backgroundColor: "#f5f5f5",
-                        },
-                      }}
-                    >
-                      <TableHead>
-                        <TableRow>
-                          <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            Ngăn xe
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            Sản phẩm
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            Trạng thái
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            Số lượng
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            Số lượng thực tế
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            Nhiệt độ
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            ACC trước
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            ACC sau
-                          </TableCell>
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {detailDialog.export.export_details.map(
-                          (detail, index) => {
-                            const getStatusText = (status) => {
-                              switch (status) {
-                                case 1:
-                                  return "Mới tạo";
-                                case 2:
-                                  return "Đang tiến hành";
-                                case 3:
-                                  return "Đã hoàn thành";
-                                default:
-                                  return "Không xác định";
-                              }
-                            };
+                      <Table
+                       size="medium"
+                       sx={{
+                         mb: 2,
+                         minWidth: 650,
+                         border: (theme) =>
+                           `1px solid ${
+                             theme.palette.mode === "dark"
+                               ? theme.palette.divider
+                               : "#e0e0e0"
+                           }`,
+                         "& .MuiTableCell-root": {
+                           border: (theme) =>
+                             `1px solid ${
+                               theme.palette.mode === "dark"
+                                 ? theme.palette.divider
+                                 : "#e0e0e0"
+                             }`,
+                           p: "6px 16px 6px 8px",
+                           backgroundColor: (theme) =>
+                             theme.palette.background.paper,
+                           whiteSpace: "pre-line",
+                           wordBreak: "break-word",
+                           overflowWrap: "break-word", 
+                         },
+                         "& .MuiTableHead-root .MuiTableCell-root": {
+                           fontWeight: 600,
+                           backgroundColor: (theme) =>
+                             theme.palette.mode === "dark"
+                               ? theme.palette.background.default
+                               : "#f5f5f5",
+                           color: (theme) =>
+                             theme.palette.mode === "dark"
+                               ? theme.palette.text.primary
+                               : "inherit",
+                           whiteSpace: "nowrap",
+                         },
+                       }}
+                      >
+                        <TableHead>
+                          <TableRow>
+                            <TableCell sx={{ fontWeight: 600 }}>STT</TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Ngăn xe
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Sản phẩm
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Trạng thái
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Số lượng
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Số lượng thực tế
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              Nhiệt độ
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              ACC trước
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              ACC sau
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {detailDialog.export.export_details.map(
+                            (detail, index) => {
+                              const getStatusText = (status) => {
+                                switch (status) {
+                                  case 1:
+                                    return "Mới tạo";
+                                  case 2:
+                                    return "Đang tiến hành";
+                                  case 3:
+                                    return "Đã hoàn thành";
+                                  default:
+                                    return "Không xác định";
+                                }
+                              };
 
-                            const getStatusColor = (status) => {
-                              switch (status) {
-                                case 1:
-                                  return "default";
-                                case 2:
-                                  return "warning";
-                                case 3:
-                                  return "success";
-                                default:
-                                  return "default";
-                              }
-                            };
+                              const getStatusColor = (status) => {
+                                switch (status) {
+                                  case 1:
+                                    return "default";
+                                  case 2:
+                                    return "warning";
+                                  case 3:
+                                    return "success";
+                                  default:
+                                    return "default";
+                                }
+                              };
 
-                            return (
-                              <TableRow key={index}>
-                                <TableCell>{index + 1}</TableCell>
-                                <TableCell>
-                                  Ngăn{" "}
-                                  {detailDialog.export.vehicle?.vehicle_compartments?.find(
-                                    (c) => c.id === detail.compartment_id
-                                  )?.slot_number || detail.compartment_id}
-                                </TableCell>
-                                <TableCell>
-                                  {products.find(
-                                    (p) => p.id === detail.product_id
-                                  )?.product_name ||
-                                    `Sản phẩm ${detail.product_id}`}
-                                </TableCell>
-                                <TableCell>
-                                  <Chip
-                                    label={getStatusText(detail.status)}
-                                    color={getStatusColor(detail.status)}
-                                    size="small"
-                                  />
-                                </TableCell>
-                                <TableCell>{detail.quantity}</TableCell>
-                                <TableCell>
-                                  {detail.quantity_actual || "-"}
-                                </TableCell>
-                                <TableCell>
-                                  {detail.temperature || "-"}
-                                </TableCell>
-                                <TableCell>
-                                  {detail.acc_before || "-"}
-                                </TableCell>
-                                <TableCell>{detail.acc_after || "-"}</TableCell>
-                              </TableRow>
-                            );
-                          }
-                        )}
-                      </TableBody>
-                    </Table>
+                              return (
+                                <TableRow key={index}>
+                                  <TableCell>{index + 1}</TableCell>
+                                  <TableCell>
+                                    Ngăn{" "}
+                                    {detailDialog.export.vehicle?.vehicle_compartments?.find(
+                                      (c) => c.id === detail.compartment_id
+                                    )?.slot_number || detail.compartment_id}
+                                  </TableCell>
+                                  <TableCell>
+                                    {products.find(
+                                      (p) => p.id === detail.product_id
+                                    )?.product_name ||
+                                      `Sản phẩm ${detail.product_id}`}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Chip
+                                      label={getStatusText(detail.status)}
+                                      color={getStatusColor(detail.status)}
+                                      size="small"
+                                    />
+                                  </TableCell>
+                                  <TableCell>{detail.quantity}</TableCell>
+                                  <TableCell>
+                                    {detail.quantity_actual || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {detail.temperature || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {detail.acc_before || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {detail.acc_after || "-"}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            }
+                          )}
+                        </TableBody>
+                      </Table>
                     </TableContainer>
                   </Box>
                 )}
@@ -1999,7 +2145,7 @@ export default function InventoryExportManagementPage() {
             >
               Hủy
             </Button>
-          
+
             <Button
               type="submit"
               variant="contained"
@@ -2013,7 +2159,6 @@ export default function InventoryExportManagementPage() {
             >
               {formLoading ? <CircularProgress size={20} /> : "In phiếu"}
             </Button>
-            
           </DialogActions>
         </form>
       </Dialog>
