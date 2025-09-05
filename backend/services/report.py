@@ -356,85 +356,69 @@ class ReportService:
             date_list.append(current_date)
             current_date += timedelta(days=1)
         
+        # Lấy tất cả sản phẩm
+        products_query = select(Product.id, Product.product_name, Product.color)
+        products_result = await self.db.execute(products_query)
+        all_products = {row.id: {'name': row.product_name, 'color': row.color or '#1976d2'} for row in products_result}
+        
         # Lấy tổng nhập theo sản phẩm và ngày
         import_query = select(
             ImportDetail.product_id,
-            Product.product_name,
-            Product.color,
             func.date(InventoryImport.import_date).label('date'),
             func.coalesce(func.sum(ImportDetail.ltt), 0).label('total_import')
         ).join(
             InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
-        ).join(
-            Product, ImportDetail.product_id == Product.id
         ).where(
             and_(
                 func.date(InventoryImport.import_date) >= start_date,
                 func.date(InventoryImport.import_date) <= end_date,
                 ImportDetail.ltt.isnot(None)
             )
-        ).group_by(ImportDetail.product_id, Product.product_name, Product.color, func.date(InventoryImport.import_date))
+        ).group_by(ImportDetail.product_id, func.date(InventoryImport.import_date))
         
         import_result = await self.db.execute(import_query)
         import_data = {}
         for row in import_result:
             key = (row.product_id, row.date)
-            import_data[key] = {
-                'product_name': row.product_name,
-                'color_code': row.color or '#1976d2',
-                'quantity': float(row.total_import)
-            }
+            import_data[key] = float(row.total_import)
         
         # Lấy tổng xuất theo sản phẩm và ngày
         export_query = select(
             ExportDetail.product_id,
-            Product.product_name,
-            Product.color,
             func.date(InventoryExport.export_date).label('date'),
             func.coalesce(func.sum(ExportDetail.quantity_actual), 0).label('total_export')
         ).join(
             InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
-        ).join(
-            Product, ExportDetail.product_id == Product.id
         ).where(
             and_(
                 func.date(InventoryExport.export_date) >= start_date,
                 func.date(InventoryExport.export_date) <= end_date,
                 ExportDetail.quantity_actual.isnot(None)
             )
-        ).group_by(ExportDetail.product_id, Product.product_name, Product.color, func.date(InventoryExport.export_date))
+        ).group_by(ExportDetail.product_id, func.date(InventoryExport.export_date))
         
         export_result = await self.db.execute(export_query)
         export_data = {}
         for row in export_result:
             key = (row.product_id, row.date)
-            export_data[key] = {
-                'product_name': row.product_name,
-                'color_code': row.color or '#d32f2f',
-                'quantity': float(row.total_export)
-            }
+            export_data[key] = float(row.total_export)
         
-        # Lấy tất cả sản phẩm có hoạt động nhập/xuất
-        all_product_dates = set(import_data.keys()) | set(export_data.keys())
-        
-        # Tạo danh sách thống kê theo sản phẩm và ngày
+        # Tạo danh sách thống kê theo sản phẩm và ngày - đảm bảo có đủ 7 ngày
         stats_items = []
         
-        for product_id, current_date in all_product_dates:
-            import_info = import_data.get((product_id, current_date), {'product_name': '', 'color_code': '#1976d2', 'quantity': 0.0})
-            export_info = export_data.get((product_id, current_date), {'product_name': '', 'color_code': '#d32f2f', 'quantity': 0.0})
-            
-            # Lấy tên sản phẩm từ import hoặc export data
-            product_name = import_info['product_name'] or export_info['product_name']
-            color_code = import_info['color_code'] or export_info['color_code']
-            
-            stats_items.append(ProductDailyStatsItem(
-                product_id=product_id,
-                product_name=product_name,
-                product_color=color_code,
-                date=current_date,
-                import_quantity=import_info['quantity'],
-                export_quantity=export_info['quantity']
-            ))
+        for product_id, product_info in all_products.items():
+            # Tạo record cho tất cả 7 ngày
+            for current_date in date_list:
+                import_qty = import_data.get((product_id, current_date), 0.0)
+                export_qty = export_data.get((product_id, current_date), 0.0)
+                
+                stats_items.append(ProductDailyStatsItem(
+                    product_id=product_id,
+                    product_name=product_info['name'],
+                    product_color=product_info['color'],
+                    date=current_date,
+                    import_quantity=import_qty,
+                    export_quantity=export_qty
+                ))
         
         return WeeklyStatsResponse(data=stats_items)
