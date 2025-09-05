@@ -13,6 +13,7 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import UserTableTemplate from "./UserTableTemplate";
 import UserFormDialog from "./UserFormDialog";
+import { Card } from "@mui/material";
 
 export default function UserManagementPage() {
   const [openForm, setOpenForm] = useState(false);
@@ -44,25 +45,33 @@ export default function UserManagementPage() {
   const canDelete = useHasPermission("user", "delete");
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={3}
-      >
-        <Typography variant="h4" fontWeight={700} color="primary.main">
-          Quản lý người dùng
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-          disabled={!canCreate}
-        >
-          Thêm người dùng
-        </Button>
-      </Stack>
+    <Box>
+        <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ minHeight: 64 }}
+          >
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="primary.main"
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Quản lý người dùng
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={!canCreate}
+              sx={{ display: "flex", alignItems: "center", height: "100%" }}
+            >
+              Thêm người dùng
+            </Button>
+          </Stack>
+        </Card>
       <UserTableTemplate
         reload={reload}
         onEdit={handleEdit}
