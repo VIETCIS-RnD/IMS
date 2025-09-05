@@ -187,7 +187,7 @@ export default function SupplierManagementPage() {
   const canSubmit = isEditMode ? canUpdate : canCreate;
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 3 } }}>
+    <Box>
     
         <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
           <Stack

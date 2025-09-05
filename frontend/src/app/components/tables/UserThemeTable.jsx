@@ -15,7 +15,44 @@ import { IconDotsVertical } from "@tabler/icons-react";
 export default function UserThemeTable({ rows, loading, onMenuClick }) {
   return (
     <TableContainer>
-      <Table sx={{ minWidth: 750 }} size="medium">
+      <Table
+        size="medium"
+        sx={{
+          mb: 2,
+          minWidth: 750,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark"
+                ? theme.palette.divider
+                : "#e0e0e0"
+            }`,
+          "& .MuiTableCell-root": {
+            border: (theme) =>
+              `1px solid ${
+                theme.palette.mode === "dark"
+                  ? theme.palette.divider
+                  : "#e0e0e0"
+              }`,
+            p: "6px 16px 6px 8px",
+            backgroundColor: (theme) =>
+              theme.palette.background.paper,
+            whiteSpace: "pre-line",
+            wordBreak: "break-word",
+            overflowWrap: "break-word", 
+          },
+          "& .MuiTableHead-root .MuiTableCell-root": {
+            fontWeight: 600,
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? theme.palette.background.default
+                : "#f5f5f5",
+            color: (theme) =>
+              theme.palette.mode === "dark"
+                ? theme.palette.text.primary
+                : "inherit",
+            whiteSpace: "nowrap",
+          },
+        }}>
         <TableHead>
           <TableRow>
             <TableCell>ID</TableCell>
