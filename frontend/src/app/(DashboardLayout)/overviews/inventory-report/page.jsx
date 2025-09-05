@@ -422,16 +422,16 @@ const InventoryReport = () => {
                         : ""}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {item.opening_balance}
+                      {item.opening_balance ? Number(item.opening_balance).toLocaleString("vi-VN") : "0"}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {item.import_quantity}
+                      {item.import_quantity ? Number(item.import_quantity).toLocaleString("vi-VN") : "0"}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {item.export_quantity}
+                      {item.export_quantity ? Number(item.export_quantity).toLocaleString("vi-VN") : "0"}
                     </TableCell>
                     <TableCell sx={{ textAlign: "center" }}>
-                      {item.ending_balance}
+                      {item.ending_balance ? Number(item.ending_balance).toLocaleString("vi-VN") : "0"}
                     </TableCell>
                   </TableRow>
                 ))}
