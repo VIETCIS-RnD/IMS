@@ -78,24 +78,25 @@ class DailyBalanceService:
 
     async def _get_opening_balance(self, balance_date: date, product_id: int, branch_id: int) -> float:
         """
-        Lấy tồn kho đầu ngày từ bảng daily_balance cho một mặt hàng cụ thể và chi nhánh cụ thể
+        Quy tắc:
+        - Nếu có tồn kho ban đầu (effective_date ≤ balance_date) và ngày hiệu lực của nó
+          mới hơn mọi daily balance trước đó → dùng tồn đầu + phát sinh từ ngày hiệu lực.
+        - Nếu không thoả điều kiện trên nhưng có daily balance trước đó → dùng closing của ngày đó.
+        - Nếu không có cả hai → tính lịch sử (tổng nhập − tổng xuất) từ đầu.
         """
-        # Tìm record gần nhất trước ngày này cho product này và branch này
-        query = select(DailyInventoryBalance.closing_balance).where(
+        # Daily balance gần nhất trước ngày cần tính
+        latest_daily_q = select(DailyInventoryBalance).where(
             and_(
                 DailyInventoryBalance.balance_date < balance_date,
                 DailyInventoryBalance.product_id == product_id,
-                DailyInventoryBalance.branch_id == branch_id
+                DailyInventoryBalance.branch_id == branch_id,
             )
         ).order_by(DailyInventoryBalance.balance_date.desc()).limit(1)
 
-        result = await self.db.execute(query)
-        balance = result.scalar_one_or_none()
-        
-        if balance is not None:
-            return float(balance)
+        latest_daily_rs = await self.db.execute(latest_daily_q)
+        latest_daily = latest_daily_rs.scalar_one_or_none()
 
-        # Nếu không có record trước đó, thử lấy tồn kho ban đầu
+        # Tồn kho ban đầu gần nhất
         initial_query = select(InitialInventory).where(
             and_(
                 InitialInventory.product_id == product_id,
@@ -107,7 +108,11 @@ class DailyBalanceService:
         initial_result = await self.db.execute(initial_query)
         initial_record = initial_result.scalar_one_or_none()
 
-        if initial_record is not None:
+        # Ưu tiên tồn kho ban đầu nếu mới hơn mọi daily balance trước đó
+        if initial_record is not None and (
+            latest_daily is None
+            or initial_record.effective_date > latest_daily.balance_date
+        ):
             effective_date = initial_record.effective_date
 
             # Tính phát sinh từ ngày hiệu lực đến trước balance_date
@@ -147,7 +152,11 @@ class DailyBalanceService:
 
             return float(initial_record.initial_quantity) + total_import_since_initial - total_export_since_initial
 
-        # Nếu cũng không có tồn đầu, tính từ đầu lịch sử (tổng nhập - tổng xuất)
+        # Nếu không dùng tồn đầu kỳ, dùng closing của daily balance gần nhất nếu có
+        if latest_daily is not None:
+            return float(latest_daily.closing_balance)
+
+        # Nếu không có cả hai, tính từ đầu lịch sử
         return await self._calculate_historical_balance(balance_date, product_id, branch_id)
 
     async def _calculate_historical_balance(self, balance_date: date, product_id: int, branch_id: int) -> float:
