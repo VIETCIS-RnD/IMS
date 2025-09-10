@@ -8,7 +8,8 @@ from database.models import (
     Customer,
     Supplier,
     Vehicle,
-    MagneticCard
+    MagneticCard,
+    DailyInventoryBalance
 )
 
 from datetime import datetime, timedelta, date
@@ -331,13 +332,53 @@ class ReportService:
         total_magnetic_card = await self.db.execute(select(func.count(MagneticCard.id)))
         total_magnetic_card = total_magnetic_card.scalar_one()
         
+        # Lấy tổng số phiếu nhập
+        total_import_orders = await self.db.execute(select(func.count(InventoryImport.id)))
+        total_import_orders = total_import_orders.scalar_one()
+        
+        # Lấy tổng số phiếu xuất
+        total_export_orders = await self.db.execute(select(func.count(InventoryExport.id)))
+        total_export_orders = total_export_orders.scalar_one()
+        
+        # Lấy tổng số lượng nhập (lít)
+        total_import_quantity_result = await self.db.execute(
+            select(func.coalesce(func.sum(ImportDetail.ltt), 0))
+            .where(ImportDetail.ltt.isnot(None))
+        )
+        total_import_quantity = float(total_import_quantity_result.scalar_one())
+        
+        # Lấy tổng số lượng xuất (lít)
+        total_export_quantity_result = await self.db.execute(
+            select(func.coalesce(func.sum(ExportDetail.quantity_actual), 0))
+            .where(ExportDetail.quantity_actual.isnot(None))
+        )
+        total_export_quantity = float(total_export_quantity_result.scalar_one())
+        
+        # Tính tồn kho hiện tại từ DailyInventoryBalance (lấy closing_balance của ngày gần nhất)
+        latest_balance_query = select(
+            func.coalesce(func.sum(DailyInventoryBalance.closing_balance), 0)
+        ).where(
+            DailyInventoryBalance.balance_date == select(
+                func.max(DailyInventoryBalance.balance_date)
+            ).where(
+                DailyInventoryBalance.balance_date.isnot(None)
+            )
+        )
+        total_inventory_result = await self.db.execute(latest_balance_query)
+        total_inventory = float(total_inventory_result.scalar_one())
+        
         return OverviewReportResponse(
             total_product=total_product,
             total_tank=total_tank,
             total_customer=total_customer,
             total_supplier=total_supplier,
             total_vehicle=total_vehicle,
-            total_magnetic_card=total_magnetic_card
+            total_magnetic_card=total_magnetic_card,
+            total_import_orders=total_import_orders,
+            total_export_orders=total_export_orders,
+            total_import_quantity=total_import_quantity,
+            total_export_quantity=total_export_quantity,
+            total_inventory=total_inventory
         )
 
     async def get_weekly_stats(self) -> WeeklyStatsResponse:

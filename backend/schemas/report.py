@@ -98,3 +98,8 @@ class OverviewReportResponse(BaseModel):
     total_supplier: int
     total_vehicle: int
     total_magnetic_card: int
+    total_import_orders: int
+    total_export_orders: int
+    total_import_quantity: float
+    total_export_quantity: float
+    total_inventory: float

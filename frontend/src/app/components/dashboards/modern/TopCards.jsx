@@ -2,21 +2,19 @@
 import { Box, CardContent, Grid, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
-import PropaneTankOutlinedIcon from "@mui/icons-material/PropaneTankOutlined";
-import HailOutlinedIcon from "@mui/icons-material/HailOutlined";
-import EmojiPeopleOutlinedIcon from "@mui/icons-material/EmojiPeopleOutlined";
-import DirectionsBoatOutlinedIcon from "@mui/icons-material/DirectionsBoatOutlined";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
+import AssignmentIcon from "@mui/icons-material/Assignment";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import TrendingDownIcon from "@mui/icons-material/TrendingDown";
+import InventoryIcon from "@mui/icons-material/Inventory";
 
 const TopCards = () => {
   const [overviewReport, setOverviewReport] = useState({
-    total_product: 0,
-    total_tank: 0,
-    total_customer: 0,
-    total_supplier: 0,
-    total_vehicle: 0,
-    total_magnetic_card: 0,
+    total_import_orders: 0,
+    total_export_orders: 0,
+    total_import_quantity: 0,
+    total_export_quantity: 0,
+    total_inventory: 0,
   });
 
   const fetchOverviewReport = async () => {
@@ -35,23 +33,23 @@ const TopCards = () => {
       <Grid
         size={{
           xs: 12,
-          sm: 4,
-          lg: 2,
+          sm: 6,
+          lg: 2.4,
         }}
       >
         <Box bgcolor={"primary.light"} textAlign="center">
           <CardContent>
-            <Inventory2OutlinedIcon fontSize="large" color="primary" />
+            <AssignmentIcon fontSize="large" color="primary" />
             <Typography
               color={"primary"}
               mt={1}
               variant="subtitle1"
               fontWeight={600}
             >
-              Sản phẩm
+              Tổng phiếu nhập
             </Typography>
             <Typography color={"primary"} variant="h4" fontWeight={600}>
-              {overviewReport.total_product}
+              {overviewReport.total_import_orders}
             </Typography>
           </CardContent>
         </Box>
@@ -59,23 +57,23 @@ const TopCards = () => {
       <Grid
         size={{
           xs: 12,
-          sm: 4,
-          lg: 2,
+          sm: 6,
+          lg: 2.4,
         }}
       >
         <Box bgcolor={"primary.light"} textAlign="center">
           <CardContent>
-            <HailOutlinedIcon fontSize="large" color="secondary" />
+            <AssignmentOutlinedIcon fontSize="large" color="secondary" />
             <Typography
               color={"secondary"}
               mt={1}
               variant="subtitle1"
               fontWeight={600}
             >
-              Khách hàng
+              Tổng phiếu xuất
             </Typography>
             <Typography color={"secondary"} variant="h4" fontWeight={600}>
-              {overviewReport.total_customer}
+              {overviewReport.total_export_orders}
             </Typography>
           </CardContent>
         </Box>
@@ -83,72 +81,23 @@ const TopCards = () => {
       <Grid
         size={{
           xs: 12,
-          sm: 4,
-          lg: 2,
+          sm: 6,
+          lg: 2.4,
         }}
       >
         <Box bgcolor={"primary.light"} textAlign="center">
           <CardContent>
-            <EmojiPeopleOutlinedIcon fontSize="large" color="info" />
-            <Typography
-              color={"info"}
-              mt={1}
-              variant="subtitle1"
-              fontWeight={600}
-            >
-              Nhà cung cấp
-            </Typography>
-            <Typography color={"info"} variant="h4" fontWeight={600}>
-              {overviewReport.total_supplier}
-            </Typography>
-          </CardContent>
-        </Box>
-      </Grid>
-      <Grid
-        size={{
-          xs: 12,
-          sm: 4,
-          lg: 2,
-        }}
-      >
-        <Box bgcolor={"primary.light"} textAlign="center">
-          <CardContent>
-            <PropaneTankOutlinedIcon fontSize="large" color="warning" />
-            <Typography
-              color={"warning"}
-              mt={1}
-              variant="subtitle1"
-              fontWeight={600}
-            >
-              Bồn chứa
-            </Typography>
-            <Typography color={"warning"} variant="h4" fontWeight={600}>
-              {overviewReport.total_tank}
-            </Typography>
-          </CardContent>
-        </Box>
-      </Grid>
-
-      <Grid
-        size={{
-          xs: 12,
-          sm: 4,
-          lg: 2,
-        }}
-      >
-        <Box bgcolor={"primary.light"} textAlign="center">
-          <CardContent>
-            <DirectionsBoatOutlinedIcon fontSize="large" color="success" />
+            <TrendingUpIcon fontSize="large" color="success" />
             <Typography
               color={"success"}
               mt={1}
               variant="subtitle1"
               fontWeight={600}
             >
-              Phương tiện
+              Tổng nhập (lít)
             </Typography>
             <Typography color={"success"} variant="h4" fontWeight={600}>
-              {overviewReport.total_vehicle}
+              {overviewReport.total_import_quantity.toLocaleString("vi-VN")}
             </Typography>
           </CardContent>
         </Box>
@@ -156,23 +105,47 @@ const TopCards = () => {
       <Grid
         size={{
           xs: 12,
-          sm: 4,
-          lg: 2,
+          sm: 6,
+          lg: 2.4,
         }}
       >
         <Box bgcolor={"primary.light"} textAlign="center">
           <CardContent>
-            <CreditCardOutlinedIcon fontSize="large" color="error" />
+            <TrendingDownIcon fontSize="large" color="warning" />
             <Typography
-              color={"error"}
+              color={"warning"}
               mt={1}
               variant="subtitle1"
               fontWeight={600}
             >
-              Thẻ từ
+              Tổng xuất (lít)
             </Typography>
-            <Typography color={"error"} variant="h4" fontWeight={600}>
-              {overviewReport.total_magnetic_card}
+            <Typography color={"warning"} variant="h4" fontWeight={600}>
+              {overviewReport.total_export_quantity.toLocaleString("vi-VN")}
+            </Typography>
+          </CardContent>
+        </Box>
+      </Grid>
+      <Grid
+        size={{
+          xs: 12,
+          sm: 6,
+          lg: 2.4,
+        }}
+      >
+        <Box bgcolor={"primary.light"} textAlign="center">
+          <CardContent>
+            <InventoryIcon fontSize="large" color="info" />
+            <Typography
+              color={"info"}
+              mt={1}
+              variant="subtitle1"
+              fontWeight={600}
+            >
+              Tồn kho (lít)
+            </Typography>
+            <Typography color={"info"} variant="h4" fontWeight={600}>
+              {overviewReport.total_inventory.toLocaleString("vi-VN")}
             </Typography>
           </CardContent>
         </Box>
