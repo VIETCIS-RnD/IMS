@@ -123,7 +123,7 @@ const Header = () => {
             height={40}
             style={{ marginRight: "10px" }}
           />
-          <Language />
+          {/* <Language /> */}
           {/* <Cart /> */}
 
           <IconButton size="large" color="inherit">
