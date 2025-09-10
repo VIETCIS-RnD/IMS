@@ -145,27 +145,6 @@ export default function InitialInventoryPage() {
     }
   };
 
-  const exportCsv = () => {
-    const headers = ["ID","Sản phẩm","Chi nhánh","Ngày hiệu lực","Tồn ban đầu","Ghi chú"];
-    const lines = rows.map((r) => [
-      r.id,
-      JSON.stringify(getProductName(r.product_id)),
-      JSON.stringify(getBranchName(r.branch_id)),
-      (r.effective_date || "").toString().slice(0,10),
-      r.initial_quantity,
-      JSON.stringify(r.note || ""),
-    ].join(","));
-    const csv = [headers.join(","), ...lines].join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `initial_inventory_${new Date().toISOString().slice(0,10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -221,7 +200,6 @@ export default function InitialInventoryPage() {
                 <MenuItem key={p.id} value={p.id}>{p.product_name}</MenuItem>
               ))}
             </TextField>
-            <Button variant="outlined" onClick={exportCsv} sx={{ mr: 1 }}>Xuất CSV</Button>
             <Button variant="contained" startIcon={<AddIcon />} onClick={handleAdd}>Thêm</Button>
           </Stack>
         </Stack>

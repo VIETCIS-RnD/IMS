@@ -316,6 +316,16 @@ const ExportReport = () => {
             </Grid>
             <Grid item size={{xs: 12}}>
               <div style={{ display: "flex", justifyContent: "flex-end"}}>
+              {dataReport?.items && dataReport.items.length > 0 && (
+                <Button
+                  variant="outlined"
+                  onClick={exportReport}
+                  disabled={loadingExport}
+                  sx={{ mr: 1 }}
+                >
+                  {loadingExport ? "Đang xuất..." : "Xuất Excel"}
+                </Button>
+              )}
               <Button
                 variant="contained"
                 onClick={showReport}
@@ -323,16 +333,6 @@ const ExportReport = () => {
               >
                 {loading ? "Đang tải..." : "Xem báo cáo"}
               </Button>
-              {dataReport?.items && dataReport.items.length > 0 && (
-                <Button
-                  variant="outlined"
-                  onClick={exportReport}
-                  disabled={loadingExport}
-                  sx={{ ml: 1 }}
-                >
-                  {loadingExport ? "Đang xuất..." : "Xuất Excel"}
-                </Button>
-              )}
               </div>
             </Grid>
           </Grid>
