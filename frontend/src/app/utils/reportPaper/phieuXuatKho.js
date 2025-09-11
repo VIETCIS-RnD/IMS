@@ -9,7 +9,7 @@ export function generatePhieuXuatKhoHTML(dataExport) {
     <style>
       @page {
         size: A4;
-        margin: 8mm 0mm 8mm 0mm;
+        margin: 8mm 5mm 8mm 5mm;
       }
       body {
         font-family: "Times New Roman", Times, serif;

@@ -5,11 +5,11 @@ export function generateMauNiemPhongHTML() {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Biên bản lấy mẫu, niêm phong, bàn giao mẫu</title>
+    <title>Biên bản lấy mẫu, niêm phong, bàn giao mẫu, hẹ hẹ</title>
     <style>
       @page {
         size: A4;
-        margin: 8mm 0mm 8mm 0mm;
+        margin: 8mm 5mm 8mm 5mm;
       }
       body {
         font-family: "Times New Roman", Times, serif;
@@ -135,44 +135,13 @@ export function generateMauNiemPhongHTML() {
       .small-note {
         font-size: 12px;
       }
-    @page {
-  /* Một số trình duyệt hỗ trợ: */
-  @top-left { content: none }
-  @top-center { content: none }
-  @top-right { content: none }
-  @bottom-left { content: none }
-  @bottom-center { content: none }
-  @bottom-right { content: none }
-}
-             /* Printable friendly */
-       @media print {
-         .container {
-           padding: 0;
-         }
-         /* Đảm bảo in với đồ họa nền */
-         * {
-           -webkit-print-color-adjust: exact !important;
-           color-adjust: exact !important;
-           print-color-adjust: exact !important;
-         }
-         /* Giữ nguyên màu sắc khi in */
-         .title-box {
-           color: #d40000 !important;
-         }
-         .blue {
-           color: #1e5dc7 !important;
-         }
-         .location {
-           color: #1e5dc7 !important;
-         }
-         /* Giữ nguyên border và background */
-         table, th, td {
-           border: 1px solid #000 !important;
-         }
-         .header-table td {
-           border: 1px solid #000 !important;
-         }
-       }
+
+      /* Printable friendly */
+      @media print {
+        .container {
+          padding: 0;
+        }
+      }
       table {
         width: 100%;
         border-collapse: collapse;
@@ -197,17 +166,18 @@ export function generateMauNiemPhongHTML() {
     }
     .footer {
       font-size: 12px;
-      text-align: center;
+      
     }
     </style>
   </head>
   <body>
-    <div class="container" id="mauNiemPhong">
+    <div class="container">
       <!-- Header table similar to image -->
       <table class="header-table">
         <tr>
           <td style="width: 120px; text-align: center; padding: 8px">
             <!-- Placeholder logo -->
+            <img src="/images/logos/petimex-logo.png" alt="Logo" style="width: 100%; height: 80px; margin-top: 10px;">
           </td>
           <td style="text-align: center; padding: 6px">
             <div class="title-box">
@@ -259,11 +229,22 @@ export function generateMauNiemPhongHTML() {
       <div class="form">
         <ol>
           <li>
-            Tên, loại xăng dầu:
-            <div class="fields" style="margin-top: 6px">
-              <label><span class="checkbox"></span> Xăng E5 RON92-II</label>
-              <label><span class="checkbox"></span> Xăng RON95-III</label>
-              <label><span class="checkbox"></span> Dầu DO 0,05S</label>
+            <div style="display: flex; align-items: flex-start;">
+              <span style="display: inline-block; min-width: 160px; margin-top: 6px;">Tên, loại xăng dầu:</span>
+              <div class="fields" style="margin-top: 6px; display: flex; gap: 16px;">
+                <label style="display: flex; align-items: center; gap: 6px;">
+                  <span class="checkbox"></span>
+                  Xăng E5 RON92-II
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px;">
+                  <span class="checkbox"></span>
+                  Xăng RON95-III
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px;">
+                  <span class="checkbox"></span>
+                  Dầu DO 0,05S
+                </label>
+              </div>
             </div>
           </li>
           <li>
@@ -271,29 +252,26 @@ export function generateMauNiemPhongHTML() {
             <span class="dot-line short-dot"></span>
           </li>
           <li>
-            Phương pháp lấy mẫu:
-            <div style="margin-top: 6px">
-              <label
-                ><span class="checkbox"></span> Lấy mẫu tại vị trí cấp
-                phát</label
-              >
-              <label style="margin-left: 11px"
-                >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
-                  class="checkbox"
-                ></span>
-                Lấy mẫu di động</label
-              >
-            </div>
-            <div style="margin-top: 6px">
-              <label
-                ><span class="checkbox"></span> Lấy mẫu bằng dụng cụ MMC</label
-              >
-              <label style="margin-left: 10px"
-                >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
-                  class="checkbox"
-                ></span>
-                Lấy mẫu cục bộ</label
-              >
+            <div style="display: flex; align-items: flex-start;">
+              <span style="display: inline-block; min-width: 160px;">Phương pháp lấy mẫu:</span>
+              <div style="flex: 1;">
+                <div style="display: flex; gap: 32px;">
+                  <label style="display: flex; align-items: center; gap: 6px;">
+                    <span class="checkbox"></span> Lấy mẫu tại vị trí cấp phát
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; margin-left: 20px;">
+                    <span class="checkbox"></span> Lấy mẫu di động
+                  </label>
+                </div>
+                <div style="display: flex; gap: 32px; margin-top: 6px;">
+                  <label style="display: flex; align-items: center; gap: 6px;">
+                    <span class="checkbox"></span> Lấy mẫu bằng dụng cụ MMC
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px;">
+                    <span class="checkbox"></span> Lấy mẫu cục bộ
+                  </label>
+                </div>
+              </div>
             </div>
           </li>
           <li>
@@ -317,14 +295,22 @@ export function generateMauNiemPhongHTML() {
             </div>
           </li>
           <li>
-            Số niêm phong trên phương tiện vận chuyển:
-            <div style="margin-top: 6px">
-              <span class="dot-line short-dot"></span> Niêm chì
-            </div>
-            <div style="margin-top: 6px">
-              <span class="dot-line short-dot"></span> Niêm nhựa: (từ
-              <span class="dot-line short-dot"></span> đến
-              <span class="dot-line short-dot"></span> )
+            <div style="display: flex; align-items: flex-start;">
+              <span style="display: inline-block; min-width: 260px; margin-right: 10px;">Số niêm phong trên phương tiện vận chuyển:</span>
+              <div style="flex: 1;">
+                <div style="display: flex;">
+                  <span class="dot-line short-dot" style="min-width: 120px; margin-bottom: 3px;"></span>
+                  <span style="margin-left: 8px;">Niêm chì</span>
+                </div>
+                <div style="display: flex;">
+                  <span class="dot-line short-dot" style="min-width: 120px; margin-bottom: 3px;"></span>
+                  <span style="margin-left: 8px;">Niêm nhựa: (từ</span>
+                  <span class="dot-line short-dot" style="min-width: 60px; margin: 0 4px; margin-bottom: 3px;"></span>
+                  <span>đến</span>
+                  <span class="dot-line short-dot" style="min-width: 60px; margin: 0 4px; margin-bottom: 3px;"></span>
+                  <span>)</span>
+                </div>
+              </div>
             </div>
           </li>
           <li>
@@ -412,7 +398,6 @@ export function generateMauNiemPhongHTML() {
         <i>Lần ban hành: 02</i>
         <i>Ngày ban hành: 31/07/2021</i>
       </div>
-    </div>
     </div>
   </body>
 </html>
