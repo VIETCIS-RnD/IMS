@@ -1,3 +1,4 @@
+import { imageLogoPetimexBase64 } from "../imageBase64";
 export function generateMauNiemPhongHTML() {
   return `
 <!DOCTYPE html>
@@ -177,7 +178,7 @@ export function generateMauNiemPhongHTML() {
         <tr>
           <td style="width: 120px; text-align: center; padding: 8px">
             <!-- Placeholder logo -->
-            <img src="/images/logos/petimex-logo.png" alt="Logo" style="width: 100%; height: 80px; margin-top: 10px;">
+            <img src="${imageLogoPetimexBase64}" alt="Logo" style="width: 100%; height: 80px; margin-top: 10px;">
           </td>
           <td style="text-align: center; padding: 6px">
             <div class="title-box">
@@ -404,47 +405,50 @@ export function generateMauNiemPhongHTML() {
   `;
 }
 
-export function createMauNiemPhongIframe(containerId, width = '100%', height = '800px') {
+export function createMauNiemPhongIframe(
+  containerId,
+  width = "100%",
+  height = "800px"
+) {
   const htmlContent = generateMauNiemPhongHTML();
-  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const blob = new Blob([htmlContent], { type: "text/html" });
   const url = URL.createObjectURL(blob);
-  
+
   let container = document.getElementById(containerId);
   if (!container) {
-    container = document.createElement('div');
+    container = document.createElement("div");
     container.id = containerId;
-    container.style.width = '100%';
-    container.style.minHeight = '600px';
-    container.style.display = 'none';
+    container.style.width = "100%";
+    container.style.minHeight = "600px";
+    container.style.display = "none";
     document.body.appendChild(container);
   }
-  
+
   // Clear container
-  container.innerHTML = '';
-  
+  container.innerHTML = "";
+
   // Create iframe
-  const iframe = document.createElement('iframe');
+  const iframe = document.createElement("iframe");
   iframe.src = url;
   iframe.width = width;
   iframe.height = height;
-  iframe.style.border = '1px solid #ccc';
-  iframe.style.borderRadius = '4px';
-  
+  iframe.style.border = "1px solid #ccc";
+  iframe.style.borderRadius = "4px";
+
   container.appendChild(iframe);
-  
+
   // Clean up URL when iframe is removed
-  iframe.onload = function() {
+  iframe.onload = function () {
     // Khi iframe đã load xong, gọi lệnh in luôn
     iframe.contentWindow.print();
     // Sau khi in xong, xóa iframe và giải phóng URL
-    iframe.contentWindow.onafterprint = function() {
+    iframe.contentWindow.onafterprint = function () {
       if (container.parentNode) {
         container.parentNode.removeChild(container);
       }
       URL.revokeObjectURL(url);
     };
   };
-  
+
   return iframe;
 }
-
