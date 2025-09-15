@@ -882,7 +882,7 @@ export default function InventoryExportManagementPage() {
             <Box>
               <Typography
                 variant="h6"
-                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
               >
                 Thông tin chung
               </Typography>
@@ -1117,7 +1117,7 @@ export default function InventoryExportManagementPage() {
             <Box sx={{ mb: 3 }}>
               <Typography
                 variant="h6"
-                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
               >
                 Thông tin niêm phong
               </Typography>
@@ -1200,7 +1200,7 @@ export default function InventoryExportManagementPage() {
             <Box sx={{ mb: 3 }}>
               <Typography
                 variant="h6"
-                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
               >
                 Chọn ngăn xe để xuất kho
               </Typography>
@@ -1216,16 +1216,24 @@ export default function InventoryExportManagementPage() {
                           variant="outlined"
                           sx={{
                             borderRadius: 2,
-                            border: isSelected
-                              ? "2px solid #1976d2"
-                              : "1px solid #e3f2fd",
-                            backgroundColor: isSelected ? "#e3f2fd" : "#fafbfc",
+                            border: (theme) => isSelected
+                              ? `2px solid ${theme.palette.primary.main}`
+                              : `1px solid ${theme.palette.divider}`,
+                            backgroundColor: (theme) => isSelected 
+                              ? theme.palette.mode === "dark" 
+                                ? theme.palette.primary.dark + "20"
+                                : theme.palette.primary.light + "20"
+                              : theme.palette.background.paper,
                             cursor: "pointer",
                             "&:hover": {
-                              borderColor: "#1976d2",
-                              backgroundColor: isSelected
-                                ? "#bbdefb"
-                                : "#f8f9fa",
+                              borderColor: (theme) => theme.palette.primary.main,
+                              backgroundColor: (theme) => isSelected
+                                ? theme.palette.mode === "dark"
+                                  ? theme.palette.primary.dark + "30"
+                                  : theme.palette.primary.light + "30"
+                                : theme.palette.mode === "dark"
+                                  ? theme.palette.background.default
+                                  : theme.palette.grey[50],
                             },
                           }}
                           onClick={(e) => {
@@ -1298,7 +1306,7 @@ export default function InventoryExportManagementPage() {
               <Box sx={{ mb: 2 }}>
                 <Typography
                   variant="h6"
-                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                  sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
                 >
                   Chi tiết xuất kho
                 </Typography>
@@ -1542,7 +1550,7 @@ export default function InventoryExportManagementPage() {
               <Box sx={{ mb: 3 }}>
                 <Typography
                   variant="h6"
-                  sx={{ mb: 2, color: "#1976d2", mt: 2, fontWeight: 600 }}
+                  sx={{ mb: 2, color: "primary.main", mt: 2, fontWeight: 600 }}
                 >
                   Thông tin chung
                 </Typography>
@@ -1661,7 +1669,7 @@ export default function InventoryExportManagementPage() {
               <Box sx={{ mb: 2 }}>
                 <Typography
                   variant="h6"
-                  sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                  sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
                 >
                   Thông tin niêm phong
                 </Typography>
@@ -1747,7 +1755,7 @@ export default function InventoryExportManagementPage() {
                   <Box sx={{ mb: 3 }}>
                     <Typography
                       variant="h6"
-                      sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                      sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
                     >
                       Chi tiết xuất kho
                     </Typography>
@@ -1981,7 +1989,7 @@ export default function InventoryExportManagementPage() {
             <Box sx={{ mb: 3 }}>
               <Typography
                 variant="h6"
-                sx={{ mb: 2, color: "#1976d2", fontWeight: 600, mt: 2 }}
+                sx={{ mb: 2, color: "primary.main", fontWeight: 600, mt: 2 }}
               >
                 Chọn ngăn xe để xuất kho
               </Typography>
@@ -2003,18 +2011,24 @@ export default function InventoryExportManagementPage() {
                             variant="outlined"
                             sx={{
                               borderRadius: 2,
-                              border: isSelected
-                                ? "2px solid #1976d2"
-                                : "1px solid #e3f2fd",
-                              backgroundColor: isSelected
-                                ? "#e3f2fd"
-                                : "#fafbfc",
+                              border: (theme) => isSelected
+                                ? `2px solid ${theme.palette.primary.main}`
+                                : `1px solid ${theme.palette.divider}`,
+                              backgroundColor: (theme) => isSelected 
+                                ? theme.palette.mode === "dark" 
+                                  ? theme.palette.primary.dark + "20"
+                                  : theme.palette.primary.light + "20"
+                                : theme.palette.background.paper,
                               cursor: "pointer",
                               "&:hover": {
-                                borderColor: "#1976d2",
-                                backgroundColor: isSelected
-                                  ? "#bbdefb"
-                                  : "#f8f9fa",
+                                borderColor: (theme) => theme.palette.primary.main,
+                                backgroundColor: (theme) => isSelected
+                                  ? theme.palette.mode === "dark"
+                                    ? theme.palette.primary.dark + "30"
+                                    : theme.palette.primary.light + "30"
+                                  : theme.palette.mode === "dark"
+                                    ? theme.palette.background.default
+                                    : theme.palette.grey[50],
                               },
                             }}
                             onClick={(e) => {
@@ -2097,7 +2111,7 @@ export default function InventoryExportManagementPage() {
             <Box sx={{ mb: 3 }}>
               <Typography
                 variant="h6"
-                sx={{ mb: 2, color: "#1976d2", fontWeight: 600 }}
+                sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
               >
                 Chọn khách hàng
               </Typography>
