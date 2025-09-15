@@ -503,7 +503,7 @@ class ReportService:
         elif time_range == "3_years":
             # 3 năm trước - tính chính xác
             start_date = end_date.replace(year=end_date.year - 3, month=1, day=1)
-            group_by = "month"
+            group_by = "quarter"
         else:
             # Mặc định là 1 tuần
             start_date = end_date - timedelta(days=6)
@@ -539,6 +539,18 @@ class ReportService:
                     current_date = current_date.replace(year=current_date.year + 1, month=1)
                 else:
                     current_date = current_date.replace(month=current_date.month + 1)
+        elif group_by == "quarter":
+            date_list = []
+            # Bắt đầu từ đầu quý của start_date
+            quarter_start_month = ((start_date.month - 1) // 3) * 3 + 1
+            current_date = start_date.replace(month=quarter_start_month, day=1)
+            while current_date <= end_date:
+                date_list.append(current_date)
+                # Chuyển sang quý tiếp theo
+                if current_date.month == 10:  # Q4 -> Q1 năm sau
+                    current_date = current_date.replace(year=current_date.year + 1, month=1)
+                else:
+                    current_date = current_date.replace(month=current_date.month + 3)
         
         # Lấy tổng nhập theo sản phẩm và ngày/tuần/tháng
         if group_by == "day":
@@ -549,6 +561,9 @@ class ReportService:
         elif group_by == "month":
             # Nhóm theo tháng
             date_expr = func.date(func.date_trunc('month', InventoryImport.import_date))
+        elif group_by == "quarter":
+            # Nhóm theo quý
+            date_expr = func.date(func.date_trunc('quarter', InventoryImport.import_date))
         
         import_query = select(
             ImportDetail.product_id,
@@ -579,6 +594,9 @@ class ReportService:
         elif group_by == "month":
             # Nhóm theo tháng
             export_date_expr = func.date(func.date_trunc('month', InventoryExport.export_date))
+        elif group_by == "quarter":
+            # Nhóm theo quý
+            export_date_expr = func.date(func.date_trunc('quarter', InventoryExport.export_date))
         
         export_query = select(
             ExportDetail.product_id,

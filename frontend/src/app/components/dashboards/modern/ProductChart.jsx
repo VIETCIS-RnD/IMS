@@ -67,9 +67,13 @@ export default function ProductChart({
       } else {
         periodStr = `${startOfWeek.getDate().toString().padStart(2, '0')}/${(startOfWeek.getMonth() + 1).toString().padStart(2, '0')}-${endOfWeek.getDate().toString().padStart(2, '0')}/${(endOfWeek.getMonth() + 1).toString().padStart(2, '0')}`;
       }
-    } else if (["6_months", "1_year", "3_years"].includes(timeRange)) {
+    } else if (["6_months", "1_year"].includes(timeRange)) {
       // Format theo tháng: "Tháng 1/2024"
       periodStr = `Tháng ${date.getMonth() + 1}/${date.getFullYear()}`;
+    } else if (timeRange === "3_years") {
+      // Format theo quý: "Q1/2024"
+      const quarter = Math.floor(date.getMonth() / 3) + 1;
+      periodStr = `Q${quarter}/${date.getFullYear()}`;
     } else {
       // Format theo ngày: "01/01"
       periodStr = date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
@@ -102,13 +106,22 @@ export default function ProductChart({
       const aDate = new Date(aWeekStart.split('/').reverse().join('-'));
       const bDate = new Date(bWeekStart.split('/').reverse().join('-'));
       return aDate - bDate;
-    } else if (["6_months", "1_year", "3_years"].includes(timeRange)) {
+    } else if (["6_months", "1_year"].includes(timeRange)) {
       // Sắp xếp theo tháng
       const aMonth = a.match(/Tháng (\d+)\/(\d+)/);
       const bMonth = b.match(/Tháng (\d+)\/(\d+)/);
       if (aMonth && bMonth) {
         const aDate = new Date(parseInt(aMonth[2]), parseInt(aMonth[1]) - 1);
         const bDate = new Date(parseInt(bMonth[2]), parseInt(bMonth[1]) - 1);
+        return aDate - bDate;
+      }
+    } else if (timeRange === "3_years") {
+      // Sắp xếp theo quý
+      const aQuarter = a.match(/Q(\d+)\/(\d+)/);
+      const bQuarter = b.match(/Q(\d+)\/(\d+)/);
+      if (aQuarter && bQuarter) {
+        const aDate = new Date(parseInt(aQuarter[2]), (parseInt(aQuarter[1]) - 1) * 3);
+        const bDate = new Date(parseInt(bQuarter[2]), (parseInt(bQuarter[1]) - 1) * 3);
         return aDate - bDate;
       }
     } else {
