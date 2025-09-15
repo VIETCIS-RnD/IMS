@@ -433,7 +433,7 @@ export default function WorkShiftManagementPage() {
                 onClick={handleAddClick}
                 disabled={loading}
               >
-                MỞ CA +
+                MỞ CA
               </Button>
             )}
           </Stack>
