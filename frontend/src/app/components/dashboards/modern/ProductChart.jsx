@@ -1,6 +1,6 @@
 "use client";
 import ReactECharts from 'echarts-for-react';
-import { Grid, Typography, FormControl, InputLabel, Select, MenuItem, Box } from "@mui/material";
+import { Grid, Typography, FormControl, InputLabel, Select, MenuItem, Box, useTheme } from "@mui/material";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
 
@@ -8,6 +8,7 @@ export default function ProductChart({
   title,
   type // "import" hoặc "export"
 }) {
+  const theme = useTheme();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState("1_week");
@@ -135,17 +136,33 @@ export default function ProductChart({
     };
   });
 
-  // Cấu hình ECharts
+  // Cấu hình ECharts responsive với theme
+  const isDark = theme.palette.mode === 'dark';
+  
   const option = {
     tooltip: {
       trigger: 'axis',
       axisPointer: {
-        type: 'shadow'
+        type: 'shadow',
+        shadowStyle: {
+          color: isDark ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 0, 0, 0.05)'
+        }
+      },
+      backgroundColor: isDark ? 'rgba(50, 50, 50, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+      borderColor: isDark ? '#666' : '#ddd',
+      borderWidth: 1,
+      textStyle: {
+        color: isDark ? '#fff' : '#333',
+        fontSize: 14
       },
       formatter: function (params) {
-        let result = params[0].axisValue + '<br/>';
+        const titleColor = isDark ? '#fff' : '#333';
+        const labelColor = isDark ? '#fff' : '#666';
+        const valueColor = isDark ? '#4fc3f7' : '#1976d2';
+        
+        let result = `<div style="color: ${titleColor}; font-weight: bold;">${params[0].axisValue}</div>`;
         params.forEach(param => {
-          result += param.marker + param.seriesName + ': ' + param.value.toLocaleString('vi-VN') + ' lít<br/>';
+          result += `<div style="margin: 4px 0;">${param.marker}<span style="color: ${labelColor};">${param.seriesName}: </span><span style="color: ${valueColor}; font-weight: bold;">${param.value.toLocaleString('vi-VN')} lít</span></div>`;
         });
         return result;
       }
@@ -153,31 +170,84 @@ export default function ProductChart({
     legend: {
       data: Object.values(productDataMap).map(p => p.name),
       bottom: 0,
-      type: 'scroll'
+      type: 'scroll',
+      textStyle: {
+        color: isDark ? '#e0e0e0' : '#666',
+        fontSize: 12
+      },
+      itemGap: 20
     },
     grid: {
       left: '3%',
       right: '4%',
       bottom: '15%',
       top: '5%',
-      containLabel: true
+      containLabel: true,
+      backgroundColor: 'transparent',
+      borderColor: isDark ? '#444' : '#e0e0e0'
     },
     xAxis: {
       type: 'category',
       data: periods,
       axisLabel: {
-        rotate: 45
+        rotate: 45,
+        color: isDark ? '#e0e0e0' : '#666',
+        fontSize: 11,
+        margin: 8
+      },
+      axisLine: {
+        lineStyle: {
+          color: isDark ? '#666' : '#ccc'
+        }
+      },
+      axisTick: {
+        lineStyle: {
+          color: isDark ? '#666' : '#ccc'
+        }
       }
     },
     yAxis: {
       type: 'value',
       axisLabel: {
+        color: isDark ? '#e0e0e0' : '#666',
+        fontSize: 11,
         formatter: function (value) {
           return value.toLocaleString('vi-VN');
         }
+      },
+      axisLine: {
+        lineStyle: {
+          color: isDark ? '#666' : '#ccc'
+        }
+      },
+      axisTick: {
+        lineStyle: {
+          color: isDark ? '#666' : '#ccc'
+        }
+      },
+      splitLine: {
+        lineStyle: {
+          color: isDark ? '#444' : '#f0f0f0',
+          type: 'dashed'
+        }
       }
     },
-    series: series
+    series: series.map((s, index) => ({
+      ...s,
+      itemStyle: {
+        ...s.itemStyle,
+        borderRadius: [4, 4, 0, 0],
+        shadowBlur: 4,
+        shadowColor: isDark ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.1)'
+      },
+      emphasis: {
+        focus: 'series',
+        itemStyle: {
+          shadowBlur: 8,
+          shadowColor: s.itemStyle.color
+        }
+      }
+    }))
   };
 
   if (loading) {
