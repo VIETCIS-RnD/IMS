@@ -169,7 +169,7 @@ export default function ProductChart({
     },
     legend: {
       data: Object.values(productDataMap).map(p => p.name),
-      bottom: 0,
+      top: 10,
       type: 'scroll',
       textStyle: {
         color: isDark ? '#e0e0e0' : '#666',
@@ -180,8 +180,8 @@ export default function ProductChart({
     grid: {
       left: '3%',
       right: '4%',
-      bottom: '15%',
-      top: '5%',
+      bottom: '5%',
+      top: '15%',
       containLabel: true,
       backgroundColor: 'transparent',
       borderColor: isDark ? '#444' : '#e0e0e0'
@@ -208,6 +208,11 @@ export default function ProductChart({
     },
     yAxis: {
       type: 'value',
+      name: 'Số lượng (lít)',
+      nameTextStyle: {
+        color: isDark ? '#e0e0e0' : '#666',
+        fontSize: 11
+      },
       axisLabel: {
         color: isDark ? '#e0e0e0' : '#666',
         fontSize: 11,
