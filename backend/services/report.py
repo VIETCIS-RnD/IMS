@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, func
 from sqlalchemy.orm import selectinload
+from datetime import date, timedelta, datetime
 from database.models import (
     Branch,
     Product,
@@ -12,7 +13,6 @@ from database.models import (
     DailyInventoryBalance
 )
 
-from datetime import datetime, timedelta, date
 from .daily_balance_service import DailyBalanceService
 from schemas.report import (
     InventoryReportResponse, InventoryReportItem,
@@ -449,6 +449,162 @@ class ReportService:
         
         for product_id, product_info in all_products.items():
             # Tạo record cho tất cả 7 ngày
+            for current_date in date_list:
+                import_qty = import_data.get((product_id, current_date), 0.0)
+                export_qty = export_data.get((product_id, current_date), 0.0)
+                
+                stats_items.append(ProductDailyStatsItem(
+                    product_id=product_id,
+                    product_name=product_info['name'],
+                    product_color=product_info['color'],
+                    date=current_date,
+                    import_quantity=import_qty,
+                    export_quantity=export_qty
+                ))
+        
+        return WeeklyStatsResponse(data=stats_items)
+
+    async def get_stats_by_time_range_grouped(self, time_range: str) -> WeeklyStatsResponse:
+        """
+        Lấy thống kê nhập/xuất kho theo khoảng thời gian với nhóm dữ liệu
+        """
+        
+        # Tính ngày bắt đầu và kết thúc dựa trên time_range
+        end_date = date.today()
+        
+        if time_range == "1_week":
+            start_date = end_date - timedelta(days=6)
+            group_by = "day"
+        elif time_range == "1_month":
+            # 1 tháng trước - tính chính xác
+            if end_date.month == 1:
+                start_date = end_date.replace(year=end_date.year - 1, month=12, day=1)
+            else:
+                start_date = end_date.replace(month=end_date.month - 1, day=1)
+            group_by = "day"
+        elif time_range == "3_months":
+            # 3 tháng trước - tính chính xác
+            if end_date.month <= 3:
+                start_date = end_date.replace(year=end_date.year - 1, month=end_date.month + 9, day=1)
+            else:
+                start_date = end_date.replace(month=end_date.month - 3, day=1)
+            group_by = "week"
+        elif time_range == "6_months":
+            # 6 tháng trước - tính chính xác
+            if end_date.month <= 6:
+                start_date = end_date.replace(year=end_date.year - 1, month=end_date.month + 6, day=1)
+            else:
+                start_date = end_date.replace(month=end_date.month - 6, day=1)
+            group_by = "month"
+        elif time_range == "1_year":
+            # 1 năm trước - tính chính xác
+            start_date = end_date.replace(year=end_date.year - 1, month=1, day=1)
+            group_by = "month"
+        elif time_range == "3_years":
+            # 3 năm trước - tính chính xác
+            start_date = end_date.replace(year=end_date.year - 3, month=1, day=1)
+            group_by = "month"
+        else:
+            # Mặc định là 1 tuần
+            start_date = end_date - timedelta(days=6)
+            group_by = "day"
+        
+        # Lấy tất cả sản phẩm
+        products_query = select(Product.id, Product.product_name, Product.color)
+        products_result = await self.db.execute(products_query)
+        all_products = {row.id: {'name': row.product_name, 'color': row.color or '#1976d2'} for row in products_result}
+        
+        # Tạo danh sách ngày/tuần/tháng trong khoảng thời gian
+        if group_by == "day":
+            date_list = []
+            current_date = start_date
+            while current_date <= end_date:
+                date_list.append(current_date)
+                current_date += timedelta(days=1)
+        elif group_by == "week":
+            date_list = []
+            # Bắt đầu từ đầu tuần của start_date
+            current_date = start_date - timedelta(days=start_date.weekday())
+            while current_date <= end_date:
+                date_list.append(current_date)
+                current_date += timedelta(days=7)
+        elif group_by == "month":
+            date_list = []
+            # Bắt đầu từ đầu tháng của start_date
+            current_date = start_date.replace(day=1)
+            while current_date <= end_date:
+                date_list.append(current_date)
+                # Chuyển sang tháng tiếp theo
+                if current_date.month == 12:
+                    current_date = current_date.replace(year=current_date.year + 1, month=1)
+                else:
+                    current_date = current_date.replace(month=current_date.month + 1)
+        
+        # Lấy tổng nhập theo sản phẩm và ngày/tuần/tháng
+        if group_by == "day":
+            date_expr = func.date(InventoryImport.import_date)
+        elif group_by == "week":
+            # Nhóm theo tuần (bắt đầu từ thứ 2)
+            date_expr = func.date(func.date_trunc('week', InventoryImport.import_date))
+        elif group_by == "month":
+            # Nhóm theo tháng
+            date_expr = func.date(func.date_trunc('month', InventoryImport.import_date))
+        
+        import_query = select(
+            ImportDetail.product_id,
+            date_expr.label('date'),
+            func.coalesce(func.sum(ImportDetail.ltt), 0).label('total_import')
+        ).join(
+            InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
+        ).where(
+            and_(
+                func.date(InventoryImport.import_date) >= start_date,
+                func.date(InventoryImport.import_date) <= end_date,
+                ImportDetail.ltt.isnot(None)
+            )
+        ).group_by(ImportDetail.product_id, date_expr)
+        
+        import_result = await self.db.execute(import_query)
+        import_data = {}
+        for row in import_result:
+            key = (row.product_id, row.date)
+            import_data[key] = float(row.total_import)
+        
+        # Lấy tổng xuất theo sản phẩm và ngày/tuần/tháng
+        if group_by == "day":
+            export_date_expr = func.date(InventoryExport.export_date)
+        elif group_by == "week":
+            # Nhóm theo tuần (bắt đầu từ thứ 2)
+            export_date_expr = func.date(func.date_trunc('week', InventoryExport.export_date))
+        elif group_by == "month":
+            # Nhóm theo tháng
+            export_date_expr = func.date(func.date_trunc('month', InventoryExport.export_date))
+        
+        export_query = select(
+            ExportDetail.product_id,
+            export_date_expr.label('date'),
+            func.coalesce(func.sum(ExportDetail.quantity_actual), 0).label('total_export')
+        ).join(
+            InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
+        ).where(
+            and_(
+                func.date(InventoryExport.export_date) >= start_date,
+                func.date(InventoryExport.export_date) <= end_date,
+                ExportDetail.quantity_actual.isnot(None)
+            )
+        ).group_by(ExportDetail.product_id, export_date_expr)
+        
+        export_result = await self.db.execute(export_query)
+        export_data = {}
+        for row in export_result:
+            key = (row.product_id, row.date)
+            export_data[key] = float(row.total_export)
+        
+        # Tạo danh sách thống kê theo sản phẩm và ngày/tuần/tháng
+        stats_items = []
+        
+        for product_id, product_info in all_products.items():
+            # Tạo record cho tất cả ngày/tuần/tháng trong khoảng thời gian
             for current_date in date_list:
                 import_qty = import_data.get((product_id, current_date), 0.0)
                 export_qty = export_data.get((product_id, current_date), 0.0)

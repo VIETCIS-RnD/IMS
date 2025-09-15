@@ -148,3 +148,20 @@ async def get_weekly_stats(
         return stats
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
+@router.get("/stats", response_model=WeeklyStatsResponse)
+async def get_stats(
+    time_range: str = Query("1_week", description="Khoảng thời gian: 1_week, 1_month, 3_months, 6_months, 1_year, 3_years"),
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Lấy thống kê nhập/xuất kho theo khoảng thời gian với nhóm dữ liệu
+    """
+    try:
+        service = ReportService(db)
+        stats = await service.get_stats_by_time_range_grouped(time_range)
+        return stats
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
