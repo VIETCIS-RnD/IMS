@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey
+from sqlalchemy import DateTime, Numeric, Integer, BigInteger, ForeignKey, Index
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
@@ -56,4 +56,11 @@ class ExportDetail(BaseModel):
     arm: Mapped[Optional["Arm"]] = relationship("Arm", back_populates="export_details")
     compartment: Mapped["VehicleCompartment"] = relationship(
         "VehicleCompartment", back_populates="export_details"
+    )
+
+    # Composite indexes for performance
+    __table_args__ = (
+        Index('idx_export_detail_product_export', 'product_id', 'inventory_export_id'),
+        Index('idx_export_detail_export_compartment', 'inventory_export_id', 'compartment_id'),
+        Index('idx_export_detail_status', 'status'),
     )

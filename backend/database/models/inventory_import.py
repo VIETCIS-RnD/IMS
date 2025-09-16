@@ -34,9 +34,9 @@ class InventoryImport(BaseModel):
         BigInteger, ForeignKey("vehicles.id"), index=True
     )
     note: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
-    import_no: Mapped[int] = mapped_column(Integer)
-    import_code: Mapped[str] = mapped_column(String(50))
-    import_date: Mapped[datetime] = mapped_column(DateTime)
+    import_no: Mapped[int] = mapped_column(Integer, index=True)
+    import_code: Mapped[str] = mapped_column(String(50), index=True)
+    import_date: Mapped[datetime] = mapped_column(DateTime, index=True)
     source_product: Mapped[int] = mapped_column(Integer)
 
     # Relationships

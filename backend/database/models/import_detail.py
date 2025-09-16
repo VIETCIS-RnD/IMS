@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import DateTime, Numeric, BigInteger, ForeignKey
+from sqlalchemy import DateTime, Numeric, BigInteger, ForeignKey, Index
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime
 from .base import BaseModel
@@ -45,4 +45,9 @@ class ImportDetail(BaseModel):
     )
     product: Mapped["Product"] = relationship(
         "Product", back_populates="import_details"
+    )
+
+    # Composite index for performance
+    __table_args__ = (
+        Index('idx_import_detail_product_import', 'product_id', 'inventory_import_id'),
     )

@@ -29,10 +29,10 @@ class InventoryExport(BaseModel):
     magnetic_card_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("magnetic_cards.id"), index=True
     )
-    export_date: Mapped[datetime] = mapped_column(DateTime)
-    export_code: Mapped[str] = mapped_column(String(30))
+    export_date: Mapped[datetime] = mapped_column(DateTime, index=True)
+    export_code: Mapped[str] = mapped_column(String(30), index=True)
     trans_type: Mapped[int] = mapped_column(Integer)
-    order_no: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    order_no: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True, index=True)
     seal_from: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     seal_to: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     seal_sample_from: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)

@@ -16,7 +16,7 @@ class Product(BaseModel):
     __tablename__ = "products"
 
     product_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
-    product_name: Mapped[str] = mapped_column(String(300))
+    product_name: Mapped[str] = mapped_column(String(300), index=True)
     description: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     color: Mapped[str] = mapped_column(String(20))
 

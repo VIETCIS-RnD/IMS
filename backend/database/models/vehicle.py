@@ -17,10 +17,10 @@ class Vehicle(BaseModel):
     __tablename__ = "vehicles"
 
     driver_name: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    license_plate: Mapped[str] = mapped_column(String(30))
+    license_plate: Mapped[str] = mapped_column(String(30), index=True)
     vehicle_type: Mapped[int] = mapped_column(Integer)
     barem_deadline: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    status: Mapped[int] = mapped_column(Integer)
+    status: Mapped[int] = mapped_column(Integer, index=True)
 
     # Relationships
     inventory_imports: Mapped[List["InventoryImport"]] = relationship(
