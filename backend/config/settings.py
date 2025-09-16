@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = ""
     JWT_REFRESH_SECRET_KEY: str = ""
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
-    REFRESH_TOKEN_EXPIRE_MINUTES: int = 43200
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 5256000
+    REFRESH_TOKEN_EXPIRE_MINUTES: int = 5256000
 
 
     class Config:
