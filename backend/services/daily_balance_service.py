@@ -293,7 +293,95 @@ class DailyBalanceService:
         """
         from datetime import timedelta
         
+        # Kiểm tra xem đã có dữ liệu chưa
+        existing_query = select(DailyInventoryBalance).where(
+            and_(
+                DailyInventoryBalance.balance_date >= start_date,
+                DailyInventoryBalance.balance_date <= end_date,
+                DailyInventoryBalance.product_id == product_id,
+                DailyInventoryBalance.branch_id == branch_id
+            )
+        )
+        existing_result = await self.db.execute(existing_query)
+        existing_records = existing_result.scalars().all()
+        
+        # Nếu đã có đủ dữ liệu, không cần tính lại
+        expected_days = (end_date - start_date).days + 1
+        if len(existing_records) >= expected_days:
+            return
+        
+        # Tính toán theo batch: lấy tất cả import/export trong khoảng thời gian
+        import_query = select(
+            func.date(InventoryImport.import_date).label('import_date'),
+            func.sum(ImportDetail.ltt).label('total_import')
+        ).join(
+            InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
+        ).where(
+            and_(
+                InventoryImport.import_date >= datetime.combine(start_date, datetime.min.time()),
+                InventoryImport.import_date <= datetime.combine(end_date, datetime.max.time()),
+                ImportDetail.product_id == product_id,
+                InventoryImport.branch_id == branch_id,
+                ImportDetail.ltt.isnot(None)
+            )
+        ).group_by(func.date(InventoryImport.import_date))
+        
+        export_query = select(
+            func.date(InventoryExport.export_date).label('export_date'),
+            func.sum(ExportDetail.quantity_actual).label('total_export')
+        ).join(
+            InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
+        ).where(
+            and_(
+                InventoryExport.export_date >= datetime.combine(start_date, datetime.min.time()),
+                InventoryExport.export_date <= datetime.combine(end_date, datetime.max.time()),
+                ExportDetail.product_id == product_id,
+                InventoryExport.branch_id == branch_id,
+                ExportDetail.quantity_actual.isnot(None)
+            )
+        ).group_by(func.date(InventoryExport.export_date))
+        
+        # Thực thi queries
+        import_result = await self.db.execute(import_query)
+        import_data = {row.import_date: float(row.total_import or 0) for row in import_result}
+        
+        export_result = await self.db.execute(export_query)
+        export_data = {row.export_date: float(row.total_export or 0) for row in export_result}
+        
+        # Tính toán và lưu daily balance cho từng ngày
         current_date = start_date
         while current_date <= end_date:
-            await self.update_daily_balance_for_date(current_date, product_id, branch_id)
+            # Kiểm tra xem đã có record chưa
+            existing_record = next((r for r in existing_records if r.balance_date == current_date), None)
+            if existing_record:
+                current_date += timedelta(days=1)
+                continue
+            
+            # Tính opening balance (từ ngày trước đó)
+            opening_balance = 0.0
+            if current_date > start_date:
+                prev_date = current_date - timedelta(days=1)
+                prev_query = select(DailyInventoryBalance.closing_balance).where(
+                    and_(
+                        DailyInventoryBalance.balance_date == prev_date,
+                        DailyInventoryBalance.product_id == product_id,
+                        DailyInventoryBalance.branch_id == branch_id
+                    )
+                )
+                prev_result = await self.db.execute(prev_query)
+                prev_balance = prev_result.scalar_one_or_none()
+                if prev_balance:
+                    opening_balance = float(prev_balance)
+            
+            # Lấy import/export cho ngày này
+            total_import = import_data.get(current_date, 0.0)
+            total_export = export_data.get(current_date, 0.0)
+            closing_balance = opening_balance + total_import - total_export
+            
+            # Lưu record
+            await self._upsert_daily_balance(
+                current_date, product_id, branch_id,
+                opening_balance, total_import, total_export, closing_balance
+            )
+            
             current_date += timedelta(days=1)

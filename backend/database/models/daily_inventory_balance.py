@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Numeric, Date, UniqueConstraint, ForeignKey
+from sqlalchemy import Numeric, Date, UniqueConstraint, ForeignKey, Index
 from datetime import date
 from .base import BaseModel
 from typing import TYPE_CHECKING
@@ -26,9 +26,13 @@ class DailyInventoryBalance(BaseModel):
     product: Mapped["Product"] = relationship("Product", back_populates="daily_balances")
     branch: Mapped["Branch"] = relationship("Branch")
 
-    # Unique constraint để đảm bảo không có duplicate record cho cùng ngày, product và branch
+    # Unique constraint và indexes để đảm bảo không có duplicate record và tối ưu performance
     __table_args__ = (
         UniqueConstraint('balance_date', 'product_id', 'branch_id', name='uq_daily_balance_date_product_branch'),
+        # Composite index cho date range queries
+        Index('idx_daily_balance_date_range', 'product_id', 'branch_id', 'balance_date'),
+        # Index cho queries theo product và branch
+        Index('idx_daily_balance_product_branch', 'product_id', 'branch_id'),
     )
 
     def __repr__(self):
