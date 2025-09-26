@@ -16,7 +16,7 @@ pytest_cache/
 .mypy_cache/
 .pytest_cache/
 .pyright/
-logs/*.log
+logs/
 *.tmp
 *.sqlite3
 *.db
