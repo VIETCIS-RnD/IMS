@@ -167,7 +167,7 @@ export default function TenantManagementPage() {
   const handleDateChange = (value) => {
     setForm((f) => ({
       ...f,
-      expiration_date: value ? value.startOf("day").toISOString() : null,
+      expiration_date: value ? value.format('YYYY-MM-DD') + 'T00:00:00' : null,
     }));
   };
   const handleSwitchChange = (e) => {

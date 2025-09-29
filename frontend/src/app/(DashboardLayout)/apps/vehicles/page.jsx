@@ -482,7 +482,7 @@ export default function VehiclesPage() {
                       onChange={(date) => {
                         setForm((prev) => ({
                           ...prev,
-                          barem_deadline: date ? date.toISOString() : "",
+                          barem_deadline: date ? date.format('YYYY-MM-DD') + 'T00:00:00' : "",
                         }));
                       }}
                       slotProps={{

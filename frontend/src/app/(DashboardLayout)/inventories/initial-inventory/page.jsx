@@ -63,7 +63,7 @@ export default function InitialInventoryPage() {
   const [filters, setFilters] = useState({ product_id: "", branch_id: "" });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ product_id: "", branch_id: "", effective_date: new Date().toISOString().slice(0,10), initial_quantity: "", note: "" });
+  const [form, setForm] = useState({ product_id: "", branch_id: "", effective_date: new Date().toLocaleDateString('en-CA'), initial_quantity: "", note: "" });
   const [formLoading, setFormLoading] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -112,7 +112,7 @@ export default function InitialInventoryPage() {
 
   const handleAdd = () => {
     setEditing(null);
-    setForm({ product_id: "", branch_id: "", effective_date: new Date().toISOString().slice(0,10), initial_quantity: "", note: "" });
+    setForm({ product_id: "", branch_id: "", effective_date: new Date().toLocaleDateString('en-CA'), initial_quantity: "", note: "" });
     setDialogOpen(true);
   };
 

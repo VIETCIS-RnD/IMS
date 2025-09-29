@@ -199,7 +199,7 @@ export default function InventoryExportManagementPage() {
     branch_id: "",
     vehicle_id: "",
     magnetic_card_id: "",
-    export_date: new Date().toISOString().slice(0, 16),
+    export_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
     export_code: "",
     trans_type: 1,
     seal_from: null,
@@ -241,7 +241,7 @@ export default function InventoryExportManagementPage() {
 
     // Lấy mã đơn hàng tiếp theo cho ngày hiện tại
     const nextOrderNumber = await getNextOrderNumber(
-      new Date().toISOString().slice(0, 10)
+      dayjs().format('YYYY-MM-DD')
     );
 
     setForm({
@@ -249,7 +249,7 @@ export default function InventoryExportManagementPage() {
       branch_id: firstBranch ? firstBranch.id.toString() : "",
       vehicle_id: "",
       magnetic_card_id: "",
-      export_date: new Date().toISOString().slice(0, 16),
+      export_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
       export_code: "",
       trans_type: 1,
       order: nextOrderNumber,
@@ -271,7 +271,7 @@ export default function InventoryExportManagementPage() {
         branch_id: detail.branch_id,
         vehicle_id: detail.vehicle_id,
         magnetic_card_id: detail.magnetic_card_id,
-        export_date: detail.export_date.slice(0, 16),
+        export_date: dayjs(detail.export_date).format('YYYY-MM-DD') + 'T00:00:00',
         export_code: detail.export_code,
         trans_type: detail.trans_type,
         order: detail.order_no,
@@ -317,7 +317,7 @@ export default function InventoryExportManagementPage() {
       branch_id: "",
       vehicle_id: "",
       magnetic_card_id: "",
-      export_date: new Date().toISOString().slice(0, 16),
+      export_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
       export_code: "",
       trans_type: 1,
       order: 0,
@@ -931,7 +931,7 @@ export default function InventoryExportManagementPage() {
                       onChange={(date) => {
                         setForm((prev) => ({
                           ...prev,
-                          export_date: date ? date.toISOString() : "",
+                          export_date: date ? date.format('YYYY-MM-DD') + 'T00:00:00' : "",
                         }));
                       }}
                       slotProps={{

@@ -260,8 +260,8 @@ export default function InventoryImportManagementPage() {
     branch_id: "",
     vehicle_id: "",
     supplier_id: "",
-    voucher_date: new Date().toISOString().slice(0, 16),
-    import_date: new Date().toISOString().slice(0, 16),
+    voucher_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
+    import_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
     import_no: "",
     import_code: "",
     trans_type: 1,
@@ -313,7 +313,7 @@ export default function InventoryImportManagementPage() {
 
       // Lấy số nhập kho tiếp theo cho ngày hiện tại
       const nextImportNumber = await getNextImportNumber(
-        new Date().toISOString().slice(0, 10)
+        dayjs().format('YYYY-MM-DD')
       );
 
       setForm({
@@ -321,8 +321,8 @@ export default function InventoryImportManagementPage() {
         branch_id: firstBranch ? firstBranch.id : "",
         vehicle_id: "",
         supplier_id: firstSupplier ? firstSupplier.id : "",
-        voucher_date: new Date().toISOString().slice(0, 16),
-        import_date: new Date().toISOString().slice(0, 16),
+        voucher_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
+        import_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
         import_no: nextImportNumber,
         import_code: "",
         trans_type: 1,
@@ -1112,7 +1112,7 @@ export default function InventoryImportManagementPage() {
                           setForm((prev) => ({
                             ...prev,
                             voucher_date: newValue
-                              ? newValue.format("YYYY-MM-DDTHH:mm")
+                              ? newValue.format("YYYY-MM-DD") + "T00:00:00"
                               : "",
                           }));
                         }}
@@ -1136,7 +1136,7 @@ export default function InventoryImportManagementPage() {
                           setForm((prev) => ({
                             ...prev,
                             import_date: newValue
-                              ? newValue.format("YYYY-MM-DDTHH:mm")
+                              ? newValue.format("YYYY-MM-DD") + "T00:00:00"
                               : "",
                           }));
                         }}
@@ -1599,9 +1599,7 @@ export default function InventoryImportManagementPage() {
                                           index,
                                           "appraisal_date",
                                           newValue
-                                            ? newValue
-                                                .format("YYYY-MM-DDTHH:mm")
-                                                .slice(0, 16)
+                                            ? newValue.format("YYYY-MM-DD") + "T00:00:00"
                                             : null
                                         );
                                       }}
