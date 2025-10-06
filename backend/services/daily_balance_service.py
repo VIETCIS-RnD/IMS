@@ -15,6 +15,20 @@ class DailyBalanceService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    async def get_last_balance_before(self, start_date: date, product_id: int, branch_id: int):
+        """
+        Lấy tồn kho cuối cùng trước ngày hiện tại theo mặt hàng và chi nhánh
+        """
+        query = select(DailyInventoryBalance.balance_date).where(
+            DailyInventoryBalance.balance_date < start_date,
+            DailyInventoryBalance.product_id == product_id,
+            DailyInventoryBalance.branch_id == branch_id
+        ).order_by(DailyInventoryBalance.balance_date.desc()).limit(1)
+
+        result = await self.db.execute(query)
+        last_balance_date = result.scalars().first()
+        return last_balance_date
+
     async def update_daily_balance_for_date(self, balance_date: date, product_id: int, branch_id: int):
         """
         Cập nhật tồn kho cho một ngày cụ thể, một mặt hàng cụ thể và một chi nhánh cụ thể

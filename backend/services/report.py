@@ -63,8 +63,12 @@ class ReportService:
         # Nếu không có dữ liệu trong daily balance, tính toán và lưu vào
         if not daily_balances:
             try:
+                start_date_init = await self.daily_balance_service.get_last_balance_before(
+                    start_date_only, product_id, branch_id
+                )
+
                 await self.daily_balance_service.initialize_historical_data(
-                    start_date_only, end_date_only, product_id, branch_id
+                    start_date_init | start_date_only, end_date_only, product_id, branch_id
                 )
                 daily_balances = await self.daily_balance_service.get_balance_for_date_range(
                     start_date_only, end_date_only, product_id, branch_id
