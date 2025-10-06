@@ -36,9 +36,18 @@ const SidebarItems = () => {
               <NavGroup item={item} hideMenu={hideMenu} key={item.subheader} />
             );
           } else if (item.children) {
+            // Lọc children theo permission
+            const filteredChildren = item.children.filter((child) => {
+              if (!child.permission) return true;
+              const [module, action] = child.permission.split(".");
+              return useHasPermission(module, action);
+            });
+            if (filteredChildren.length === 0) return null;
+            // Tạo một bản sao item với children đã lọc
+            const menuWithFilteredChildren = { ...item, children: filteredChildren };
             return (
               <NavCollapse
-                menu={item}
+                menu={menuWithFilteredChildren}
                 pathDirect={pathDirect}
                 hideMenu={hideMenu}
                 pathWithoutLastPart={pathWithoutLastPart}

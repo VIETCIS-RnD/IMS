@@ -22,6 +22,7 @@ GLOBAL_MODULES = [
     ("inventory_export", "Inventory export management"),
     ("magnetic_card", "Magnetic card management"),
     ("file_upload", "File upload management"),
+    ("beginning_inventory", "Beginning inventory management"),
 ]
 
 GLOBAL_PERMISSIONS = [
@@ -119,6 +120,11 @@ GLOBAL_PERMISSIONS = [
     ("magnetic_card.create", "Create magnetic cards"),
     ("magnetic_card.update", "Update magnetic cards"),
     ("magnetic_card.delete", "Delete magnetic cards"),
+    # Beginning inventory
+    ("beginning_inventory.view", "View beginning inventory"),
+    ("beginning_inventory.create", "Create beginning inventory"),
+    ("beginning_inventory.update", "Update beginning inventory"),
+    ("beginning_inventory.delete", "Delete beginning inventory"),
 ]
 
 

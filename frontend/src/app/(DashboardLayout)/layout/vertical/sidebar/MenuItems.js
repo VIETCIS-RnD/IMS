@@ -39,6 +39,7 @@ const Menuitems = [
     icon: IconReport,
     href: "/overviews/import-report",
     chipColor: "secondary",
+    permission: "report.view",
   },
   {
     id: uniqueId(),
@@ -173,6 +174,7 @@ const Menuitems = [
     icon: IconReport,
     chipColor: "secondary",
     href: "/inventories/initial-inventory",
+    permission: "beginning_inventory.view",
   },
   {
     navlabel: true,

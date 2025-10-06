@@ -13,7 +13,7 @@ from database.seeds.demo_seed import seed_default_demos
 from database.seeds.global_role_seed import seed_global_roles
 from database.seeds.global_permission_seed import seed_global_modules_and_permissions
 from database.seeds.root_user_seed import seed_root_user
-from database.seeds.global_role_permission_seed import seed_global_role_permissions, seed_admin_role_permissions
+from database.seeds.global_role_permission_seed import seed_global_role_permissions, seed_admin_role_permissions, seed_user_role_permissions
 from database.seeds.vcf_tables_seed import seed_vcf_tables
 
 async def auto_seed_all(db: AsyncSession) -> None:
@@ -32,6 +32,7 @@ async def auto_seed_all(db: AsyncSession) -> None:
         print("📝 Seeding global role permissions...")
         await seed_global_role_permissions(db)
         await seed_admin_role_permissions(db)
+        await seed_user_role_permissions(db)
         
         print("📝 Seeding root user...")
         await seed_root_user(db)

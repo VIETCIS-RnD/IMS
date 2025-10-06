@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 import {
   Box,
   Stack,
@@ -72,6 +73,11 @@ export default function InitialInventoryPage() {
   const [deleteId, setDeleteId] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [menuRow, setMenuRow] = useState(null);
+
+  // Quyền
+  const canCreate = useHasPermission("beginning_inventory", "create");
+  const canUpdate = useHasPermission("beginning_inventory", "update");
+  const canDelete = useHasPermission("beginning_inventory", "delete");
 
   const getBranchName = (id) => branches.find((b) => b.id === id)?.branch_name || id;
   const getProductName = (id) => products.find((p) => p.id === id)?.product_name || id;
@@ -200,7 +206,7 @@ export default function InitialInventoryPage() {
                 <MenuItem key={p.id} value={p.id}>{p.product_name}</MenuItem>
               ))}
             </TextField>
-            <Button variant="contained" startIcon={<AddIcon />} onClick={handleAdd}>Thêm</Button>
+            <Button disabled={!canCreate} variant="contained" startIcon={<AddIcon />} onClick={handleAdd}>Thêm</Button>
           </Stack>
         </Stack>
       </Card>
@@ -297,8 +303,8 @@ export default function InitialInventoryPage() {
 
       {/* Actions menu consistent with other screens */}
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => { setAnchorEl(null); setMenuRow(null); }}>
-        <MenuItem onClick={() => { setAnchorEl(null); if (menuRow) handleEdit(menuRow); }}>Sửa</MenuItem>
-        <MenuItem onClick={() => { setAnchorEl(null); if (menuRow) handleDeleteClick(menuRow); }}>Xoá</MenuItem>
+        <MenuItem onClick={() => { setAnchorEl(null); if (menuRow) handleEdit(menuRow); }}><Button disabled={!canUpdate}>Sửa</Button></MenuItem>
+        <MenuItem onClick={() => { setAnchorEl(null); if (menuRow) handleDeleteClick(menuRow); }}><Button disabled={!canDelete}>Xoá</Button></MenuItem>
       </Menu>
     </Box>
   );

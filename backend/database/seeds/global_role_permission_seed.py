@@ -89,3 +89,48 @@ async def seed_admin_role_permissions(db: AsyncSession) -> None:
         print(f"✅ Assigned {count} permissions to admin role")
     else:
         print("ℹ️ Admin role already has all non-tenant permissions")
+
+async def seed_user_role_permissions(db: AsyncSession) -> None:
+    """Gán quyền xem cho tất cả các module (trừ hệ thống) cho role user"""
+    # Lấy role user
+    result = await db.execute(select(Role).filter_by(name="user"))
+    user_role = result.scalar_one_or_none()
+    if not user_role:
+        print("❌ User role not found")
+        return
+
+    # Lấy tất cả permissions (chỉ lấy quyền view, trừ các module hệ thống)
+    system_modules = {"user", "role", "tenant", "audit_log", "permission", "module"}
+    result = await db.execute(select(Permission))
+    all_permissions = result.scalars().all()
+    result = await db.execute(select(Module))
+    modules = {m.name: m.id for m in result.scalars().all()}
+
+    # Lấy existing role-permission pairs
+    result = await db.execute(select(RolePermission).filter_by(role_id=user_role.id))
+    existing_pairs = {(rp.permission_id, rp.module_id) for rp in result.scalars().all()}
+
+    count = 0
+    for perm in all_permissions:
+        # Chỉ lấy quyền view cho các module không phải hệ thống
+        if not perm.name.endswith(".view"):
+            continue
+        module_name = perm.name.split(".", 1)[0]
+        if module_name in system_modules:
+            continue
+        module_id = modules.get(module_name)
+        if module_id is not None and (perm.id, module_id) not in existing_pairs:
+            role_perm = RolePermission(
+                role_id=user_role.id,
+                module_id=module_id,
+                permission_id=perm.id,
+                tenant_id=None  # Global role permission
+            )
+            db.add(role_perm)
+            count += 1
+
+    if count > 0:
+        await db.commit()
+        print(f"✅ Assigned {count} view permissions to user role")
+    else:
+        print("ℹ️ User role already has all view permissions")

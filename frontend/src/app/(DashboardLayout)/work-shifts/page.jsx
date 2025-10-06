@@ -433,7 +433,7 @@ export default function WorkShiftManagementPage() {
                 onClick={handleAddClick}
                 disabled={loading}
               >
-                MỞ CA
+                Mở ca
               </Button>
             )}
           </Stack>
@@ -864,7 +864,8 @@ export default function WorkShiftManagementPage() {
                     disabled={!isEditing}
                   />
                 </Stack>
-                <Box sx={{ mt: 2, textAlign: "right" }}>
+                {canUpdate && (
+                  <Box sx={{ mt: 2, textAlign: "right" }}>
                   <Button
                     variant="contained"
                     onClick={handleEditToggle}
@@ -873,6 +874,7 @@ export default function WorkShiftManagementPage() {
                     {isEditing ? "LƯU" : "SỬA"}
                   </Button>
                 </Box>
+                )} 
               </CardContent>
             </Card>
           </CardContent>
