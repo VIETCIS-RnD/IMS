@@ -108,7 +108,7 @@ export const AuthProvider = ({ children }) => {
         method: "POST",
         credentials: "include",
       });
-      if (!response.ok) throw new Error("Token refresh failed");
+      //if (!response.ok) throw new Error("Token refresh failed");
 
       const data = await response.json();
       setAccessToken(data.access_token);

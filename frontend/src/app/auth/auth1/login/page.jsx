@@ -1,3 +1,5 @@
+"use client";
+
 import Link from 'next/link';
 import Box from '@mui/material/Box';
 import { Grid } from '@mui/material';
@@ -6,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import PageContainer from '@/app/components/container/PageContainer';
 import Logo from '@/app/(DashboardLayout)/layout/shared/logo/Logo';
 import AuthLogin from '../../authForms/AuthLogin';
-import Image from 'next/image';
+import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 export default function Login() {
   return (
@@ -57,16 +59,42 @@ export default function Login() {
                   lg: 'flex',
                 }
               }}>
-              <Image
-                src={"/images/backgrounds/login-bg.svg"}
-                alt="bg" width={500} height={500}
-                priority
-                style={{
-                  width: '100%',
-                  maxWidth: '500px',
-                  maxHeight: '500px',
-                }}
-              />
+              <div style={{ width: '800px', height: '800px', position: 'relative' }}>
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    textAlign: "center",
+                    zIndex: 1,
+                  }}
+                  className="fade-up"
+                >
+                  <h1>Tự Động Hóa Xăng Dầu</h1>
+
+                  <style jsx>{`
+                    .fade-up {
+                      animation: fadeUp 1.2s ease-out forwards;
+                    }
+                    @keyframes fadeUp {
+                      0% {
+                        opacity: 0;
+                        transform: translate(-50%, 30px);
+                      }
+                      100% {
+                        opacity: 1;
+                        transform: translate(-50%, 0);
+                      }
+                    }
+                  `}</style>
+                </div>
+                <DotLottieReact
+                  src="/animations/pipes.lottie"
+                  loop
+                  autoplay
+                />
+              </div>
             </Box>
           </Box>
         </Grid>
@@ -86,34 +114,13 @@ export default function Login() {
             p: 4
           }}>
             <AuthLogin
-              title="Welcome to Modernize"
+              title="Quản Lý Xuất Nhập Kho"
               subtext={
                 <Typography variant="subtitle1" color="textSecondary" sx={{
                   mb: 1
                 }}>
-                  Your Admin Dashboard
+                  Đăng nhập để tiếp tục
                 </Typography>
-              }
-              subtitle={
-                <Stack direction="row" spacing={1} sx={{
-                  mt: 3
-                }}>
-                  <Typography color="textSecondary" variant="h6" sx={{
-                    fontWeight: "500"
-                  }}>
-                    New to Modernize?
-                  </Typography>
-                  <Typography
-                    component={Link}
-                    href="/auth/auth1/register"
-                    sx={{
-                      fontWeight: "500",
-                      textDecoration: 'none',
-                      color: 'primary.main'
-                    }}>
-                    Create an account
-                  </Typography>
-                </Stack>
               }
             />
           </Box>

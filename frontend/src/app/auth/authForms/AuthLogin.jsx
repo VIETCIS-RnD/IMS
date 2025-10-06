@@ -47,7 +47,7 @@ const AuthLogin = ({ title, subtitle, subtext }) => {
 
       <Stack>
         <Box>
-          <CustomFormLabel htmlFor="username">Username</CustomFormLabel>
+          <CustomFormLabel htmlFor="username">Tài khoản</CustomFormLabel>
           <CustomTextField
             id="username"
             variant="outlined"
@@ -59,7 +59,7 @@ const AuthLogin = ({ title, subtitle, subtext }) => {
           />
         </Box>
         <Box>
-          <CustomFormLabel htmlFor="password">Password</CustomFormLabel>
+          <CustomFormLabel htmlFor="password">Mật khẩu</CustomFormLabel>
           <CustomTextField
             id="password"
             type="password"
@@ -71,7 +71,7 @@ const AuthLogin = ({ title, subtitle, subtext }) => {
             disabled={loading}
           />
         </Box>
-        <Stack
+        {/* <Stack
           direction="row"
           justifyContent="space-between"
           alignItems="center"
@@ -94,7 +94,7 @@ const AuthLogin = ({ title, subtitle, subtext }) => {
           >
             Forgot Password ?
           </Typography>
-        </Stack>
+        </Stack> */}
       </Stack>
 
       <Box mt={2}>
@@ -106,7 +106,7 @@ const AuthLogin = ({ title, subtitle, subtext }) => {
           type="submit"
           disabled={loading}
         >
-          {loading ? "Signing In..." : "Sign In"}
+          {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </Button>
       </Box>
       {subtitle}
