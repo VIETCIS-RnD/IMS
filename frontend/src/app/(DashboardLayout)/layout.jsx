@@ -10,6 +10,7 @@ import Navigation from "./layout/horizontal/navbar/Navigation";
 import HorizontalHeader from "./layout/horizontal/header/Header";
 import { CustomizerContext } from "@/app/context/ClientCustomizerContext/customizerContext";
 import config from "@/utils/config";
+import AuthGuard from "@/app/components/AuthGuard";
 
 const MainWrapper = styled("div")(() => ({
   display: "flex",
@@ -34,52 +35,54 @@ export default function RootLayout({ children }) {
   const MiniSidebarWidth = config.miniSidebarWidth;
 
   return (
-    <MainWrapper
-      className={activeMode === "dark" ? "darkbg mainwrapper" : "mainwrapper"}
-    >
-      {/* ------------------------------------------- */}
-      {/* Sidebar */}
-      {/* ------------------------------------------- */}
-
-      {activeLayout === "horizontal" ? "" : <Sidebar />}
-
-      {/* ------------------------------------------- */}
-      {/* Main Wrapper */}
-      {/* ------------------------------------------- */}
-      <PageWrapper
-        className="page-wrapper"
-        sx={{
-          ...(isCollapse === "mini-sidebar" && {
-            [theme.breakpoints.up("lg")]: {
-              ml: `${MiniSidebarWidth}px`,
-            },
-          }),
-        }}
+    <AuthGuard>
+      <MainWrapper
+        className={activeMode === "dark" ? "darkbg mainwrapper" : "mainwrapper"}
       >
         {/* ------------------------------------------- */}
-        {/* Header */}
+        {/* Sidebar */}
         {/* ------------------------------------------- */}
-        {activeLayout === "horizontal" ? <HorizontalHeader /> : <Header />}
-        {/* PageContent */}
-        {activeLayout === "horizontal" ? <Navigation /> : ""}
-        <Container
+
+        {activeLayout === "horizontal" ? "" : <Sidebar />}
+
+        {/* ------------------------------------------- */}
+        {/* Main Wrapper */}
+        {/* ------------------------------------------- */}
+        <PageWrapper
+          className="page-wrapper"
           sx={{
-            pt: "30px",
-            maxWidth: isLayout === "boxed" ? "lg" : "100%!important",
+            ...(isCollapse === "mini-sidebar" && {
+              [theme.breakpoints.up("lg")]: {
+                ml: `${MiniSidebarWidth}px`,
+              },
+            }),
           }}
         >
           {/* ------------------------------------------- */}
+          {/* Header */}
+          {/* ------------------------------------------- */}
+          {activeLayout === "horizontal" ? <HorizontalHeader /> : <Header />}
           {/* PageContent */}
-          {/* ------------------------------------------- */}
+          {activeLayout === "horizontal" ? <Navigation /> : ""}
+          <Container
+            sx={{
+              pt: "30px",
+              maxWidth: isLayout === "boxed" ? "lg" : "100%!important",
+            }}
+          >
+            {/* ------------------------------------------- */}
+            {/* PageContent */}
+            {/* ------------------------------------------- */}
 
-          <Box sx={{ minHeight: "calc(100vh - 170px)" }}>{children}</Box>
+            <Box sx={{ minHeight: "calc(100vh - 170px)" }}>{children}</Box>
 
-          {/* ------------------------------------------- */}
-          {/* End Page */}
-          {/* ------------------------------------------- */}
-        </Container>
-        <Customizer />
-      </PageWrapper>
-    </MainWrapper>
+            {/* ------------------------------------------- */}
+            {/* End Page */}
+            {/* ------------------------------------------- */}
+          </Container>
+          <Customizer />
+        </PageWrapper>
+      </MainWrapper>
+    </AuthGuard>
   );
 }

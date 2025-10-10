@@ -34,9 +34,18 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const data = await refreshAccessToken();
-        if (data && data.user) setUser(data.user);
-      } catch {
-        await logout(false); // Không cần thông báo khi mở trang
+        if (data && data.user) {
+          setUser(data.user);
+          setAccessToken(data.access_token);
+          setGlobalAccessToken(data.access_token);
+        }
+      } catch (error) {
+        console.log("Authentication check failed:", error);
+        // Clear any existing auth state
+        setAccessToken(null);
+        setGlobalAccessToken(null);
+        setUser(null);
+        // Don't call logout here to avoid redirect loop
       } finally {
         setIsLoading(false);
       }
@@ -108,7 +117,6 @@ export const AuthProvider = ({ children }) => {
         method: "POST",
         credentials: "include",
       });
-      //if (!response.ok) throw new Error("Token refresh failed");
 
       const data = await response.json();
       setAccessToken(data.access_token);
