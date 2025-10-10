@@ -5,6 +5,7 @@ from database.database import get_async_db
 from dependencies.auth import get_current_user
 from database.models import User
 from services.report import ReportService
+from services.rbac_helper import ensure_permission_global
 from schemas.report import (
     InventoryReportResponse,
     ImportReportRequest, ImportReportResponse,
@@ -23,6 +24,7 @@ async def get_overview_report(
     """
     Lấy báo cáo tổng quan"""
     try:
+        await ensure_permission_global(current_user.id, "report", "view_overview")
         service = ReportService(db)
         report = await service.get_overview_report()
         return report
@@ -48,6 +50,7 @@ async def get_inventory_report(
     - **branch_id**: ID chi nhánh (bắt buộc)
     """
     try:
+        await ensure_permission_global(current_user.id, "report", "view_inventory")
         # Parse dates
         try:
             start_dt = datetime.strptime(start_date, "%Y-%m-%d")
@@ -106,7 +109,7 @@ async def get_import_report(
         product_id=product_id,
         branch_id=branch_id
     )
-    
+    await ensure_permission_global(current_user.id, "report", "view_import")
     report_service = ReportService(db)
     return await report_service.get_import_report(request)
 
@@ -129,7 +132,7 @@ async def get_export_report(
         product_id=product_id,
         branch_id=branch_id
     )
-    
+    await ensure_permission_global(current_user.id, "report", "view_export")
     report_service = ReportService(db)
     return await report_service.get_export_report(request)
 

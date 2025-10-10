@@ -32,6 +32,7 @@ const Menuitems = [
     icon: IconAperture,
     href: "/",
     chipColor: "secondary",
+    permission: "report.view_overview",
   },
   {
     id: uniqueId(),
@@ -39,7 +40,7 @@ const Menuitems = [
     icon: IconReport,
     href: "/overviews/import-report",
     chipColor: "secondary",
-    permission: "report.view",
+    permission: "report.view_import",
   },
   {
     id: uniqueId(),
@@ -47,6 +48,7 @@ const Menuitems = [
     icon: IconReport,
     href: "/overviews/export-report",
     chipColor: "secondary",
+    permission: "report.view_export",
   },
   {
     id: uniqueId(),
@@ -54,6 +56,7 @@ const Menuitems = [
     icon: IconReport,
     href: "/overviews/inventory-report",
     chipColor: "secondary",
+    permission: "report.view_inventory",
   },
   {
     navlabel: true,
