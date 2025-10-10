@@ -9,6 +9,7 @@ import PageContainer from '@/app/components/container/PageContainer';
 import Logo from '@/app/(DashboardLayout)/layout/shared/logo/Logo';
 import AuthLogin from '../../authForms/AuthLogin';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import Image from "next/image";
 
 export default function Login() {
   return (
@@ -43,11 +44,19 @@ export default function Login() {
           <Box sx={{
             position: "relative"
           }}>
-            <Box sx={{
-              px: 3
-            }}>
-              <Logo />
-            </Box>
+            <Image
+                  src="/images/logos/tas-logo.png"
+                  alt="logo"
+                  width={220}
+                  height={76}  // <-- thêm dòng này (có thể chỉnh tuỳ theo tỉ lệ ảnh thật)
+                  priority
+                  style={{
+                    objectFit: "contain",
+                    paddingTop: "10px",
+                    paddingBottom: "10px",
+                    display: "block"
+                  }}
+                />
             <Box
               sx={{
                 alignItems: "center",

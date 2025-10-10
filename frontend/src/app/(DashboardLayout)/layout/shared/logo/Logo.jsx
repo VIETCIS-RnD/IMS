@@ -5,7 +5,6 @@ import config from "@/utils/config";
 import Link from "next/link";
 import { styled } from "@mui/material/styles";
 import Image from "next/image";
-import { Typography } from "@mui/material";
 
 const Logo = () => {
   const { isCollapse, isSidebarHover, activeDir, activeMode } =
