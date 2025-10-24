@@ -13,9 +13,6 @@ from schemas import (
     PaginatedInventoryExportResponse,
     UpdateExportDetailsRequest,
 )
-from datetime import datetime
-from sqlalchemy import select, and_
-from database.models import InventoryExport, ExportDetail
 
 router = APIRouter(prefix="/inventory-exports", tags=["Inventory Exports"])
 
@@ -113,7 +110,7 @@ async def create_inventory_export(
 async def update_export_details(
     export_date: str,
     order_no: int,
-    compartment_id: int,
+    slot_number: int,
     update_data: UpdateExportDetailsRequest,
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
@@ -123,7 +120,7 @@ async def update_export_details(
     
     - **export_date**: Ngày xuất kho (YYYY-MM-DD)
     - **order_no**: Số thứ tự đơn hàng
-    - **compartment_id**: ID khoang xe
+    - **slot_number**: Số ngăn chứa
     - **arm_id**: ID arm (tùy chọn)
     - **quantity_actual**: Số lượng thực tế (tùy chọn)
     - **temperature**: Nhiệt độ (tùy chọn)
@@ -140,7 +137,7 @@ async def update_export_details(
         result = await service.update_export_details(
             export_date=export_date,
             order_no=order_no,
-            compartment_id=compartment_id,
+            slot_number=slot_number,
             arm_id=update_data.arm_id,
             quantity_actual=update_data.quantity_actual,
             temperature=update_data.temperature,

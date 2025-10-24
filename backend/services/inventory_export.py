@@ -9,6 +9,7 @@ from database.models import (
     Branch,
     ExportDetail,
     MagneticCard,
+    VehicleCompartment,
 )
 from schemas import (
     InventoryExportCreate,
@@ -252,7 +253,9 @@ class InventoryExportService:
             )
 
         # Normalize export_date về 00:00:00
-        normalized_export_date = datetime.combine(export_data.export_date.date(), datetime.min.time())
+        normalized_export_date = datetime.combine(
+            export_data.export_date.date(), datetime.min.time()
+        )
 
         # Tự động tạo order number cho ngày hiện tại
         order_number = await self._get_next_order_number(export_data.export_date)
@@ -273,8 +276,6 @@ class InventoryExportService:
         )
         self.db.add(new_export)
         await self.db.commit()
-
-
 
         await self.db.refresh(new_export)
 
@@ -350,7 +351,9 @@ class InventoryExportService:
             export.magnetic_card_id = export_data.magnetic_card_id
         if export_data.export_date is not None:
             # Normalize export_date về 00:00:00
-            normalized_export_date = datetime.combine(export_data.export_date.date(), datetime.min.time())
+            normalized_export_date = datetime.combine(
+                export_data.export_date.date(), datetime.min.time()
+            )
             export.export_date = normalized_export_date
         if export_data.export_code is not None:
             export.export_code = export_data.export_code
@@ -450,7 +453,9 @@ class InventoryExportService:
 
         return True
 
-    async def _check_all_export_details_completed(self, inventory_export_id: int) -> bool:
+    async def _check_all_export_details_completed(
+        self, inventory_export_id: int
+    ) -> bool:
         """
         Kiểm tra xem tất cả export details của một export đã hoàn thành chưa (status = 3)
         """
@@ -465,7 +470,7 @@ class InventoryExportService:
         completed_query = select(func.count(ExportDetail.id)).where(
             and_(
                 ExportDetail.inventory_export_id == inventory_export_id,
-                ExportDetail.status == 3
+                ExportDetail.status == 3,
             )
         )
         completed_result = await self.db.execute(completed_query)
@@ -478,7 +483,7 @@ class InventoryExportService:
         self,
         export_date: str,
         order_no: int,
-        compartment_id: int,
+        slot_number: int,
         arm_id: Optional[int] = None,
         quantity_actual: Optional[float] = None,
         temperature: Optional[float] = None,
@@ -500,49 +505,65 @@ class InventoryExportService:
         # Parse start_time và finish_time nếu có
         parsed_start_time = None
         parsed_finish_time = None
-        
+
         if start_time:
             try:
                 parsed_start_time = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
             except ValueError:
-                raise ValueError("Định dạng start_time không hợp lệ. Sử dụng YYYY-MM-DD HH:MM:SS")
-        
+                raise ValueError(
+                    "Định dạng start_time không hợp lệ. Sử dụng YYYY-MM-DD HH:MM:SS"
+                )
+
         if finish_time:
             try:
                 parsed_finish_time = datetime.strptime(finish_time, "%Y-%m-%d %H:%M:%S")
             except ValueError:
-                raise ValueError("Định dạng finish_time không hợp lệ. Sử dụng YYYY-MM-DD HH:MM:SS")
+                raise ValueError(
+                    "Định dạng finish_time không hợp lệ. Sử dụng YYYY-MM-DD HH:MM:SS"
+                )
 
         # Tìm inventory_export theo export_date và order_no
         from sqlalchemy import and_
-        
+
         export_query = select(InventoryExport).where(
             and_(
-                InventoryExport.export_date >= datetime.combine(target_date, datetime.min.time()),
-                InventoryExport.export_date <= datetime.combine(target_date, datetime.max.time()),
-                InventoryExport.order_no == order_no
+                InventoryExport.export_date
+                >= datetime.combine(target_date, datetime.min.time()),
+                InventoryExport.export_date
+                <= datetime.combine(target_date, datetime.max.time()),
+                InventoryExport.order_no == order_no,
             )
         )
-        
+
         export_result = await self.db.execute(export_query)
         inventory_export = export_result.scalar_one_or_none()
-        
-        if not inventory_export:
-            raise ValueError(f"Không tìm thấy inventory export với export_date={export_date} và order_no={order_no}")
 
-        # Tìm export_detail theo inventory_export_id và compartment_id
-        detail_query = select(ExportDetail).where(
-            and_(
-                ExportDetail.inventory_export_id == inventory_export.id,
-                ExportDetail.compartment_id == compartment_id
+        if not inventory_export:
+            raise ValueError(
+                f"Không tìm thấy inventory export với export_date={export_date} và order_no={order_no}"
+            )
+
+        # Tìm export_detail theo inventory_export_id và slot_number
+        detail_query = (
+            select(ExportDetail)
+            .join(
+                VehicleCompartment, ExportDetail.compartment_id == VehicleCompartment.id
+            )
+            .where(
+                and_(
+                    ExportDetail.inventory_export_id == inventory_export.id,
+                    VehicleCompartment.slot_number == slot_number,
+                )
             )
         )
-        
+
         detail_result = await self.db.execute(detail_query)
         export_detail = detail_result.scalar_one_or_none()
-        
+
         if not export_detail:
-            raise ValueError(f"Không tìm thấy export detail với compartment_id={compartment_id}")
+            raise ValueError(
+                f"Không tìm thấy export detail với slot_number={slot_number} cho inventory export ID={inventory_export.id}"
+            )
 
         # Cập nhật các trường
         if arm_id is not None:
@@ -565,33 +586,36 @@ class InventoryExportService:
         await self.db.commit()
 
         # Kiểm tra xem tất cả export details đã hoàn thành chưa (status = 3)
-        all_details_completed = await self._check_all_export_details_completed(inventory_export.id)
-        
+        all_details_completed = await self._check_all_export_details_completed(
+            inventory_export.id
+        )
+
         # Nếu tất cả đã hoàn thành, update vehicle và magnetic card về status = 1
         if all_details_completed:
             await self._update_vehicle_and_card_status(
-                inventory_export.vehicle_id, 
-                inventory_export.magnetic_card_id, 
-                1  # status = 1: có thể sử dụng lại
+                inventory_export.vehicle_id,
+                inventory_export.magnetic_card_id,
+                1,  # status = 1: có thể sử dụng lại
             )
 
         # Trigger cập nhật daily balance cho product của export detail này
         try:
             from .daily_balance_service import DailyBalanceService
+
             daily_balance_service = DailyBalanceService(self.db)
             await daily_balance_service.update_daily_balance_for_date(
-                target_date.date(), 
-                export_detail.product_id,
-                inventory_export.branch_id
+                target_date.date(), export_detail.product_id, inventory_export.branch_id
             )
         except Exception as e:
-            print(f"Warning: Failed to update daily balance for product {export_detail.product_id}: {e}")
+            print(
+                f"Warning: Failed to update daily balance for product {export_detail.product_id}: {e}"
+            )
 
         return {
             "message": "Cập nhật export detail thành công",
             "export_date": export_date,
             "order_no": order_no,
-            "compartment_id": compartment_id,
+            "slot_number": slot_number,
             "all_details_completed": all_details_completed,
             "updated_fields": {
                 "arm_id": arm_id,
@@ -601,6 +625,6 @@ class InventoryExportService:
                 "acc_after": acc_after,
                 "start_time": start_time,
                 "finish_time": finish_time,
-                "status": status
-            }
+                "status": status,
+            },
         }
