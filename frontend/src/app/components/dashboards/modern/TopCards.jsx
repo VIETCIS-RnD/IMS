@@ -46,7 +46,7 @@ const TopCards = () => {
               variant="subtitle1"
               fontWeight={600}
             >
-              Tổng phiếu nhập
+              Tổng phiếu nhập trong tháng
             </Typography>
             <Typography color={"primary"} variant="h4" fontWeight={600}>
               {overviewReport.total_import_orders}
@@ -70,7 +70,7 @@ const TopCards = () => {
               variant="subtitle1"
               fontWeight={600}
             >
-              Tổng phiếu xuất
+              Tổng phiếu xuất trong tháng
             </Typography>
             <Typography color={"secondary"} variant="h4" fontWeight={600}>
               {overviewReport.total_export_orders}
@@ -94,7 +94,7 @@ const TopCards = () => {
               variant="subtitle1"
               fontWeight={600}
             >
-              Tổng nhập (lít)
+              Tổng nhập trong tháng (lít)
             </Typography>
             <Typography color={"success"} variant="h4" fontWeight={600}>
               {overviewReport.total_import_quantity.toLocaleString("vi-VN")}
@@ -118,7 +118,7 @@ const TopCards = () => {
               variant="subtitle1"
               fontWeight={600}
             >
-              Tổng xuất (lít)
+              Tổng xuất trong tháng (lít)
             </Typography>
             <Typography color={"warning"} variant="h4" fontWeight={600}>
               {overviewReport.total_export_quantity.toLocaleString("vi-VN")}
