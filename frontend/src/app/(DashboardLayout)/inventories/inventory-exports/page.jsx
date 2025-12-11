@@ -98,6 +98,68 @@ const getNextOrderNumber = async (exportDate) => {
   return data.next_order;
 };
 
+const getNextSealSampleFrom = async () => {
+  const url = `/api/inventory-exports/next-seal-sample`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi lấy số niêm mẫu tiếp theo");
+  return data.next_seal_sample_from;
+};
+
+const getNextSealFrom = async () => {
+  const url = `/api/inventory-exports/next-seal`;
+  const data = await getFetcher(url);
+  if (!data) throw new Error("Lỗi khi lấy số niêm phong tiếp theo");
+  return data.next_seal_from;
+};
+
+// Tính niêm mẫu/niêm phong dựa trên số ngăn đang chọn
+const calcSealsWithSelectedCompartments = async (
+  selectedCount,
+  form,
+  setForm
+) => {
+  // Không chọn ngăn => reset niêm
+  if (!selectedCount || selectedCount <= 0) {
+    setForm((prev) => ({
+      ...prev,
+      seal_from: null,
+      seal_to: null,
+      seal_sample_from: null,
+      seal_sample_to: null,
+    }));
+    return;
+  }
+
+  let baseSealFrom = form.seal_from;
+  let baseSealSampleFrom = form.seal_sample_from;
+
+  // Nếu chưa có base, gọi API lấy giá trị bắt đầu
+  if (baseSealFrom == null || baseSealSampleFrom == null) {
+    try {
+      const [nextSealSampleFrom, nextSealFrom] = await Promise.all([
+        getNextSealSampleFrom(),
+        getNextSealFrom(),
+      ]);
+      baseSealSampleFrom = nextSealSampleFrom;
+      baseSealFrom = nextSealFrom;
+    } catch (error) {
+      console.error("Lỗi khi lấy số niêm mẫu/niêm phong:", error);
+      return;
+    }
+  }
+
+  const sealSampleTo = baseSealSampleFrom + Math.max(selectedCount - 1, 0);
+  const sealTo = baseSealFrom + Math.max(selectedCount - 1, 0);
+
+  setForm((prev) => ({
+    ...prev,
+    seal_sample_from: baseSealSampleFrom,
+    seal_sample_to: sealSampleTo,
+    seal_from: baseSealFrom,
+    seal_to: sealTo,
+  }));
+};
+
 const fetchBranches = async () => {
   const url = `/api/branches/list`;
   const data = await getFetcher(url);
@@ -199,7 +261,7 @@ export default function InventoryExportManagementPage() {
     branch_id: "",
     vehicle_id: "",
     magnetic_card_id: "",
-    export_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
+    export_date: dayjs().format("YYYY-MM-DD") + "T00:00:00",
     export_code: "",
     trans_type: 1,
     seal_from: null,
@@ -241,7 +303,7 @@ export default function InventoryExportManagementPage() {
 
     // Lấy mã đơn hàng tiếp theo cho ngày hiện tại
     const nextOrderNumber = await getNextOrderNumber(
-      dayjs().format('YYYY-MM-DD')
+      dayjs().format("YYYY-MM-DD")
     );
 
     setForm({
@@ -249,7 +311,7 @@ export default function InventoryExportManagementPage() {
       branch_id: firstBranch ? firstBranch.id.toString() : "",
       vehicle_id: "",
       magnetic_card_id: "",
-      export_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
+      export_date: dayjs().format("YYYY-MM-DD") + "T00:00:00",
       export_code: "",
       trans_type: 1,
       order: nextOrderNumber,
@@ -271,7 +333,8 @@ export default function InventoryExportManagementPage() {
         branch_id: detail.branch_id,
         vehicle_id: detail.vehicle_id,
         magnetic_card_id: detail.magnetic_card_id,
-        export_date: dayjs(detail.export_date).format('YYYY-MM-DD') + 'T00:00:00',
+        export_date:
+          dayjs(detail.export_date).format("YYYY-MM-DD") + "T00:00:00",
         export_code: detail.export_code,
         trans_type: detail.trans_type,
         order: detail.order_no,
@@ -317,7 +380,7 @@ export default function InventoryExportManagementPage() {
       branch_id: "",
       vehicle_id: "",
       magnetic_card_id: "",
-      export_date: dayjs().format('YYYY-MM-DD') + 'T00:00:00',
+      export_date: dayjs().format("YYYY-MM-DD") + "T00:00:00",
       export_code: "",
       trans_type: 1,
       order: 0,
@@ -404,7 +467,7 @@ export default function InventoryExportManagementPage() {
     }
   };
 
-  const handleFormChange = (e) => {
+  const handleFormChange = async (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
 
@@ -414,8 +477,15 @@ export default function InventoryExportManagementPage() {
       const vehicle = vehicles.find((v) => v.id === parseInt(value));
       if (vehicle) {
         setSelectedVehicle(vehicle);
-        // Reset export details khi chọn xe mới
-        setForm((prev) => ({ ...prev, export_details: [] }));
+        // Reset export details và các trường niêm khi chọn xe mới
+        setForm((prev) => ({
+          ...prev,
+          export_details: [],
+          seal_from: null,
+          seal_to: null,
+          seal_sample_from: null,
+          seal_sample_to: null,
+        }));
       }
     }
   };
@@ -447,39 +517,44 @@ export default function InventoryExportManagementPage() {
     }));
   };
 
-  const handleCompartmentToggle = (compartment, checked) => {
+  const handleCompartmentToggle = async (compartment, checked) => {
+    if (!selectedVehicle) return;
+
+    // Tính trước danh sách ngăn mới
+    let newExportDetails = [];
     if (checked) {
-      // Thêm ngăn xe vào export details
-      setForm((prev) => {
-        const newExportDetails = [
-          ...prev.export_details,
-          {
-            product_id: "",
-            compartment_id: compartment.id,
-            quantity: 0,
-            quantity_actual: 0,
-            temperature: 0,
-            acc_before: 0,
-            acc_after: 0,
-          },
-        ];
-        return {
-          ...prev,
-          export_details: newExportDetails,
-        };
-      });
+      const exists = form.export_details.some(
+        (d) => d.compartment_id === compartment.id
+      );
+      newExportDetails = exists
+        ? form.export_details
+        : [
+            ...form.export_details,
+            {
+              product_id: "",
+              compartment_id: compartment.id,
+              quantity: 0,
+              quantity_actual: 0,
+              temperature: 0,
+              acc_before: 0,
+              acc_after: 0,
+            },
+          ];
     } else {
-      // Xóa ngăn xe khỏi export details
-      setForm((prev) => {
-        const newExportDetails = prev.export_details.filter(
-          (detail) => detail.compartment_id !== compartment.id
-        );
-        return {
-          ...prev,
-          export_details: newExportDetails,
-        };
-      });
+      newExportDetails = form.export_details.filter(
+        (detail) => detail.compartment_id !== compartment.id
+      );
     }
+
+    // Cập nhật export_details ngay
+    setForm((prev) => ({
+      ...prev,
+      export_details: newExportDetails,
+    }));
+
+    // Sau đó tính lại niêm theo số ngăn được chọn
+    const selectedCount = newExportDetails.length;
+    await calcSealsWithSelectedCompartments(selectedCount, form, setForm);
   };
 
   const handleCompartmentTogglePhieuXuatKho = (
@@ -778,7 +853,9 @@ export default function InventoryExportManagementPage() {
             setPage(0);
           }}
           rowsPerPageOptions={[5, 10, 25, 50]}
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} của ${count !== -1 ? count : `nhiều hơn ${to}`}`}
+          labelDisplayedRows={({ from, to, count }) =>
+            `${from}-${to} của ${count !== -1 ? count : `nhiều hơn ${to}`}`
+          }
           labelRowsPerPage="Số dòng mỗi trang:"
           slotProps={{
             select: {
@@ -787,8 +864,8 @@ export default function InventoryExportManagementPage() {
           }}
           sx={{
             borderTop: 1,
-            borderColor: 'divider',
-            '& .MuiTablePagination-toolbar': {
+            borderColor: "divider",
+            "& .MuiTablePagination-toolbar": {
               paddingLeft: 0,
               paddingRight: 0,
             },
@@ -931,7 +1008,9 @@ export default function InventoryExportManagementPage() {
                       onChange={(date) => {
                         setForm((prev) => ({
                           ...prev,
-                          export_date: date ? date.format('YYYY-MM-DD') + 'T00:00:00' : "",
+                          export_date: date
+                            ? date.format("YYYY-MM-DD") + "T00:00:00"
+                            : "",
                         }));
                       }}
                       slotProps={{
@@ -1035,7 +1114,7 @@ export default function InventoryExportManagementPage() {
                         (card) => card.id == form.magnetic_card_id
                       ) || null
                     }
-                    onChange={(event, newValue) => {
+                    onChange={async (event, newValue) => {
                       setForm((prev) => ({
                         ...prev,
                         magnetic_card_id: newValue
@@ -1080,7 +1159,7 @@ export default function InventoryExportManagementPage() {
                         (vehicle) => vehicle.id == form.vehicle_id
                       ) || null
                     }
-                    onChange={(event, newValue) => {
+                    onChange={async (event, newValue) => {
                       setForm((prev) => ({
                         ...prev,
                         vehicle_id: newValue ? newValue.id.toString() : "",
@@ -1089,7 +1168,14 @@ export default function InventoryExportManagementPage() {
                       // Khi chọn xe, load thông tin xe và reset export details
                       if (newValue) {
                         setSelectedVehicle(newValue);
-                        setForm((prev) => ({ ...prev, export_details: [] }));
+                        setForm((prev) => ({
+                          ...prev,
+                          export_details: [],
+                          seal_from: null,
+                          seal_to: null,
+                          seal_sample_from: null,
+                          seal_sample_to: null,
+                        }));
                       } else {
                         setSelectedVehicle(null);
                       }
@@ -1122,7 +1208,7 @@ export default function InventoryExportManagementPage() {
                 Thông tin niêm phong
               </Typography>
               <Grid container spacing={2}>
-                <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid item size={{ xs: 12, sm: 6, md: 6 }}>
                   <TextField
                     name="seal_from"
                     label="Niêm phong từ"
@@ -1140,7 +1226,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid item size={{ xs: 12, sm: 6, md: 6 }}>
                   <TextField
                     name="seal_to"
                     label="Niêm phong đến"
@@ -1158,7 +1244,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid item size={{ xs: 12, sm: 6, md: 6 }}>
                   <TextField
                     name="seal_sample_from"
                     label="Niêm mẫu từ"
@@ -1176,7 +1262,7 @@ export default function InventoryExportManagementPage() {
                     }}
                   />
                 </Grid>
-                <Grid item size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid item size={{ xs: 12, sm: 6, md: 6 }}>
                   <TextField
                     name="seal_sample_to"
                     label="Niêm mẫu đến"
@@ -1211,27 +1297,35 @@ export default function InventoryExportManagementPage() {
                       (detail) => detail.compartment_id === compartment.id
                     );
                     return (
-                      <Grid item size={{ xs: 12, sm: 6, md: 4 }} key={compartment.id}>
+                      <Grid
+                        item
+                        size={{ xs: 12, sm: 6, md: 4 }}
+                        key={compartment.id}
+                      >
                         <Card
                           variant="outlined"
                           sx={{
                             borderRadius: 2,
-                            border: (theme) => isSelected
-                              ? `2px solid ${theme.palette.primary.main}`
-                              : `1px solid ${theme.palette.divider}`,
-                            backgroundColor: (theme) => isSelected 
-                              ? theme.palette.mode === "dark" 
-                                ? theme.palette.primary.dark + "20"
-                                : theme.palette.primary.light + "20"
-                              : theme.palette.background.paper,
+                            border: (theme) =>
+                              isSelected
+                                ? `2px solid ${theme.palette.primary.main}`
+                                : `1px solid ${theme.palette.divider}`,
+                            backgroundColor: (theme) =>
+                              isSelected
+                                ? theme.palette.mode === "dark"
+                                  ? theme.palette.primary.dark + "20"
+                                  : theme.palette.primary.light + "20"
+                                : theme.palette.background.paper,
                             cursor: "pointer",
                             "&:hover": {
-                              borderColor: (theme) => theme.palette.primary.main,
-                              backgroundColor: (theme) => isSelected
-                                ? theme.palette.mode === "dark"
-                                  ? theme.palette.primary.dark + "30"
-                                  : theme.palette.primary.light + "30"
-                                : theme.palette.mode === "dark"
+                              borderColor: (theme) =>
+                                theme.palette.primary.main,
+                              backgroundColor: (theme) =>
+                                isSelected
+                                  ? theme.palette.mode === "dark"
+                                    ? theme.palette.primary.dark + "30"
+                                    : theme.palette.primary.light + "30"
+                                  : theme.palette.mode === "dark"
                                   ? theme.palette.background.default
                                   : theme.palette.grey[50],
                             },
@@ -1310,8 +1404,7 @@ export default function InventoryExportManagementPage() {
                 >
                   Chi tiết xuất kho
                 </Typography>
-                <TableContainer
-                >
+                <TableContainer>
                   <Table
                     size="small"
                     stickyHeader
@@ -1578,7 +1671,7 @@ export default function InventoryExportManagementPage() {
                           theme.palette.background.paper,
                         whiteSpace: "pre-line",
                         wordBreak: "break-word",
-                        overflowWrap: "break-word", 
+                        overflowWrap: "break-word",
                       },
                       "& .MuiTableHead-root .MuiTableCell-root": {
                         fontWeight: 600,
@@ -1697,7 +1790,7 @@ export default function InventoryExportManagementPage() {
                           theme.palette.background.paper,
                         whiteSpace: "pre-line",
                         wordBreak: "break-word",
-                        overflowWrap: "break-word", 
+                        overflowWrap: "break-word",
                       },
                       "& .MuiTableHead-root .MuiTableCell-root": {
                         fontWeight: 600,
@@ -1761,43 +1854,43 @@ export default function InventoryExportManagementPage() {
                     </Typography>
                     <TableContainer sx={{ overflowX: "auto" }}>
                       <Table
-                       size="medium"
-                       sx={{
-                         mb: 2,
-                         minWidth: 650,
-                         border: (theme) =>
-                           `1px solid ${
-                             theme.palette.mode === "dark"
-                               ? theme.palette.divider
-                               : "#e0e0e0"
-                           }`,
-                         "& .MuiTableCell-root": {
-                           border: (theme) =>
-                             `1px solid ${
-                               theme.palette.mode === "dark"
-                                 ? theme.palette.divider
-                                 : "#e0e0e0"
-                             }`,
-                           p: "6px 16px 6px 8px",
-                           backgroundColor: (theme) =>
-                             theme.palette.background.paper,
-                           whiteSpace: "pre-line",
-                           wordBreak: "break-word",
-                           overflowWrap: "break-word", 
-                         },
-                         "& .MuiTableHead-root .MuiTableCell-root": {
-                           fontWeight: 600,
-                           backgroundColor: (theme) =>
-                             theme.palette.mode === "dark"
-                               ? theme.palette.background.default
-                               : "#f5f5f5",
-                           color: (theme) =>
-                             theme.palette.mode === "dark"
-                               ? theme.palette.text.primary
-                               : "inherit",
-                           whiteSpace: "nowrap",
-                         },
-                       }}
+                        size="medium"
+                        sx={{
+                          mb: 2,
+                          minWidth: 650,
+                          border: (theme) =>
+                            `1px solid ${
+                              theme.palette.mode === "dark"
+                                ? theme.palette.divider
+                                : "#e0e0e0"
+                            }`,
+                          "& .MuiTableCell-root": {
+                            border: (theme) =>
+                              `1px solid ${
+                                theme.palette.mode === "dark"
+                                  ? theme.palette.divider
+                                  : "#e0e0e0"
+                              }`,
+                            p: "6px 16px 6px 8px",
+                            backgroundColor: (theme) =>
+                              theme.palette.background.paper,
+                            whiteSpace: "pre-line",
+                            wordBreak: "break-word",
+                            overflowWrap: "break-word",
+                          },
+                          "& .MuiTableHead-root .MuiTableCell-root": {
+                            fontWeight: 600,
+                            backgroundColor: (theme) =>
+                              theme.palette.mode === "dark"
+                                ? theme.palette.background.default
+                                : "#f5f5f5",
+                            color: (theme) =>
+                              theme.palette.mode === "dark"
+                                ? theme.palette.text.primary
+                                : "inherit",
+                            whiteSpace: "nowrap",
+                          },
+                        }}
                       >
                         <TableHead>
                           <TableRow>
@@ -2011,22 +2104,26 @@ export default function InventoryExportManagementPage() {
                             variant="outlined"
                             sx={{
                               borderRadius: 2,
-                              border: (theme) => isSelected
-                                ? `2px solid ${theme.palette.primary.main}`
-                                : `1px solid ${theme.palette.divider}`,
-                              backgroundColor: (theme) => isSelected 
-                                ? theme.palette.mode === "dark" 
-                                  ? theme.palette.primary.dark + "20"
-                                  : theme.palette.primary.light + "20"
-                                : theme.palette.background.paper,
+                              border: (theme) =>
+                                isSelected
+                                  ? `2px solid ${theme.palette.primary.main}`
+                                  : `1px solid ${theme.palette.divider}`,
+                              backgroundColor: (theme) =>
+                                isSelected
+                                  ? theme.palette.mode === "dark"
+                                    ? theme.palette.primary.dark + "20"
+                                    : theme.palette.primary.light + "20"
+                                  : theme.palette.background.paper,
                               cursor: "pointer",
                               "&:hover": {
-                                borderColor: (theme) => theme.palette.primary.main,
-                                backgroundColor: (theme) => isSelected
-                                  ? theme.palette.mode === "dark"
-                                    ? theme.palette.primary.dark + "30"
-                                    : theme.palette.primary.light + "30"
-                                  : theme.palette.mode === "dark"
+                                borderColor: (theme) =>
+                                  theme.palette.primary.main,
+                                backgroundColor: (theme) =>
+                                  isSelected
+                                    ? theme.palette.mode === "dark"
+                                      ? theme.palette.primary.dark + "30"
+                                      : theme.palette.primary.light + "30"
+                                    : theme.palette.mode === "dark"
                                     ? theme.palette.background.default
                                     : theme.palette.grey[50],
                               },

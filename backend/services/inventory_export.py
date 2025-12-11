@@ -152,6 +152,32 @@ class InventoryExportService:
         # Nếu đã có, tăng lên 1
         return max_order + 1
 
+    async def get_next_seal_sample_from(self) -> int:
+        """Lấy số niêm mẫu từ tiếp theo (max seal_sample_to + 1)"""
+        # Tìm seal_sample_to lớn nhất trong database
+        result = await self.db.execute(
+            select(func.max(InventoryExport.seal_sample_to)).where(
+                InventoryExport.seal_sample_to.isnot(None)
+            )
+        )
+        max_seal_sample_to = result.scalar_one_or_none()
+
+        # Nếu không có niêm mẫu nào, bắt đầu từ 1
+        return (max_seal_sample_to or 0) + 1
+
+    async def get_next_seal_from(self) -> int:
+        """Lấy số niêm phong từ tiếp theo (max seal_to + 1)"""
+        # Tìm seal_to lớn nhất trong database
+        result = await self.db.execute(
+            select(func.max(InventoryExport.seal_to)).where(
+                InventoryExport.seal_to.isnot(None)
+            )
+        )
+        max_seal_to = result.scalar_one_or_none()
+
+        # Nếu không có niêm phong nào, bắt đầu từ 1
+        return (max_seal_to or 0) + 1
+
     async def _update_vehicle_and_card_status(
         self, vehicle_id: int, magnetic_card_id: int, status: int
     ):
