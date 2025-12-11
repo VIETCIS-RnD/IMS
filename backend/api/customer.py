@@ -26,7 +26,7 @@ async def get_customers_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedCustomerResponse)
+@router.get("", response_model=PaginatedCustomerResponse)
 async def get_customers(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
@@ -44,7 +44,7 @@ async def get_customers(
         raise HTTPException(status_code=403, detail=str(e))
 
 
-@router.post("/", response_model=CustomerResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=CustomerResponse, status_code=status.HTTP_201_CREATED)
 async def create_customer(
     customer_data: CustomerCreate,
     db: AsyncSession = Depends(get_async_db),

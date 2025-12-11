@@ -28,7 +28,7 @@ async def get_tanks_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/", response_model=TankUpdateResponse, status_code=201)
+@router.post("", response_model=TankUpdateResponse, status_code=201)
 async def create_tank(
     tank_data: TankCreate,
     db: AsyncSession = Depends(get_async_db),
@@ -43,7 +43,7 @@ async def create_tank(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedTankResponse)
+@router.get("", response_model=PaginatedTankResponse)
 async def get_tanks(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

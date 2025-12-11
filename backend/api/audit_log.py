@@ -9,7 +9,7 @@ router = APIRouter(prefix="/audit-logs", tags=["AuditLog"])
 
 
 @router.get(
-    "/", summary="Lấy danh sách audit logs", response_model=PaginatedAuditLogResponse
+    "", summary="Lấy danh sách audit logs", response_model=PaginatedAuditLogResponse
 )
 async def get_audit_logs(
     page: int = Query(1, ge=1),

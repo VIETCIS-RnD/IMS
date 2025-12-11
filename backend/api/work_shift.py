@@ -18,7 +18,7 @@ from schemas.work_shift import (
 router = APIRouter(prefix="/work-shifts", tags=["work-shifts"])
 
 
-@router.post("/", response_model=WorkShiftResponse, status_code=201)
+@router.post("", response_model=WorkShiftResponse, status_code=201)
 async def create_work_shift(
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Depends(get_current_user),
@@ -46,7 +46,7 @@ async def get_work_shifts_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedWorkShiftResponse)
+@router.get("", response_model=PaginatedWorkShiftResponse)
 async def get_work_shifts(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

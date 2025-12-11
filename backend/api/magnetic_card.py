@@ -15,7 +15,7 @@ from schemas import (
 router = APIRouter(prefix="/magnetic-cards", tags=["magnetic_cards"])
 
 
-@router.get("/", response_model=PaginatedMagneticCardResponse)
+@router.get("", response_model=PaginatedMagneticCardResponse)
 async def get_magnetic_cards(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
@@ -65,7 +65,7 @@ async def get_magnetic_card(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/", response_model=MagneticCardResponse, status_code=201)
+@router.post("", response_model=MagneticCardResponse, status_code=201)
 async def create_magnetic_card(
     card_data: MagneticCardCreate,
     db: AsyncSession = Depends(get_async_db),

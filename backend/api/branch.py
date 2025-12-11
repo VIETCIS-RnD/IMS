@@ -25,7 +25,7 @@ async def get_branches_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedBranchResponse)
+@router.get("", response_model=PaginatedBranchResponse)
 async def get_branches(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
@@ -43,7 +43,7 @@ async def get_branches(
         raise HTTPException(status_code=403, detail=str(e))
 
 
-@router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 async def create_branch(
     branch_data: BranchCreate,
     db: AsyncSession = Depends(get_async_db),

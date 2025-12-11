@@ -19,19 +19,20 @@ router = APIRouter(prefix="/users", tags=["users"])
 async def update_my_profile(
     update_data: UserUpdate,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user),
 ):
     """User tự cập nhật thông tin cá nhân (email, phone, full_name)"""
     service = UserService(db)
     try:
-        return await service.update_user_for(current_user.id, current_user.id, update_data)
+        return await service.update_user_for(
+            current_user.id, current_user.id, update_data
+        )
     except PermissionError as e:
         raise HTTPException(status_code=403, detail=str(e))
 
 
-
 # Endpoint: Create a new user (Root/Admin only)
-@router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
     user_data: UserCreate,
     db: AsyncSession = Depends(get_async_db),
@@ -46,7 +47,7 @@ async def create_user(
 
 
 # Endpoint: Retrieve a list of users (Admin/Root only)
-@router.get("/", response_model=PaginatedUserResponse)
+@router.get("", response_model=PaginatedUserResponse)
 async def list_users(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

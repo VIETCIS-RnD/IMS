@@ -16,7 +16,7 @@ from schemas import (
 router = APIRouter(prefix="/vehicles", tags=["vehicles"])
 
 
-@router.get("/", response_model=PaginatedVehicleResponse)
+@router.get("", response_model=PaginatedVehicleResponse)
 async def get_vehicles(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
@@ -68,7 +68,7 @@ async def get_vehicle(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/", response_model=VehicleUpdateResponse, status_code=201)
+@router.post("", response_model=VehicleUpdateResponse, status_code=201)
 async def create_vehicle(
     vehicle_data: VehicleCreate,
     db: AsyncSession = Depends(get_async_db),

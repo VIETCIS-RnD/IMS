@@ -29,7 +29,7 @@ async def get_products_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/", response_model=ProductResponse, status_code=201)
+@router.post("", response_model=ProductResponse, status_code=201)
 async def create_product(
     product_data: ProductCreate,
     db: AsyncSession = Depends(get_async_db),
@@ -44,7 +44,7 @@ async def create_product(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedProductResponse)
+@router.get("", response_model=PaginatedProductResponse)
 async def get_products(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

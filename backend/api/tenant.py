@@ -16,7 +16,7 @@ from services.rbac import RBACService
 router = APIRouter(prefix="/tenant", tags=["Tenant Management"])
 
 
-@router.post("/", response_model=TenantResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=TenantResponse, status_code=status.HTTP_201_CREATED)
 async def create_tenant(
     tenant_data: TenantCreate,
     db: AsyncSession = Depends(get_global_db),
@@ -51,7 +51,7 @@ async def create_tenant(
     return tenant
 
 
-@router.get("/", response_model=PaginatedTenantResponse)
+@router.get("", response_model=PaginatedTenantResponse)
 async def list_tenants(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

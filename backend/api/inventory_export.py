@@ -17,7 +17,7 @@ from schemas import (
 router = APIRouter(prefix="/inventory-exports", tags=["Inventory Exports"])
 
 
-@router.get("/", response_model=PaginatedInventoryExportResponse)
+@router.get("", response_model=PaginatedInventoryExportResponse)
 async def list_inventory_exports(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
@@ -117,7 +117,7 @@ async def update_export_details(
 ):
     """
     Cập nhật các trường của export_detail và trigger daily balance update
-    
+
     - **export_date**: Ngày xuất kho (YYYY-MM-DD)
     - **order_no**: Số thứ tự đơn hàng
     - **slot_number**: Số ngăn chứa
@@ -132,7 +132,7 @@ async def update_export_details(
     """
     try:
         from services.inventory_export import InventoryExportService
-        
+
         service = InventoryExportService(db)
         result = await service.update_export_details(
             export_date=export_date,
@@ -145,20 +145,17 @@ async def update_export_details(
             acc_after=update_data.acc_after,
             start_time=update_data.start_time,
             finish_time=update_data.finish_time,
-            status=update_data.status
+            status=update_data.status,
         )
-        
+
         return result
-        
+
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Lỗi khi cập nhật export detail: {str(e)}"
+            detail=f"Lỗi khi cập nhật export detail: {str(e)}",
         )
 
 

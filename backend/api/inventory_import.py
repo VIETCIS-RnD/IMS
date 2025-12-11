@@ -28,7 +28,7 @@ from schemas import (
 router = APIRouter(prefix="/inventory-imports", tags=["Inventory Imports"])
 
 
-@router.get("/", response_model=PaginatedInventoryImportResponse)
+@router.get("", response_model=PaginatedInventoryImportResponse)
 async def list_inventory_imports(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

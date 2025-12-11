@@ -16,7 +16,7 @@ from schemas.arm import (
 router = APIRouter(prefix="/arms", tags=["arms"])
 
 
-@router.post("/", response_model=ArmUpdateResponse, status_code=201)
+@router.post("", response_model=ArmUpdateResponse, status_code=201)
 async def create_arm(
     arm_data: ArmCreate,
     db: AsyncSession = Depends(get_async_db),
@@ -43,7 +43,7 @@ async def get_arms_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedArmResponse)
+@router.get("", response_model=PaginatedArmResponse)
 async def get_arms(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),

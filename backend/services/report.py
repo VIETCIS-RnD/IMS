@@ -74,8 +74,13 @@ class ReportService:
                     )
                 )
 
+                # Sử dụng start_date_init nếu có, nếu không thì dùng start_date_only
+                actual_start_date = (
+                    start_date_init if start_date_init is not None else start_date_only
+                )
+
                 await self.daily_balance_service.initialize_historical_data(
-                    start_date_init | start_date_only,
+                    actual_start_date,
                     end_date_only,
                     product_id,
                     branch_id,
@@ -381,7 +386,6 @@ class ReportService:
         Lấy báo cáo tổng quan
         """
 
-
         now = datetime.now()
 
         # Lấy tổng số mặt hàng
@@ -412,7 +416,7 @@ class ReportService:
         total_import_orders = await self.db.execute(
             select(func.count(InventoryImport.id)).where(
                 extract("year", InventoryImport.import_date) == now.year,
-                extract("month", InventoryImport.import_date) == now.month
+                extract("month", InventoryImport.import_date) == now.month,
             )
         )
         total_import_orders = total_import_orders.scalar_one()
@@ -421,27 +425,35 @@ class ReportService:
         total_export_orders = await self.db.execute(
             select(func.count(InventoryExport.id)).where(
                 extract("year", InventoryExport.export_date) == now.year,
-                extract("month", InventoryExport.export_date) == now.month
+                extract("month", InventoryExport.export_date) == now.month,
             )
         )
         total_export_orders = total_export_orders.scalar_one()
 
         # Lấy tổng số lượng nhập (lít) trong tháng hiện tại
         total_import_quantity_result = await self.db.execute(
-            select(func.coalesce(func.sum(ImportDetail.ltt), 0)).where(
+            select(func.coalesce(func.sum(ImportDetail.ltt), 0))
+            .join(
+                InventoryImport, ImportDetail.inventory_import_id == InventoryImport.id
+            )
+            .where(
                 ImportDetail.ltt.isnot(None),
                 extract("year", InventoryImport.import_date) == now.year,
-                extract("month", InventoryImport.import_date) == now.month
+                extract("month", InventoryImport.import_date) == now.month,
             )
         )
         total_import_quantity = float(total_import_quantity_result.scalar_one())
 
         # Lấy tổng số lượng xuất (lít) trong tháng hiện tại
         total_export_quantity_result = await self.db.execute(
-            select(func.coalesce(func.sum(ExportDetail.quantity_actual), 0)).where(
+            select(func.coalesce(func.sum(ExportDetail.quantity_actual), 0))
+            .join(
+                InventoryExport, ExportDetail.inventory_export_id == InventoryExport.id
+            )
+            .where(
                 ExportDetail.quantity_actual.isnot(None),
                 extract("year", InventoryExport.export_date) == now.year,
-                extract("month", InventoryExport.export_date) == now.month
+                extract("month", InventoryExport.export_date) == now.month,
             )
         )
         total_export_quantity = float(total_export_quantity_result.scalar_one())
@@ -451,9 +463,9 @@ class ReportService:
             func.coalesce(func.sum(DailyInventoryBalance.closing_balance), 0)
         ).where(
             DailyInventoryBalance.balance_date
-            == select(func.max(DailyInventoryBalance.balance_date)).where(
-                DailyInventoryBalance.balance_date.isnot(None)
-            )
+            == select(func.max(DailyInventoryBalance.balance_date))
+            .where(DailyInventoryBalance.balance_date.isnot(None))
+            .scalar_subquery()
         )
         total_inventory_result = await self.db.execute(latest_balance_query)
         total_inventory = float(total_inventory_result.scalar_one())

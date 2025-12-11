@@ -15,7 +15,7 @@ from schemas.supplier import (
 router = APIRouter(prefix="/suppliers", tags=["suppliers"])
 
 
-@router.post("/", response_model=SupplierResponse, status_code=201)
+@router.post("", response_model=SupplierResponse, status_code=201)
 async def create_supplier(
     supplier_data: SupplierCreate,
     db: AsyncSession = Depends(get_async_db),
@@ -44,7 +44,7 @@ async def get_suppliers_list(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/", response_model=PaginatedSupplierResponse)
+@router.get("", response_model=PaginatedSupplierResponse)
 async def get_suppliers(
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
