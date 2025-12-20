@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, desc
 from sqlalchemy.orm import selectinload
 from datetime import datetime
 from database.models import (
@@ -25,6 +25,76 @@ from .rbac_helper import ensure_permission_global
 class InventoryExportService:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    async def get_new_inventory_export_by_card(
+        self, magnetic_card_id: int
+    ) -> Optional[InventoryExport]:
+        """Lấy đơn xuất kho mới (export detail status = 1, 2) theo thẻ từ, ưu tiên bản ghi mới nhất"""
+        query = (
+            select(InventoryExport)
+            .join(ExportDetail)
+            .where(
+                InventoryExport.magnetic_card_id == magnetic_card_id,
+                ExportDetail.status.in_([1, 2]),
+            )
+            .order_by(desc(InventoryExport.id))
+            .limit(1)
+            .options(
+                selectinload(InventoryExport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.magnetic_card),
+                selectinload(InventoryExport.work_shift),
+            )
+        )
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def get_new_inventory_export_by_card_for(
+        self, current_user_id: int, magnetic_card_id: int
+    ) -> Optional[InventoryExportResponse]:
+        """Permission check + trả về đơn mới theo thẻ từ (status=1)"""
+        await ensure_permission_global(current_user_id, "inventory_export", "view")
+        export = await self.get_new_inventory_export_by_card(magnetic_card_id)
+        if not export:
+            return None
+        return InventoryExportResponse.model_validate(export)
+
+    async def get_new_inventory_export_by_card_code(
+        self, card_code: str
+    ) -> Optional[InventoryExport]:
+        """Lấy đơn xuất kho mới (detail status in [1,2]) theo mã thẻ từ (card_code)."""
+        query = (
+            select(InventoryExport)
+            .join(MagneticCard, InventoryExport.magnetic_card_id == MagneticCard.id)
+            .join(ExportDetail)
+            .where(
+                func.lower(MagneticCard.card_code) == card_code.lower(),
+                ExportDetail.status.in_([1, 2]),
+            )
+            .order_by(desc(InventoryExport.id))
+            .limit(1)
+            .options(
+                selectinload(InventoryExport.vehicle).selectinload(
+                    Vehicle.vehicle_compartments
+                ),
+                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.magnetic_card),
+                selectinload(InventoryExport.work_shift),
+            )
+        )
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def get_new_inventory_export_by_card_code_for(
+        self, current_user_id: int, card_code: str
+    ) -> Optional[InventoryExportResponse]:
+        await ensure_permission_global(current_user_id, "inventory_export", "view")
+        export = await self.get_new_inventory_export_by_card_code(card_code)
+        if not export:
+            return None
+        return InventoryExportResponse.model_validate(export)
 
     async def get_all_inventory_exports_list(
         self,

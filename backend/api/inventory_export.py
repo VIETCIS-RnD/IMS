@@ -59,7 +59,63 @@ async def get_inventory_exports_list(
         )
 
 
-# --- Static helper endpoints (đặt trước đường dẫn động /{export_id}) ---
+@router.get("/by-card-code/{card_code}", response_model=InventoryExportResponse)
+async def get_new_inventory_export_by_card_code(
+    card_code: str,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lấy đơn xuất kho mới theo MÃ thẻ từ (card_code) nếu còn export_detail có status = 1 hoặc 2.
+    Nếu tất cả chi tiết đã hoàn thành (status = 3) thì không trả về.
+    """
+    try:
+        service = InventoryExportService(db)
+        export = await service.get_new_inventory_export_by_card_code_for(
+            current_user.id, card_code
+        )
+        if not export:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Không có đơn mới cho mã thẻ này",
+            )
+        return export
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
+
+@router.get("/by-card/{magnetic_card_id}", response_model=InventoryExportResponse)
+async def get_new_inventory_export_by_card(
+    magnetic_card_id: int,
+    db: AsyncSession = Depends(get_async_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lấy đơn xuất kho mới theo thẻ từ (các đơn còn trạng thái chi tiết = 1 - mới tạo hoặc 2 - đang tiến hành).
+    Nếu tất cả chi tiết đã hoàn thành (status = 3) thì không trả về.
+    """
+    try:
+        service = InventoryExportService(db)
+        export = await service.get_new_inventory_export_by_card_for(
+            current_user.id, magnetic_card_id
+        )
+        if not export:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Không có đơn mới cho thẻ từ này",
+            )
+        return export
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
 @router.get("/next-order/{export_date}")
 async def get_next_order_number(
     export_date: str,
