@@ -190,7 +190,7 @@ async def get_inventory_export(
 
 
 @router.post(
-    "/",
+    "",
     response_model=InventoryExportUpdateResponse,
     status_code=status.HTTP_201_CREATED,
 )

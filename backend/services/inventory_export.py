@@ -43,7 +43,14 @@ class InventoryExportService:
                 selectinload(InventoryExport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
                 selectinload(InventoryExport.magnetic_card),
                 selectinload(InventoryExport.work_shift),
             )
@@ -79,7 +86,14 @@ class InventoryExportService:
                 selectinload(InventoryExport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
                 selectinload(InventoryExport.magnetic_card),
                 selectinload(InventoryExport.work_shift),
             )
@@ -138,7 +152,14 @@ class InventoryExportService:
             selectinload(InventoryExport.vehicle).selectinload(
                 Vehicle.vehicle_compartments
             ),
-            selectinload(InventoryExport.export_details),
+            selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
             selectinload(InventoryExport.magnetic_card),
             selectinload(InventoryExport.work_shift),
         )
@@ -187,7 +208,14 @@ class InventoryExportService:
                 selectinload(InventoryExport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
                 selectinload(InventoryExport.magnetic_card),
                 selectinload(InventoryExport.work_shift),
             )
@@ -407,7 +435,14 @@ class InventoryExportService:
                 selectinload(InventoryExport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
             )
             .filter(InventoryExport.id == new_export.id)
         )
@@ -503,7 +538,14 @@ class InventoryExportService:
                 selectinload(InventoryExport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryExport.export_details),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
             )
             .filter(InventoryExport.id == export.id)
         )

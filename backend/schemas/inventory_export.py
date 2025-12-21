@@ -1,9 +1,12 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
-from .vehicle import VehicleResponse
+from .vehicle import VehicleResponse, VehicleCompartmentResponse
 from .magnetic_card import MagneticCardResponse
 from .work_shift import WorkShiftSimpleResponse
+from .product import ProductResponse
+from .customer import CustomerResponse
+from .arm import ArmResponse
 
 
 class ExportDetailBase(BaseModel):
@@ -55,10 +58,14 @@ class ExportDetailUpdate(BaseModel):
 
 
 class ExportDetailResponse(ExportDetailBase):
-    """Schema response cho ExportDetail"""
+    """Schema response cho ExportDetail, kèm thông tin tham chiếu"""
 
     id: int
     inventory_export_id: int
+    product: Optional[ProductResponse] = None
+    customer: Optional[CustomerResponse] = None
+    arm: Optional[ArmResponse] = None
+    compartment: Optional[VehicleCompartmentResponse] = None
     tenant_id: Optional[int] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
