@@ -10,6 +10,7 @@ from database.models import (
     ExportDetail,
     MagneticCard,
     VehicleCompartment,
+    Arm,
 )
 from schemas import (
     InventoryExportCreate,
@@ -43,10 +44,15 @@ class InventoryExportService:
                 selectinload(InventoryExport.vehicle).selectinload(
                     Vehicle.vehicle_compartments
                 ),
-                selectinload(InventoryExport.export_details).selectinload(ExportDetail.product),
-            selectinload(InventoryExport.export_details).selectinload(ExportDetail.customer),
-            selectinload(InventoryExport.export_details).selectinload(ExportDetail.arm),
-            selectinload(InventoryExport.export_details).selectinload(ExportDetail.compartment),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.product),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.customer),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.arm)
+                .selectinload(Arm.tank),
+                selectinload(InventoryExport.export_details)
+                .selectinload(ExportDetail.compartment),
                 selectinload(InventoryExport.magnetic_card),
                 selectinload(InventoryExport.work_shift),
             )
@@ -87,7 +93,8 @@ class InventoryExportService:
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.customer),
                 selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.arm),
+                .selectinload(ExportDetail.arm)
+                .selectinload(Arm.tank),
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.compartment),
                 selectinload(InventoryExport.magnetic_card),
@@ -145,21 +152,21 @@ class InventoryExportService:
     ) -> PaginatedInventoryExportResponse:
         """Lấy tất cả inventory exports với phân trang và tìm kiếm"""
         query = select(InventoryExport).options(
-            selectinload(InventoryExport.vehicle).selectinload(
-                Vehicle.vehicle_compartments
-            ),
+        selectinload(InventoryExport.vehicle).selectinload(
+            Vehicle.vehicle_compartments
+        ),
+        selectinload(InventoryExport.export_details)
+            .selectinload(ExportDetail.product),
             selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.product),
-                selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.customer),
-                selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.arm),
-                selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.compartment),
-            selectinload(InventoryExport.magnetic_card),
-            selectinload(InventoryExport.work_shift),
+            .selectinload(ExportDetail.customer),
+            selectinload(InventoryExport.export_details)
+            .selectinload(ExportDetail.arm)
+            .selectinload(Arm.tank),
+            selectinload(InventoryExport.export_details)
+            .selectinload(ExportDetail.compartment),
+        selectinload(InventoryExport.magnetic_card),
+        selectinload(InventoryExport.work_shift),
         )
-
         # Thêm filters
         if search:
             like = f"%{search}%"
@@ -193,6 +200,9 @@ class InventoryExportService:
             page=page,
             page_size=page_size,
         )
+        
+
+        
 
     async def get_inventory_export_by_id(
         self, export_id: int
@@ -209,7 +219,8 @@ class InventoryExportService:
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.customer),
                 selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.arm),
+                .selectinload(ExportDetail.arm)
+                .selectinload(Arm.tank),
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.compartment),
                 selectinload(InventoryExport.magnetic_card),
@@ -436,7 +447,8 @@ class InventoryExportService:
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.customer),
                 selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.arm),
+                .selectinload(ExportDetail.arm)
+                .selectinload(Arm.tank),
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.compartment),
             )
@@ -539,7 +551,8 @@ class InventoryExportService:
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.customer),
                 selectinload(InventoryExport.export_details)
-                .selectinload(ExportDetail.arm),
+                .selectinload(ExportDetail.arm)
+                .selectinload(Arm.tank),
                 selectinload(InventoryExport.export_details)
                 .selectinload(ExportDetail.compartment),
             )
