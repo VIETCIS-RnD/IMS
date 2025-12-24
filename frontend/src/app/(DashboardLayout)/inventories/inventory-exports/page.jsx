@@ -956,7 +956,7 @@ export default function InventoryExportManagementPage() {
             {isEditMode ? "Cập nhật xuất kho" : "Tạo xuất kho mới"}
           </DialogTitle>
           <DialogContent sx={{ pt: 3, pb: 2 }}>
-            <Box>
+            <Box style={{ padding: "16px" }}>
               <Typography
                 variant="h6"
                 sx={{ mb: 2, color: "primary.main", fontWeight: 600 }}
