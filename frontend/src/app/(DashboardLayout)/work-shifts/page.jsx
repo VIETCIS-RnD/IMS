@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import mqtt from "mqtt";
 import {
   Box,
   Typography,
@@ -95,6 +96,8 @@ const deleteWorkShift = async (id) => {
 };
 
 export default function WorkShiftManagementPage() {
+  const mqttClientRef = React.useRef(null);
+  const [mqttConnecting, setMqttConnecting] = useState(false);
   const [workShifts, setWorkShifts] = useState([]);
   const [selectedWorkShift, setSelectedWorkShift] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -126,6 +129,9 @@ export default function WorkShiftManagementPage() {
 
   const handleAdd = async () => {
     try {
+      // After saving, stop MQTT so values won't keep updating
+      disconnectMqtt();
+
       setLoading(true);
       await createWorkShift();
       setSnackbar({
@@ -215,6 +221,15 @@ export default function WorkShiftManagementPage() {
       loadWorkShiftDetail(selectedWorkShift.id);
     }
   }, [selectedWorkShift?.id]);
+
+  // Disconnect MQTT when leaving screen
+  useEffect(() => {
+    return () => {
+      disconnectMqtt();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   // Handle arm detail updates
   const handleArmDetailUpdate = (armId, field, value) => {
@@ -362,6 +377,122 @@ export default function WorkShiftManagementPage() {
     if (!dateStr) return "";
     const date = new Date(dateStr);
     return date.toLocaleDateString("vi-VN");
+  };
+
+  const disconnectMqtt = () => {
+    try {
+      const client = mqttClientRef.current;
+      if (client) {
+        try {
+          client.unsubscribe("VTMS/PTMPHUOCKHANH/Tank/#");
+        } catch (e) {
+          // ignore
+        }
+        client.end(true);
+      }
+    } catch (e) {
+      // ignore
+    } finally {
+      mqttClientRef.current = null;
+      setMqttConnecting(false);
+    }
+  };
+
+  const connectMqtt = async () => {
+    if (mqttClientRef.current?.connected) {
+      return mqttClientRef.current;
+    }
+
+    if (mqttConnecting) return mqttClientRef.current;
+
+    setMqttConnecting(true);
+
+    try {
+      const client = mqtt.connect("wss://mqtt.vpts.vn:8084/mqtt", {
+        // Browser WSS connection
+        protocol: "wss",
+        reconnectPeriod: 2000,
+        connectTimeout: 10_000,
+        clean: true,
+      });
+
+      mqttClientRef.current = client;
+
+      client.on("connect", () => {
+        setMqttConnecting(false);
+        try {
+          client.subscribe("VTMS/PTMPHUOCKHANH/Tank/#", { qos: 0 });
+        } catch (e) {
+          // ignore
+        }
+      });
+
+      client.on("reconnect", () => {
+        setMqttConnecting(true);
+      });
+
+      client.on("close", () => {
+        setMqttConnecting(false);
+      });
+
+      client.on("error", () => {
+        setMqttConnecting(false);
+      });
+
+      client.on("message", (_topic, payload) => {
+        // data example: {"tankid":6,...}
+        try {
+          const text = payload?.toString?.() ?? "";
+          const data = JSON.parse(text);
+
+          // tankid from MQTT == tank_code in system
+          const mqttTankCode = data?.tankid != null ? String(data.tankid) : null;
+          if (!mqttTankCode) return;
+
+          setSelectedWorkShift((prev) => {
+            if (!prev?.tank_details) return prev;
+
+            const nextTankDetails = prev.tank_details.map((td) => {
+              const tdTankCode = td?.tank_code != null ? String(td.tank_code) : null;
+              if (tdTankCode !== mqttTankCode) return td;
+
+              // Use the existing update handler to ensure both UI state and editedData state are updated.
+              if (data.product_level != null) {
+                handleTankDetailUpdate(td.tank_id, "height_overall", data.product_level);
+              }
+              if (data.water_level != null) {
+                handleTankDetailUpdate(td.tank_id, "height_water", data.water_level);
+              }
+              if (data.average_temp != null) {
+                handleTankDetailUpdate(td.tank_id, "temperature", data.average_temp);
+              }
+              if (data.product_volume != null) {
+                handleTankDetailUpdate(td.tank_id, "volume_overall", data.product_volume);
+              }
+              if (data.water_volume != null) {
+                handleTankDetailUpdate(td.tank_id, "volume_water", data.water_volume);
+              }
+              if (data.product_volume_tc != null) {
+                handleTankDetailUpdate(td.tank_id, "conversion_l15", data.product_volume_tc);
+              }
+
+              return td; // The handleTankDetailUpdate already updated the state, so we return original item here.
+            });
+
+            return { ...prev, tank_details: nextTankDetails };
+          });
+
+
+        } catch (e) {
+          // ignore malformed json
+        }
+      });
+
+      return client;
+    } catch (e) {
+      setMqttConnecting(false);
+      throw e;
+    }
   };
 
   return (
@@ -599,7 +730,7 @@ export default function WorkShiftManagementPage() {
             {/* Tank Details Tab */}
             {activeTab === 1 && (
               <TableContainer component={Paper}>
-                <Table
+                  <Table
                   sx={{
                     mb: 2,
                     minWidth: 650,
@@ -638,24 +769,23 @@ export default function WorkShiftManagementPage() {
                   }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell>Bể</TableCell>
+                      <TableCell>Bể chứa</TableCell>
                       <TableCell colSpan={2}>Chiều cao (mm)</TableCell>
                       <TableCell>Nhiệt độ</TableCell>
                       <TableCell>Tỷ trọng</TableCell>
                       <TableCell>VCF</TableCell>
-                      <TableCell colSpan={3}>Thể tích (Lít)</TableCell>
+                      <TableCell colSpan={2}>Thể tích (Lít)</TableCell>
                       <TableCell colSpan={2}>Quy đổi</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell></TableCell>
-                      <TableCell>Chung</TableCell>
+                      <TableCell>Sản phẩm</TableCell>
                       <TableCell>Nước</TableCell>
                       <TableCell></TableCell>
                       <TableCell></TableCell>
                       <TableCell></TableCell>
-                      <TableCell>Chung</TableCell>
+                      <TableCell>Sản phẩm</TableCell>
                       <TableCell>Nước</TableCell>
-                      <TableCell>Đường ống</TableCell>
                       <TableCell>LTT</TableCell>
                       <TableCell>L15</TableCell>
                     </TableRow>
@@ -684,7 +814,7 @@ export default function WorkShiftManagementPage() {
                         <TableCell>
                           <TextField
                             type="number"
-                            value={tankDetail.height_water || ""}
+                            value={tankDetail.height_water ?? ""}
                             onChange={(e) =>
                               handleTankDetailUpdate(
                                 tankDetail.tank_id,
@@ -760,27 +890,11 @@ export default function WorkShiftManagementPage() {
                         <TableCell>
                           <TextField
                             type="number"
-                            value={tankDetail.volume_water || ""}
+                            value={tankDetail.volume_water ?? ""}
                             onChange={(e) =>
                               handleTankDetailUpdate(
                                 tankDetail.tank_id,
                                 "volume_water",
-                                e.target.value
-                              )
-                            }
-                            size="small"
-                            disabled={!isEditing}
-                            placeholder=""
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            type="number"
-                            value={tankDetail.volume_pipeline || ""}
-                            onChange={(e) =>
-                              handleTankDetailUpdate(
-                                tankDetail.tank_id,
-                                "volume_pipeline",
                                 e.target.value
                               )
                             }
@@ -866,6 +980,31 @@ export default function WorkShiftManagementPage() {
                 </Stack>
                 {canUpdate && (
                   <Box sx={{ mt: 2, textAlign: "right" }}>
+                  {activeTab === 1 && (
+                    <Button
+                      variant="outlined"
+                      onClick={async () => {
+                        try {
+                          await connectMqtt();
+                          setSnackbar({
+                            open: true,
+                            message: "Đã kết nối MQTT (đang lắng nghe dữ liệu bể)...",
+                            severity: "success",
+                          });
+                        } catch (e) {
+                          setSnackbar({
+                            open: true,
+                            message: "Kết nối MQTT thất bại",
+                            severity: "error",
+                          });
+                        }
+                      }}
+                      disabled={!isEditing || loading || mqttConnecting}
+                      sx={{ mr: 1 }}
+                    >
+                      Lấy tự động
+                    </Button>
+                  )}
                   <Button
                     variant="contained"
                     onClick={handleEditToggle}
