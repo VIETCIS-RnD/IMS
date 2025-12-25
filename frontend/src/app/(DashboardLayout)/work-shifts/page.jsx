@@ -97,7 +97,11 @@ const deleteWorkShift = async (id) => {
 
 export default function WorkShiftManagementPage() {
   const mqttClientRef = React.useRef(null);
+  const mqttMatchedCodesRef = React.useRef(new Set());
+  const mqttAutoFillActiveRef = React.useRef(false);
+  const selectedWorkShiftRef = React.useRef(null);
   const [mqttConnecting, setMqttConnecting] = useState(false);
+  const [mqttAutoFillActive, setMqttAutoFillActive] = useState(false);
   const [workShifts, setWorkShifts] = useState([]);
   const [selectedWorkShift, setSelectedWorkShift] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -222,6 +226,15 @@ export default function WorkShiftManagementPage() {
     }
   }, [selectedWorkShift?.id]);
 
+  // Keep refs in sync so MQTT callbacks always see latest state
+  useEffect(() => {
+    mqttAutoFillActiveRef.current = mqttAutoFillActive;
+  }, [mqttAutoFillActive]);
+
+  useEffect(() => {
+    selectedWorkShiftRef.current = selectedWorkShift;
+  }, [selectedWorkShift]);
+
   // Disconnect MQTT when leaving screen
   useEffect(() => {
     return () => {
@@ -305,6 +318,9 @@ export default function WorkShiftManagementPage() {
     if (!selectedWorkShift) return;
 
     try {
+      // Stop MQTT auto-fill when saving
+      disconnectMqtt();
+
       setLoading(true);
 
       // Lưu work shift info
@@ -380,6 +396,8 @@ export default function WorkShiftManagementPage() {
   };
 
   const disconnectMqtt = () => {
+    setMqttAutoFillActive(false);
+    mqttMatchedCodesRef.current = new Set();
     try {
       const client = mqttClientRef.current;
       if (client) {
@@ -398,7 +416,12 @@ export default function WorkShiftManagementPage() {
     }
   };
 
-  const connectMqtt = async () => {
+  const startMqttAutoFill = async () => {
+    // Start new auto-fill session
+    mqttMatchedCodesRef.current = new Set();
+    setMqttAutoFillActive(true);
+
+    // If already connected, just resume listening in this session
     if (mqttClientRef.current?.connected) {
       return mqttClientRef.current;
     }
@@ -409,7 +432,6 @@ export default function WorkShiftManagementPage() {
 
     try {
       const client = mqtt.connect("wss://mqtt.vpts.vn:8084/mqtt", {
-        // Browser WSS connection
         protocol: "wss",
         reconnectPeriod: 2000,
         connectTimeout: 10_000,
@@ -440,7 +462,9 @@ export default function WorkShiftManagementPage() {
       });
 
       client.on("message", (_topic, payload) => {
-        // data example: {"tankid":6,...}
+        // Only apply data during an active auto-fill session
+        if (!mqttAutoFillActiveRef.current) return;
+
         try {
           const text = payload?.toString?.() ?? "";
           const data = JSON.parse(text);
@@ -449,40 +473,49 @@ export default function WorkShiftManagementPage() {
           const mqttTankCode = data?.tankid != null ? String(data.tankid) : null;
           if (!mqttTankCode) return;
 
-          setSelectedWorkShift((prev) => {
-            if (!prev?.tank_details) return prev;
+          // Already matched in this session -> ignore further updates
+          if (mqttMatchedCodesRef.current.has(mqttTankCode)) return;
 
-            const nextTankDetails = prev.tank_details.map((td) => {
-              const tdTankCode = td?.tank_code != null ? String(td.tank_code) : null;
-              if (tdTankCode !== mqttTankCode) return td;
+          const ws = selectedWorkShiftRef.current;
+          if (!ws?.tank_details?.length) return;
 
-              // Use the existing update handler to ensure both UI state and editedData state are updated.
-              if (data.product_level != null) {
-                handleTankDetailUpdate(td.tank_id, "height_overall", data.product_level);
-              }
-              if (data.water_level != null) {
-                handleTankDetailUpdate(td.tank_id, "height_water", data.water_level);
-              }
-              if (data.average_temp != null) {
-                handleTankDetailUpdate(td.tank_id, "temperature", data.average_temp);
-              }
-              if (data.product_volume != null) {
-                handleTankDetailUpdate(td.tank_id, "volume_overall", data.product_volume);
-              }
-              if (data.water_volume != null) {
-                handleTankDetailUpdate(td.tank_id, "volume_water", data.water_volume);
-              }
-              if (data.product_volume_tc != null) {
-                handleTankDetailUpdate(td.tank_id, "conversion_l15", data.product_volume_tc);
-              }
+          // Find the matching tank in the current work shift's details
+          const matchingTankDetail = ws.tank_details.find(
+            (td) => (td?.tank_code != null ? String(td.tank_code) : null) === mqttTankCode
+          );
 
-              return td; // The handleTankDetailUpdate already updated the state, so we return original item here.
-            });
+          if (matchingTankDetail) {
+            // Update the fields for the matched tank
+            if (data.product_level != null) {
+              handleTankDetailUpdate(matchingTankDetail.tank_id, "height_overall", data.product_level);
+            }
+            if (data.water_level != null) {
+              handleTankDetailUpdate(matchingTankDetail.tank_id, "height_water", data.water_level);
+            }
+            if (data.average_temp != null) {
+              handleTankDetailUpdate(matchingTankDetail.tank_id, "temperature", data.average_temp);
+            }
+            if (data.product_volume != null) {
+              handleTankDetailUpdate(matchingTankDetail.tank_id, "volume_overall", data.product_volume);
+            }
+            if (data.water_volume != null) {
+              handleTankDetailUpdate(matchingTankDetail.tank_id, "volume_water", data.water_volume);
+            }
+            if (data.product_volume_tc != null) {
+              handleTankDetailUpdate(matchingTankDetail.tank_id, "conversion_l15", data.product_volume_tc);
+            }
 
-            return { ...prev, tank_details: nextTankDetails };
-          });
+            // Track the matched tank code for this session
+            mqttMatchedCodesRef.current.add(mqttTankCode);
 
+            // Check if all tanks for the current shift have been matched
+            const totalTanks = ws.tank_details.length;
+            const matchedCount = mqttMatchedCodesRef.current.size;
 
+            if (matchedCount >= totalTanks) {
+              setMqttAutoFillActive(false); // Stop the auto-fill session
+            }
+          }
         } catch (e) {
           // ignore malformed json
         }
@@ -491,9 +524,12 @@ export default function WorkShiftManagementPage() {
       return client;
     } catch (e) {
       setMqttConnecting(false);
+      setMqttAutoFillActive(false);
       throw e;
     }
   };
+
+  // NOTE: connectMqtt() is replaced by startMqttAutoFill()
 
   return (
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
@@ -985,11 +1021,11 @@ export default function WorkShiftManagementPage() {
                       variant="outlined"
                       onClick={async () => {
                         try {
-                          await connectMqtt();
+                          await startMqttAutoFill();
                           setSnackbar({
                             open: true,
-                            message: "Đã kết nối MQTT (đang lắng nghe dữ liệu bể)...",
-                            severity: "success",
+                            message: "Bắt đầu nhận dữ liệu bể tự động...",
+                            severity: "info",
                           });
                         } catch (e) {
                           setSnackbar({
@@ -999,10 +1035,10 @@ export default function WorkShiftManagementPage() {
                           });
                         }
                       }}
-                      disabled={!isEditing || loading || mqttConnecting}
+                      disabled={!isEditing || loading || mqttConnecting || mqttAutoFillActive}
                       sx={{ mr: 1 }}
                     >
-                      Lấy tự động
+                      {mqttAutoFillActive ? "Đang nhận..." : "Lấy tự động"}
                     </Button>
                   )}
                   <Button
