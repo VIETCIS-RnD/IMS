@@ -811,7 +811,7 @@ export default function WorkShiftManagementPage() {
                       <TableCell>Tỷ trọng</TableCell>
                       <TableCell>VCF</TableCell>
                       <TableCell colSpan={2}>Thể tích (Lít)</TableCell>
-                      <TableCell colSpan={2}>Quy đổi</TableCell>
+                      <TableCell>Quy đổi</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell></TableCell>
@@ -822,7 +822,6 @@ export default function WorkShiftManagementPage() {
                       <TableCell></TableCell>
                       <TableCell>Sản phẩm</TableCell>
                       <TableCell>Nước</TableCell>
-                      <TableCell>LTT</TableCell>
                       <TableCell>L15</TableCell>
                     </TableRow>
                   </TableHead>
@@ -937,21 +936,6 @@ export default function WorkShiftManagementPage() {
                             size="small"
                             disabled={!isEditing}
                             placeholder=""
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            type="number"
-                            value={tankDetail.conversion_ltt || 0}
-                            onChange={(e) =>
-                              handleTankDetailUpdate(
-                                tankDetail.tank_id,
-                                "conversion_ltt",
-                                e.target.value
-                              )
-                            }
-                            size="small"
-                            disabled={!isEditing}
                           />
                         </TableCell>
                         <TableCell>
