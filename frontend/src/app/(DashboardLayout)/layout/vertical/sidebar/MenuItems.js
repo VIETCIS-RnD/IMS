@@ -70,14 +70,6 @@ const Menuitems = [
     children: [
       {
         id: uniqueId(),
-        title: "WorkShifts",
-        icon: IconClock,
-        chipColor: "secondary",
-        href: "/work-shifts",
-        permission: "work_shift.view",
-      },
-      {
-        id: uniqueId(),
         title: "Branches",
         icon: IconBuilding,
         chipColor: "secondary",
@@ -142,7 +134,7 @@ const Menuitems = [
       },
     ],
   },
-  
+
   // {
   //   navlabel: true,
   //   subheader: "Lệnh nhập, xuất kho",
@@ -153,22 +145,30 @@ const Menuitems = [
     icon: IconFileImport,
     chipColor: "secondary",
     children: [
-    {
-      id: uniqueId(),
-      title: "Nhập kho",
-      icon: IconFileImport,
-      chipColor: "secondary",
-      href: "/inventories/inventory-imports",
-      permission: "inventory_import.view",
-    },
-    {
-      id: uniqueId(),
-      title: "Xuất kho",
-      icon: IconFileExport,
-      chipColor: "secondary",
-      href: "/inventories/inventory-exports",
-      permission: "inventory_export.view",
-    },
+      {
+        id: uniqueId(),
+        title: "WorkShifts",
+        icon: IconClock,
+        chipColor: "secondary",
+        href: "/work-shifts",
+        permission: "work_shift.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Nhập kho",
+        icon: IconFileImport,
+        chipColor: "secondary",
+        href: "/inventories/inventory-imports",
+        permission: "inventory_import.view",
+      },
+      {
+        id: uniqueId(),
+        title: "Xuất kho",
+        icon: IconFileExport,
+        chipColor: "secondary",
+        href: "/inventories/inventory-exports",
+        permission: "inventory_export.view",
+      },
     ]
   },
   {
@@ -215,7 +215,7 @@ const Menuitems = [
     href: "/systems/audit-log",
     permission: "audit_log.view",
   },
-  
+
 ];
 
 export default Menuitems;

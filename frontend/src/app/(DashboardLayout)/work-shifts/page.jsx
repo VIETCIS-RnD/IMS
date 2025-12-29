@@ -583,7 +583,7 @@ export default function WorkShiftManagementPage() {
   return (
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
       <Typography variant="h4" gutterBottom>
-        Quản lý Ca làm việc
+        Ca làm việc
       </Typography>
 
       {/* Header with shift selection and actions */}
