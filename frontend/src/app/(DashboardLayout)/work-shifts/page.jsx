@@ -39,6 +39,7 @@ import {
   postFetcher,
   putFetcher,
   deleteFetcher,
+
 } from "@/app/api/globalFetcher";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 
@@ -270,7 +271,49 @@ export default function WorkShiftManagementPage() {
     }));
   };
 
+  const calculateAndFillVcfForTank = async (tankId) => {
+    try {
+      const ws = selectedWorkShiftRef.current;
+      if (!ws?.tank_details) return;
+
+      const td = ws.tank_details.find((t) => t.tank_id === tankId);
+      if (!td) return;
+
+      // Only calculate if user has entered density
+      const density = td.specific_gravity;
+      if (density == null || density === "" || Number.isNaN(Number(density))) return;
+
+      // Require temperature + actual quantity (use volume_overall as actual_quantity)
+      const temp = td.temperature;
+      const actualQty = td.volume_overall;
+      if (temp == null || temp === "" || actualQty == null || actualQty === "") return;
+
+      const payload = {
+        actual_quantity: Number(actualQty),
+        temp: Number(temp),
+        density: Number(density),
+        density_type: "D15",
+      };
+
+      // Backend expects auth; use postFetcher
+      const result = await postFetcher("/api/vcf/calculate", payload);
+      if (!result) return;
+
+      // Fill VCF + L15
+      if (result.vcf != null) {
+        handleTankDetailUpdate(tankId, "vcf", result.vcf);
+      }
+      if (result.lit15 != null) {
+        handleTankDetailUpdate(tankId, "conversion_l15", result.lit15);
+      }
+    } catch (e) {
+      // If API fails, do nothing (per requirement)
+    }
+  };
+
   // Handle tank detail update
+  const vcfDebounceTimersRef = React.useRef({});
+
   const handleTankDetailUpdate = (tankId, field, value) => {
     if (!isEditing) return;
 
@@ -294,6 +337,15 @@ export default function WorkShiftManagementPage() {
         td.tank_id === tankId ? { ...td, [field]: numValue } : td
       ),
     }));
+
+    // If user changes density, calculate VCF + L15 (debounced)
+    if (field === "specific_gravity") {
+      const timers = vcfDebounceTimersRef.current;
+      if (timers[tankId]) clearTimeout(timers[tankId]);
+      timers[tankId] = setTimeout(() => {
+        calculateAndFillVcfForTank(tankId);
+      }, 600);
+    }
   };
 
   // Handle work shift info update
@@ -500,9 +552,6 @@ export default function WorkShiftManagementPage() {
             }
             if (data.water_volume != null) {
               handleTankDetailUpdate(matchingTankDetail.tank_id, "volume_water", data.water_volume);
-            }
-            if (data.product_volume_tc != null) {
-              handleTankDetailUpdate(matchingTankDetail.tank_id, "conversion_l15", data.product_volume_tc);
             }
 
             // Track the matched tank code for this session
