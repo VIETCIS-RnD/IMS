@@ -1,13 +1,10 @@
 "use client";
 
-import Link from 'next/link';
 import Box from '@mui/material/Box';
 import { Grid } from '@mui/material';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import PageContainer from '@/app/components/container/PageContainer';
-import Logo from '@/app/(DashboardLayout)/layout/shared/logo/Logo';
-import AuthLogin from '../../authForms/AuthLogin';
+import AuthLogin from '../authForms/AuthLogin';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import Image from "next/image";
 

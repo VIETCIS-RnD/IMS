@@ -3,6 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import { Grid, Typography, FormControl, InputLabel, Select, MenuItem, Box, useTheme } from "@mui/material";
 import { useState, useEffect } from "react";
 import { getFetcher } from "@/app/api/globalFetcher";
+import { m } from 'framer-motion';
 
 export default function ProductChart({
   title,
@@ -191,10 +192,10 @@ export default function ProductChart({
       itemGap: 20
     },
     grid: {
-      left: '3%',
-      right: '4%',
+      left: '5%',
+      right: '5%',
       bottom: '5%',
-      top: '15%',
+      top: '10%',
       containLabel: true,
       backgroundColor: 'transparent',
       borderColor: isDark ? '#444' : '#e0e0e0'
@@ -224,7 +225,8 @@ export default function ProductChart({
       name: 'Số lượng (lít)',
       nameTextStyle: {
         color: isDark ? '#e0e0e0' : '#666',
-        fontSize: 11
+        fontSize: 12,
+        fontWeight: 'bold',
       },
       axisLabel: {
         color: isDark ? '#e0e0e0' : '#666',

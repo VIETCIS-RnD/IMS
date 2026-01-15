@@ -17,7 +17,7 @@ export async function refreshTokenIfNeeded(error, originalRequest) {
   } catch (error) {
     console.error('Token refresh failed:', error);
     // If refresh fails, redirect to login
-    window.location.href = '/auth/auth1/login';
+    window.location.href = '/auth/login';
     return null;
   }
   

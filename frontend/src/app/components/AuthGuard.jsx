@@ -12,7 +12,7 @@ const AuthGuard = ({ children }) => {
 
   // Danh sách các route không cần authentication
   const publicRoutes = [
-    "/auth/auth1/login",
+    "/auth/login",
     "/auth/auth2/login", 
     "/auth/error",
     "/auth/maintenance"
@@ -33,7 +33,7 @@ const AuthGuard = ({ children }) => {
     // Nếu không có user và không phải public route, redirect to login
     if (!user) {
       console.log("No user found, redirecting to login");
-      router.push("/auth/auth1/login");
+      router.push("/auth/login");
       return;
     }
   }, [user, isLoading, isPublicRoute, router, pathname]);
