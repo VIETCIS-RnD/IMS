@@ -44,19 +44,7 @@ export default function Login() {
           <Box sx={{
             position: "relative"
           }}>
-            <Image
-                  src="/images/logos/tas-logo.png"
-                  alt="logo"
-                  width={220}
-                  height={76}  // <-- thêm dòng này (có thể chỉnh tuỳ theo tỉ lệ ảnh thật)
-                  priority
-                  style={{
-                    objectFit: "contain",
-                    paddingTop: "10px",
-                    paddingBottom: "10px",
-                    display: "block"
-                  }}
-                />
+            
             <Box
               sx={{
                 alignItems: "center",
@@ -80,7 +68,7 @@ export default function Login() {
                   }}
                   className="fade-up"
                 >
-                  <h1>Tự Động Hóa Xăng Dầu</h1>
+                  <h2>Tổng Kho Xăng Dầu Phước Khánh</h2>
 
                   <style jsx>{`
                     .fade-up {
@@ -122,6 +110,21 @@ export default function Login() {
           <Box sx={{
             p: 4
           }}>
+            <Box display={"flex"} justifyContent="center">
+              <Image
+                  src="/images/logos/tas-logo.png"
+                  alt="logo"
+                  width={220}
+                  height={220}  // <-- thêm dòng này (có thể chỉnh tuỳ theo tỉ lệ ảnh thật)
+                  priority
+                  style={{
+                    objectFit: "contain",
+                    paddingTop: "10px",
+                    paddingBottom: "10px",
+                    display: "block"
+                  }}
+                />
+            </Box>
             <AuthLogin
               title="Quản Lý Xuất Nhập Kho"
               subtext={
