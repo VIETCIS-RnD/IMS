@@ -28,6 +28,18 @@ const PageWrapper = styled("div")(() => ({
   backgroundColor: "transparent",
 }));
 
+const Footer = styled("footer")(({ theme }) => ({
+  width: "100%",
+  background: theme.palette.background.paper,
+  borderTop: `1px solid ${theme.palette.divider}`,
+  padding: "16px 0",
+  textAlign: "center",
+  position: "sticky",
+  bottom: 0,
+  zIndex: 1000
+}));
+
+
 export default function RootLayout({ children }) {
   const { activeLayout, isLayout, activeMode, isCollapse } =
     useContext(CustomizerContext);
@@ -79,7 +91,32 @@ export default function RootLayout({ children }) {
             {/* ------------------------------------------- */}
             {/* End Page */}
             {/* ------------------------------------------- */}
+
           </Container>
+          <Footer>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              style={{
+                fontSize: "12px",
+                textAlign: "center",
+              }}
+            >
+              Copyright © 2025{" "}
+              <a
+                href="https://vietcis.com.vn/"
+                target="_blank"
+                style={{
+                  color: "#008000",
+                  textDecoration: "none",
+                  fontWeight: "bold",
+                }}
+              >
+                VIETCIS,.JSC
+              </a>
+              . All rights reserved.
+            </Typography>
+          </Footer>
           <Customizer />
         </PageWrapper>
       </MainWrapper>

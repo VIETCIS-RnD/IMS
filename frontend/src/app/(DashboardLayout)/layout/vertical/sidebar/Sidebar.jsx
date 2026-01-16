@@ -90,13 +90,13 @@ const Sidebar = () => {
               >
                 <Logo />
               </Box>
-              <Scrollbar sx={{ height: "calc(100% - 190px)" }}>
+              <Scrollbar sx={{ height: "calc(100% - 150px)" }}>
                 {/* ------------------------------------------- */}
                 {/* Sidebar Items */}
                 {/* ------------------------------------------- */}
                 <SidebarItems />
               </Scrollbar>
-              <Profile />
+              {/* <Profile /> */}
             </Box>
           </Drawer>
         </Box>
