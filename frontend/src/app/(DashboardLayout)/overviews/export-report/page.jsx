@@ -122,7 +122,9 @@ const ExportReport = () => {
         worksheet.addRow({
           stt: index + 1,
           product_name: item.product_name,
-          export_date: item.export_date ? new Date(item.export_date).toLocaleDateString("vi-VN") : "",
+          export_date: item.export_date
+            ? new Date(item.export_date).toLocaleDateString("vi-VN")
+            : "",
           export_code: item.export_code,
           vehicle_plate: item.vehicle_plate,
           export_quantity: item.export_quantity,
@@ -227,14 +229,14 @@ const ExportReport = () => {
 
   return (
     <div>
-      <Card>
+      <Card variant="outlined">
         <CardHeader
           title="Báo cáo xuất kho"
           subheader="Xem báo cáo xuất kho theo mặt hàng và chi nhánh"
         />
         <CardContent>
           <Grid container spacing={3}>
-          <Grid item size={{xs: 12, sm: 6, md: 3}}>
+            <Grid item size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth>
                 <InputLabel>Chi nhánh</InputLabel>
                 <Select
@@ -250,7 +252,7 @@ const ExportReport = () => {
                 </Select>
               </FormControl>
             </Grid>
-          <Grid item size={{xs: 12, sm: 6, md: 3}}>
+            <Grid item size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth>
                 <InputLabel>Mặt hàng *</InputLabel>
                 <Select
@@ -267,72 +269,72 @@ const ExportReport = () => {
               </FormControl>
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Từ ngày"
-                      format="DD/MM/YYYY"
-                      value={startDate ? dayjs(startDate) : null}
-                      onChange={(date) => {
-                        setStartDate(date ? dayjs(date).format("YYYY-MM-DD") : "");
-                      }}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          required: true,
-                          disabled: false,
-                          variant: "outlined",
-                          sx: {
-                            "& .MuiOutlinedInput-root": { borderRadius: 1 },
-                            minWidth: "200px",
-                          },
-                        },
-                      }}
-                    />
-                  </LocalizationProvider>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Từ ngày"
+                  format="DD/MM/YYYY"
+                  value={startDate ? dayjs(startDate) : null}
+                  onChange={(date) => {
+                    setStartDate(date ? dayjs(date).format("YYYY-MM-DD") : "");
+                  }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      required: true,
+                      disabled: false,
+                      variant: "outlined",
+                      sx: {
+                        "& .MuiOutlinedInput-root": { borderRadius: 1 },
+                        minWidth: "200px",
+                      },
+                    },
+                  }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Đến ngày"
-                      format="DD/MM/YYYY"
-                      value={endDate ? dayjs(endDate) : null}
-                      onChange={(date) => {
-                        setEndDate(date ? dayjs(date).format("YYYY-MM-DD") : "");
-                      }}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          required: true,
-                          disabled: false,
-                          variant: "outlined",
-                          sx: {
-                            "& .MuiOutlinedInput-root": { borderRadius: 1 },
-                            minWidth: "200px",
-                          },
-                        },
-                      }}
-                    />
-                  </LocalizationProvider>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Đến ngày"
+                  format="DD/MM/YYYY"
+                  value={endDate ? dayjs(endDate) : null}
+                  onChange={(date) => {
+                    setEndDate(date ? dayjs(date).format("YYYY-MM-DD") : "");
+                  }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      required: true,
+                      disabled: false,
+                      variant: "outlined",
+                      sx: {
+                        "& .MuiOutlinedInput-root": { borderRadius: 1 },
+                        minWidth: "200px",
+                      },
+                    },
+                  }}
+                />
+              </LocalizationProvider>
             </Grid>
-            <Grid item size={{xs: 12}}>
-              <div style={{ display: "flex", justifyContent: "flex-end"}}>
-              {dataReport?.items && dataReport.items.length > 0 && (
+            <Grid item size={{ xs: 12 }}>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                {dataReport?.items && dataReport.items.length > 0 && (
+                  <Button
+                    variant="outlined"
+                    onClick={exportReport}
+                    disabled={loadingExport}
+                    sx={{ mr: 1 }}
+                  >
+                    {loadingExport ? "Đang xuất..." : "Xuất Excel"}
+                  </Button>
+                )}
                 <Button
-                  variant="outlined"
-                  onClick={exportReport}
-                  disabled={loadingExport}
-                  sx={{ mr: 1 }}
+                  variant="contained"
+                  onClick={showReport}
+                  disabled={loading || !productId}
                 >
-                  {loadingExport ? "Đang xuất..." : "Xuất Excel"}
+                  {loading ? "Đang tải..." : "Xem báo cáo"}
                 </Button>
-              )}
-              <Button
-                variant="contained"
-                onClick={showReport}
-                disabled={loading || !productId}
-              >
-                {loading ? "Đang tải..." : "Xem báo cáo"}
-              </Button>
               </div>
             </Grid>
           </Grid>
@@ -344,44 +346,46 @@ const ExportReport = () => {
               </Typography>
 
               <TableContainer>
-                <Table size="small"
-              sx={{
-                mb: 2,
-                mt: 2,
-                minWidth: 650,
-                border: (theme) =>
-                  `1px solid ${
-                    theme.palette.mode === "dark"
-                      ? theme.palette.divider
-                      : "#e0e0e0"
-                  }`,
-                "& .MuiTableCell-root": {
-                  border: (theme) =>
-                    `1px solid ${
-                      theme.palette.mode === "dark"
-                        ? theme.palette.divider
-                        : "#e0e0e0"
-                    }`,
-                  p: "6px 16px 6px 8px",
-                  backgroundColor: (theme) =>
-                    theme.palette.background.paper,
-                  whiteSpace: "pre-line",
-                  wordBreak: "break-word",
-                  overflowWrap: "break-word", 
-                },
-                "& .MuiTableHead-root .MuiTableCell-root": {
-                  fontWeight: 600,
-                  backgroundColor: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? theme.palette.background.default
-                      : "#f5f5f5",
-                  color: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? theme.palette.text.primary
-                      : "inherit",
-                  whiteSpace: "nowrap",
-                },
-              }}>
+                <Table
+                  size="small"
+                  sx={{
+                    mb: 2,
+                    mt: 2,
+                    minWidth: 650,
+                    border: (theme) =>
+                      `1px solid ${
+                        theme.palette.mode === "dark"
+                          ? theme.palette.divider
+                          : "#e0e0e0"
+                      }`,
+                    "& .MuiTableCell-root": {
+                      border: (theme) =>
+                        `1px solid ${
+                          theme.palette.mode === "dark"
+                            ? theme.palette.divider
+                            : "#e0e0e0"
+                        }`,
+                      p: "6px 16px 6px 8px",
+                      backgroundColor: (theme) =>
+                        theme.palette.background.paper,
+                      whiteSpace: "pre-line",
+                      wordBreak: "break-word",
+                      overflowWrap: "break-word",
+                    },
+                    "& .MuiTableHead-root .MuiTableCell-root": {
+                      fontWeight: 600,
+                      backgroundColor: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.background.default
+                          : "#f5f5f5",
+                      color: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? theme.palette.text.primary
+                          : "inherit",
+                      whiteSpace: "nowrap",
+                    },
+                  }}
+                >
                   <TableHead>
                     <TableRow>
                       <TableCell>STT</TableCell>
@@ -398,12 +402,18 @@ const ExportReport = () => {
                         <TableCell>{index + 1}</TableCell>
                         <TableCell>{item.branch_name}</TableCell>
                         <TableCell>
-                          {item.export_date ? new Date(item.export_date).toLocaleDateString("vi-VN") : ""}
+                          {item.export_date
+                            ? new Date(item.export_date).toLocaleDateString(
+                                "vi-VN"
+                              )
+                            : ""}
                         </TableCell>
                         <TableCell>{item.export_code}</TableCell>
                         <TableCell>{item.vehicle_plate}</TableCell>
                         <TableCell align="right">
-                          {new Intl.NumberFormat("vi-VN").format(item.export_quantity)}
+                          {new Intl.NumberFormat("vi-VN").format(
+                            item.export_quantity
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -412,7 +422,11 @@ const ExportReport = () => {
                         <strong>Tổng cộng:</strong>
                       </TableCell>
                       <TableCell align="right">
-                        <strong>{new Intl.NumberFormat("vi-VN").format(dataReport.total_export)}</strong>
+                        <strong>
+                          {new Intl.NumberFormat("vi-VN").format(
+                            dataReport.total_export
+                          )}
+                        </strong>
                       </TableCell>
                     </TableRow>
                   </TableBody>

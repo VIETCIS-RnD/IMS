@@ -1,16 +1,22 @@
 "use client";
+
+import React, { useContext } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
 import { styled, useTheme } from "@mui/material/styles";
-import React, { useContext } from "react";
+
 import Header from "./layout/vertical/header/Header";
 import Sidebar from "./layout/vertical/sidebar/Sidebar";
-import Customizer from "./layout/shared/customizer/Customizer";
 import Navigation from "./layout/horizontal/navbar/Navigation";
 import HorizontalHeader from "./layout/horizontal/header/Header";
+import Customizer from "./layout/shared/customizer/Customizer";
+
 import { CustomizerContext } from "@/app/context/ClientCustomizerContext/customizerContext";
 import config from "@/utils/config";
 import AuthGuard from "@/app/components/AuthGuard";
+
+/* -------------------- Styled Components -------------------- */
 
 const MainWrapper = styled("div")(() => ({
   display: "flex",
@@ -20,12 +26,10 @@ const MainWrapper = styled("div")(() => ({
 
 const PageWrapper = styled("div")(() => ({
   display: "flex",
-  flexGrow: 1,
-  paddingBottom: "60px",
   flexDirection: "column",
-  zIndex: 1,
+  flexGrow: 1,
+  minHeight: "100vh",
   width: "100%",
-  backgroundColor: "transparent",
 }));
 
 const Footer = styled("footer")(({ theme }) => ({
@@ -34,15 +38,14 @@ const Footer = styled("footer")(({ theme }) => ({
   borderTop: `1px solid ${theme.palette.divider}`,
   padding: "16px 0",
   textAlign: "center",
-  position: "sticky",
-  bottom: 0,
-  zIndex: 1000
 }));
 
+/* -------------------- Layout -------------------- */
 
 export default function RootLayout({ children }) {
   const { activeLayout, isLayout, activeMode, isCollapse } =
     useContext(CustomizerContext);
+
   const theme = useTheme();
   const MiniSidebarWidth = config.miniSidebarWidth;
 
@@ -51,17 +54,11 @@ export default function RootLayout({ children }) {
       <MainWrapper
         className={activeMode === "dark" ? "darkbg mainwrapper" : "mainwrapper"}
       >
-        {/* ------------------------------------------- */}
         {/* Sidebar */}
-        {/* ------------------------------------------- */}
+        {activeLayout !== "horizontal" && <Sidebar />}
 
-        {activeLayout === "horizontal" ? "" : <Sidebar />}
-
-        {/* ------------------------------------------- */}
-        {/* Main Wrapper */}
-        {/* ------------------------------------------- */}
+        {/* Page */}
         <PageWrapper
-          className="page-wrapper"
           sx={{
             ...(isCollapse === "mini-sidebar" && {
               [theme.breakpoints.up("lg")]: {
@@ -70,53 +67,44 @@ export default function RootLayout({ children }) {
             }),
           }}
         >
-          {/* ------------------------------------------- */}
           {/* Header */}
-          {/* ------------------------------------------- */}
           {activeLayout === "horizontal" ? <HorizontalHeader /> : <Header />}
-          {/* PageContent */}
-          {activeLayout === "horizontal" ? <Navigation /> : ""}
+
+          {/* Horizontal Nav */}
+          {activeLayout === "horizontal" && <Navigation />}
+
+          {/* Content */}
           <Container
             sx={{
-              pt: "30px",
+              pt: 3,
+              flex: 1, // ⭐ quan trọng: đẩy footer xuống đáy
               maxWidth: isLayout === "boxed" ? "lg" : "100%!important",
             }}
           >
-            {/* ------------------------------------------- */}
-            {/* PageContent */}
-            {/* ------------------------------------------- */}
-
-            <Box sx={{ minHeight: "calc(100vh - 170px)" }}>{children}</Box>
-
-            {/* ------------------------------------------- */}
-            {/* End Page */}
-            {/* ------------------------------------------- */}
-
+            <Box sx={{ minHeight: 0 }}>{children}</Box>
           </Container>
+
+          {/* Footer */}
           <Footer>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              style={{
-                fontSize: "12px",
-                textAlign: "center",
-              }}
-            >
+            <Typography variant="body2" color="text.secondary" fontSize={12}>
               Copyright © 2025{" "}
               <a
                 href="https://vietcis.com.vn/"
                 target="_blank"
+                rel="noopener noreferrer"
                 style={{
                   color: "#008000",
                   textDecoration: "none",
-                  fontWeight: "bold",
+                  fontWeight: 600,
                 }}
               >
-                VIETCIS,.JSC
+                VIETCIS., JSC
               </a>
               . All rights reserved.
             </Typography>
           </Footer>
+
+          {/* Customizer */}
           <Customizer />
         </PageWrapper>
       </MainWrapper>
