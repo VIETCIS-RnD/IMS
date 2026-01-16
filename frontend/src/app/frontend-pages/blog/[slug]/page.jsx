@@ -4,8 +4,6 @@ import { getAllPosts, getPostBySlug } from "@/utils/markdown";
 import markdownToHtml from "@/utils/markdownToHtml";
 import { CardContent, Container, Divider } from "@mui/material";
 import { format } from "date-fns";
-import Image from "next/image";
-import Link from "next/link";
 import Typography from '@mui/material/Typography';
 import Chip from '@mui/material/Chip';
 import CardMedia from '@mui/material/CardMedia';

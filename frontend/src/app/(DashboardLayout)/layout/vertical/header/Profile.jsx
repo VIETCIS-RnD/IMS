@@ -68,7 +68,7 @@ const Profile = () => {
           },
         }}
       >
-        <Typography variant="h5">User Profile</Typography>
+        <Typography variant="h5">Thông tin người dùng</Typography>
         <Stack
           direction="row"
           spacing={2}

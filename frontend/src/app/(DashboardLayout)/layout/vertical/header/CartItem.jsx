@@ -10,7 +10,6 @@ import Link from "next/link";
 import { IconMinus, IconPlus } from "@tabler/icons-react";
 import { ProductContext } from "@/app/context/Ecommercecontext";
 import { useContext } from "react";
-import emptyCart from "/public/images/products/empty-shopping-cart.svg";
 
 import Image from "next/image";
 

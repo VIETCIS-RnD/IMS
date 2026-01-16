@@ -39,7 +39,6 @@ import {
   postFetcher,
   putFetcher,
   deleteFetcher,
-
 } from "@/app/api/globalFetcher";
 import { useHasPermission } from "@/app/utils/auth/useHasPermission";
 
@@ -244,7 +243,6 @@ export default function WorkShiftManagementPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
   // Handle arm detail updates
   const handleArmDetailUpdate = (armId, field, value) => {
     if (!isEditing) return;
@@ -281,12 +279,14 @@ export default function WorkShiftManagementPage() {
 
       // Only calculate if user has entered density
       const density = td.specific_gravity;
-      if (density == null || density === "" || Number.isNaN(Number(density))) return;
+      if (density == null || density === "" || Number.isNaN(Number(density)))
+        return;
 
       // Require temperature + actual quantity (use volume_overall as actual_quantity)
       const temp = td.temperature;
       const actualQty = td.volume_overall;
-      if (temp == null || temp === "" || actualQty == null || actualQty === "") return;
+      if (temp == null || temp === "" || actualQty == null || actualQty === "")
+        return;
 
       const payload = {
         actual_quantity: Number(actualQty),
@@ -522,7 +522,8 @@ export default function WorkShiftManagementPage() {
           const data = JSON.parse(text);
 
           // tankid from MQTT == tank_code in system
-          const mqttTankCode = data?.tankid != null ? String(data.tankid) : null;
+          const mqttTankCode =
+            data?.tankid != null ? String(data.tankid) : null;
           if (!mqttTankCode) return;
 
           // Already matched in this session -> ignore further updates
@@ -533,25 +534,47 @@ export default function WorkShiftManagementPage() {
 
           // Find the matching tank in the current work shift's details
           const matchingTankDetail = ws.tank_details.find(
-            (td) => (td?.tank_code != null ? String(td.tank_code) : null) === mqttTankCode
+            (td) =>
+              (td?.tank_code != null ? String(td.tank_code) : null) ===
+              mqttTankCode
           );
 
           if (matchingTankDetail) {
             // Update the fields for the matched tank
             if (data.product_level != null) {
-              handleTankDetailUpdate(matchingTankDetail.tank_id, "height_overall", data.product_level);
+              handleTankDetailUpdate(
+                matchingTankDetail.tank_id,
+                "height_overall",
+                data.product_level
+              );
             }
             if (data.water_level != null) {
-              handleTankDetailUpdate(matchingTankDetail.tank_id, "height_water", data.water_level);
+              handleTankDetailUpdate(
+                matchingTankDetail.tank_id,
+                "height_water",
+                data.water_level
+              );
             }
             if (data.average_temp != null) {
-              handleTankDetailUpdate(matchingTankDetail.tank_id, "temperature", data.average_temp);
+              handleTankDetailUpdate(
+                matchingTankDetail.tank_id,
+                "temperature",
+                data.average_temp
+              );
             }
             if (data.product_volume != null) {
-              handleTankDetailUpdate(matchingTankDetail.tank_id, "volume_overall", data.product_volume);
+              handleTankDetailUpdate(
+                matchingTankDetail.tank_id,
+                "volume_overall",
+                data.product_volume
+              );
             }
             if (data.water_volume != null) {
-              handleTankDetailUpdate(matchingTankDetail.tank_id, "volume_water", data.water_volume);
+              handleTankDetailUpdate(
+                matchingTankDetail.tank_id,
+                "volume_water",
+                data.water_volume
+              );
             }
 
             // Track the matched tank code for this session
@@ -582,16 +605,41 @@ export default function WorkShiftManagementPage() {
 
   return (
     <Box sx={{ p: { xs: 1, sm: 3 } }}>
-      <Typography variant="h4" gutterBottom>
-        Ca làm việc
-      </Typography>
+      {/* <Card variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{ minHeight: 64 }}
+        >
+          <Typography
+            variant="h4"
+            fontWeight={700}
+            color="primary.main"
+            sx={{ display: "flex", alignItems: "center", height: "100%" }}
+          >
+            Ca làm việc
+          </Typography>
+        </Stack>
+      </Card> */}
 
       {/* Header with shift selection and actions */}
-      <Card sx={{ mb: 3 }}>
+      <Box
+        sx={{
+          borderRadius: 2,
+          border: (theme) =>
+            `1px solid ${
+              theme.palette.mode === "dark" ? theme.palette.divider : "#e0e0e0"
+            }`,
+          mt: 2,
+          p: 2,
+          bgcolor: "background.paper",
+        }}
+      >
         <CardContent>
           <Stack
             direction="row"
-            spacing={2}
+            // spacing={2}
             alignItems="center"
             justifyContent="space-between"
           >
@@ -654,11 +702,23 @@ export default function WorkShiftManagementPage() {
             )}
           </Stack>
         </CardContent>
-      </Card>
+      </Box>
 
       {/* Main content with tabs */}
       {selectedWorkShift && (
-        <Card>
+        <Box
+          sx={{
+            borderRadius: 2,
+            border: (theme) =>
+              `1px solid ${
+                theme.palette.mode === "dark"
+                  ? theme.palette.divider
+                  : "#e0e0e0"
+              }`,
+            mt: 2,
+            bgcolor: "background.paper",
+          }}
+        >
           <CardContent>
             <Tabs
               value={activeTab}
@@ -694,7 +754,7 @@ export default function WorkShiftManagementPage() {
                         theme.palette.background.paper,
                       whiteSpace: "pre-line",
                       wordBreak: "break-word",
-                      overflowWrap: "break-word", 
+                      overflowWrap: "break-word",
                     },
                     "& .MuiTableHead-root .MuiTableCell-root": {
                       fontWeight: 600,
@@ -708,7 +768,8 @@ export default function WorkShiftManagementPage() {
                           : "inherit",
                       whiteSpace: "nowrap",
                     },
-                  }}>
+                  }}
+                >
                   <TableHead>
                     <TableRow>
                       <TableCell>Cần xuất</TableCell>
@@ -815,7 +876,7 @@ export default function WorkShiftManagementPage() {
             {/* Tank Details Tab */}
             {activeTab === 1 && (
               <TableContainer component={Paper}>
-                  <Table
+                <Table
                   sx={{
                     mb: 2,
                     minWidth: 650,
@@ -837,7 +898,7 @@ export default function WorkShiftManagementPage() {
                         theme.palette.background.paper,
                       whiteSpace: "pre-line",
                       wordBreak: "break-word",
-                      overflowWrap: "break-word", 
+                      overflowWrap: "break-word",
                     },
                     "& .MuiTableHead-root .MuiTableCell-root": {
                       fontWeight: 600,
@@ -851,7 +912,8 @@ export default function WorkShiftManagementPage() {
                           : "inherit",
                       whiteSpace: "nowrap",
                     },
-                  }}>
+                  }}
+                >
                   <TableHead>
                     <TableRow>
                       <TableCell>Bể chứa</TableCell>
@@ -1010,7 +1072,7 @@ export default function WorkShiftManagementPage() {
             )}
 
             {/* Personnel Information */}
-            <Card sx={{ mt: 3 }}>
+            <Card sx={{ mt: 3 }} variant="outlined">
               <CardContent>
                 <Typography variant="h6" gutterBottom>
                   Thông tin nhân viên
@@ -1049,44 +1111,49 @@ export default function WorkShiftManagementPage() {
                 </Stack>
                 {canUpdate && (
                   <Box sx={{ mt: 2, textAlign: "right" }}>
-                  {activeTab === 1 && (
-                    <Button
-                      variant="outlined"
-                      onClick={async () => {
-                        try {
-                          await startMqttAutoFill();
-                          setSnackbar({
-                            open: true,
-                            message: "Bắt đầu nhận dữ liệu bể tự động...",
-                            severity: "info",
-                          });
-                        } catch (e) {
-                          setSnackbar({
-                            open: true,
-                            message: "Kết nối MQTT thất bại",
-                            severity: "error",
-                          });
+                    {activeTab === 1 && (
+                      <Button
+                        variant="outlined"
+                        onClick={async () => {
+                          try {
+                            await startMqttAutoFill();
+                            setSnackbar({
+                              open: true,
+                              message: "Bắt đầu nhận dữ liệu bể tự động...",
+                              severity: "info",
+                            });
+                          } catch (e) {
+                            setSnackbar({
+                              open: true,
+                              message: "Kết nối MQTT thất bại",
+                              severity: "error",
+                            });
+                          }
+                        }}
+                        disabled={
+                          !isEditing ||
+                          loading ||
+                          mqttConnecting ||
+                          mqttAutoFillActive
                         }
-                      }}
-                      disabled={!isEditing || loading || mqttConnecting || mqttAutoFillActive}
-                      sx={{ mr: 1 }}
+                        sx={{ mr: 1 }}
+                      >
+                        {mqttAutoFillActive ? "Đang nhận..." : "Lấy tự động"}
+                      </Button>
+                    )}
+                    <Button
+                      variant="contained"
+                      onClick={handleEditToggle}
+                      disabled={loading}
                     >
-                      {mqttAutoFillActive ? "Đang nhận..." : "Lấy tự động"}
+                      {isEditing ? "Lưu" : "Sửa"}
                     </Button>
-                  )}
-                  <Button
-                    variant="contained"
-                    onClick={handleEditToggle}
-                    disabled={loading}
-                  >
-                    {isEditing ? "LƯU" : "SỬA"}
-                  </Button>
-                </Box>
-                )} 
+                  </Box>
+                )}
               </CardContent>
             </Card>
           </CardContent>
-        </Card>
+        </Box>
       )}
 
       {/* Loading */}
