@@ -21,7 +21,7 @@ const CustomDrawerContent = observer(function CustomDrawerContent(props: any) {
   return (
     <View style={themed($drawerContainer)}>
       <View style={themed($drawerHeader)}>
-        <Text style={themed($drawerTitle)}>VTMS</Text>
+        <Text style={themed($drawerTitle)}>IMS</Text>
         <Text style={themed($drawerSubtitle)}>
           {authenticationStore.currentUser?.username || "User"}
         </Text>

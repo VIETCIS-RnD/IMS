@@ -185,7 +185,7 @@ export const MenuScreen: FC<DashboardTabScreenProps<"Menu">> = observer(
           <View style={themed($modalOverlay)}>
             <View style={themed($modalContent)}>
               <Text style={themed($modalTitle)}>Thông tin phiên bản</Text>
-              <Text style={themed($modalMessage)}>VTMS Mobile v1.0.0</Text>
+              <Text style={themed($modalMessage)}>IMS Mobile v1.0.0</Text>
               <View style={themed($modalActions)}>
                 <TouchableOpacity style={themed($modalButtonSecondary)} onPress={() => setVersionModalVisible(false)}>
                   <Text style={themed($modalButtonTextSecondary)}>Đóng</Text>

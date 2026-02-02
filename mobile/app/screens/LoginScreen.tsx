@@ -195,7 +195,7 @@ export const LoginScreen: FC<LoginScreenProps> = observer(function LoginScreen(_
       <View style={themed($container)}>
         {/* Header */}
         <View style={themed($header)}>
-          <Text style={themed($title)}>VTMS</Text>
+          <Text style={themed($title)}>IMS</Text>
           <Text style={themed($subtitle)}>Đăng nhập vào hệ thống</Text>
         </View>
 

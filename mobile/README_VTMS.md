@@ -1,6 +1,6 @@
-# VTMS Mobile App
+# IMS Mobile App
 
-React Native mobile application cho hệ thống VTMS sử dụng Expo và TypeScript.
+React Native mobile application cho hệ thống IMS sử dụng Expo và TypeScript.
 
 ## 🚀 Đã cấu hình
 
@@ -9,7 +9,7 @@ React Native mobile application cho hệ thống VTMS sử dụng Expo và TypeS
 1. **Cấu trúc dự án** - React Native với Ignite boilerplate
 2. **Navigation** - React Navigation đã setup sẵn
 3. **API Configuration** - Kết nối với backend FastAPI
-4. **Authentication** - Login/Logout flow với VTMS backend
+4. **Authentication** - Login/Logout flow với IMS backend
 5. **State Management** - MobX-State-Tree stores
 
 ### 📋 Thư mục chính
@@ -63,7 +63,7 @@ npm install
 # iOS
 npm run ios
 
-# Android  
+# Android
 npm run android
 
 # Start development server
@@ -90,7 +90,6 @@ npm run build:android:prod
    - **Tenant Code** (mặc định: "default")
 
 2. App gửi request đến `/api/auth/login`
-
 3. Backend trả về:
    - `access_token` - JWT token
    - `user` - Thông tin user
@@ -116,7 +115,7 @@ import { authApi } from "@/services/api"
 const response = await authApi.login({
   username: "root",
   password: "root123456",
-  tenant_code: "default"
+  tenant_code: "default",
 })
 
 // Logout

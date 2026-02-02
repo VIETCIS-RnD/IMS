@@ -1,5 +1,5 @@
 /**
- * Authentication API for VTMS Backend
+ * Authentication API for IMS Backend
  */
 import type { ApisauceInstance } from "apisauce"
 import type { GeneralApiProblem } from "./apiProblem"
