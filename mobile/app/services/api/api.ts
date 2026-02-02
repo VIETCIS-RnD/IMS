@@ -10,7 +10,6 @@ import Config from "../../config"
 import { GeneralApiProblem, getGeneralApiProblem } from "./apiProblem"
 import type { ApiConfig, ApiFeedResponse } from "./api.types"
 import type { EpisodeSnapshotIn } from "../../models/Episode"
-import { AuthApi } from "./authApi"
 
 /**
  * Configuring the apisauce instance.
@@ -27,7 +26,6 @@ export const DEFAULT_API_CONFIG: ApiConfig = {
 export class Api {
   apisauce: ApisauceInstance
   config: ApiConfig
-  auth: AuthApi
 
   /**
    * Set up our API instance. Keep this lightweight!
@@ -40,10 +38,9 @@ export class Api {
       headers: {
         Accept: "application/json",
       },
+      // Enable cookies for refresh token support
+      withCredentials: true,
     })
-    
-    // Initialize AuthApi with the same apisauce instance
-    this.auth = new AuthApi(this.apisauce)
   }
 
   /**
@@ -83,3 +80,16 @@ export class Api {
 
 // Singleton instance of the API for convenience
 export const api = new Api()
+
+// Export apisauce instance for use in other API modules
+export const apisauce = api.apisauce
+
+// Allow runtime override of API base URL (persisted elsewhere)
+export function setApiBaseUrl(newUrl?: string) {
+  const url = newUrl && newUrl.trim().length > 0 ? newUrl.trim() : Config.API_URL
+  api.apisauce.setBaseURL(url)
+}
+
+export function getDefaultApiUrl() {
+  return Config.API_URL
+}
